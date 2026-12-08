@@ -16,7 +16,7 @@ window.TRESC = {
     {
       id: "start", modul: "start",
       tytul: "Mgławica Karina oczami Teleskopu Romana",
-      lead: "Pierwszy obraz Kosmicznego Teleskopu Nancy Grace Roman, opublikowany przez NASA 7 grudnia 2026 r. Pokazuje obrzeża Mgławicy Karina – ogromnego obszaru, w którym powstają gwiazdy.",
+      lead: "Jeden z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman, opublikowanych przez NASA 7 grudnia 2026 r. Pokazuje obrzeża Mgławicy Karina – ogromnego obszaru, w którym powstają gwiazdy.",
       fakty: [
         ["ponad 2 mln", "gwiazd w jednym obrazie"],
         ["ok. 7600", "lat świetlnych od Ziemi"],
@@ -40,7 +40,7 @@ window.TRESC = {
         { p: "Dlaczego tak wygląda?", t: "Ultrafioletowe promieniowanie młodych gwiazd i wiejący od nich wiatr wypychają gaz i pył na zewnątrz – tak powstało wnętrze bańki. Gaz w środku jest zjonizowany przez ultrafiolet i świeci, na tym obrazie na niebiesko. Na brzegach zbiera się pył: rdzawobrązowe grzbiety i kolumny." },
         { p: "Jakie to duże?", t: "Bańka ma ok. 40 lat świetlnych średnicy. Światło przebywa ją w 40 lat." }
       ],
-      dociekliwi: "Kolory na tym obrazie są przetłumaczone. Roman rejestruje bliską podczerwień, której oko nie widzi, a najkrótszym falom przypisano kolor niebieski. Zjonizowany wodór świeci głównie czerwonym światłem H-alfa (656 nm), ale ta długość fali trafia do najkrótszego filtra Romana (F062), dlatego tutaj jest niebieska. Gaz ściśnięty na brzegu bańki może zapaść się pod własnym ciężarem – tak promieniowanie jednych gwiazd może wywołać powstawanie kolejnych. NASA zwraca uwagę na pyłową kolumnę w lewej górnej części bańki: prawdopodobnie wyrzeźbiło ją światło masywnych gwiazd gromady i możliwe, że rodzą się w niej nowe gwiazdy.",
+      dociekliwi: "Kolory na tym obrazie są przetłumaczone. Roman rejestruje bliską podczerwień, której oko nie widzi, a najkrótszym falom przypisano kolor niebieski. Zjonizowany wodór świeci głównie czerwonym światłem H-alfa (656 nm), ale ta długość fali trafia do najkrótszego filtra Romana (F062), dlatego na tym obrazie zjonizowany gaz jest niebieski. Gaz ściśnięty na brzegu bańki może zapaść się pod własnym ciężarem – tak promieniowanie jednych gwiazd może wywołać powstawanie kolejnych. NASA zwraca uwagę na pyłową kolumnę w lewej górnej części bańki: prawdopodobnie wyrzeźbiło ją światło masywnych gwiazd gromady i możliwe, że rodzą się w niej nowe gwiazdy.",
       view: { x: 21763, y: 17200, w: 14000 }
     },
     {
@@ -64,7 +64,7 @@ window.TRESC = {
         { p: "Dlaczego tak wygląda?", t: "Tych promieni nie ma w kosmosie – powstają w teleskopie. Światło ugina się na sześciu podporach, które trzymają małe lustro wtórne, i na brzegu okrągłego lustra głównego. To zjawisko nazywa się dyfrakcją. Każda podpora daje dwa promienie, razem dwanaście. Okrągłe lustro dodaje słabe pierścienie wokół gwiazdy." },
         { p: "Po czym poznać teleskop?", t: "Po liczbie promieni: Roman ma ich 12, Webb 8, a Hubble 4." }
       ],
-      dociekliwi: "Każda podpora tworzy wzór dyfrakcyjny prostopadły do siebie. U Hubble'a cztery podpory układają się w krzyż, więc wzory par podpór nakładają się i powstają tylko 4 promienie. U Romana sześć podpór nie leży parami na jednej linii, dlatego promieni jest dwa razy więcej niż podpór. U Webba 6 głównych promieni wynika głównie z sześciokątnych segmentów lustra, a 2 słabsze z pionowej podpory.",
+      dociekliwi: "Każda podpora tworzy wzór dyfrakcyjny ustawiony prostopadle do niej. U Hubble'a cztery podpory układają się w krzyż, więc wzory par podpór nakładają się i powstają tylko 4 promienie. U Romana sześć podpór nie leży parami na jednej linii, dlatego promieni jest dwa razy więcej niż podpór. U Webba 6 głównych promieni wynika głównie z sześciokątnych segmentów lustra, a 2 słabsze z pionowej podpory.",
       view: { x: 14552, y: 12381, w: 4500 }
     },
     {
@@ -98,7 +98,7 @@ window.TRESC = {
       sekcje: [
         { p: "Co to jest?", t: "Rozmyte plamki wśród gwiazd to odległe galaktyki – ogromne zbiorowiska miliardów gwiazd, leżące daleko poza naszą Galaktyką." },
         { p: "Dlaczego tak wygląda?", t: "Patrzymy na nie przez dysk Drogi Mlecznej, pełen gwiazd i pyłu. Bliska podczerwień przechodzi przez pył, dlatego Roman je widzi. Jedna z galaktyk jest bardzo czerwona. Według NASA prawdopodobnie leży dalej niż większa, żółta galaktyka po lewej." },
-        { p: "Jak daleko?", t: "Gwiazdy w tym kadrze są od nas zwykle tysiące lat świetlnych, a galaktyki – miliony lub miliardy. Płaskie zdjęcie łączy obiekty z bardzo różnych głębokości." }
+        { p: "Jak daleko?", t: "Gwiazdy w tym kadrze są oddalone od nas zwykle o tysiące lat świetlnych, a galaktyki – o miliony lub miliardy. Płaskie zdjęcie łączy obiekty z bardzo różnych głębokości." }
       ],
       dociekliwi: "Im dalej galaktyka, tym bardziej jej światło jest przesunięte ku czerwieni przez rozszerzanie się Wszechświata. Czerwony kolor może jednak wynikać także z pyłu, dlatego NASA pisze ostrożnie: „prawdopodobnie”. Pewną odległość daje dopiero widmo galaktyki.",
       view: { x: 4300, y: 22850, w: 1300 }
@@ -134,9 +134,9 @@ window.TRESC = {
       sekcje: [
         { p: "Co to jest?", t: "Gromada młodych gwiazd, w większości masywnych. Wszystkie powstały mniej więcej w tym samym czasie z jednego obłoku gazu." },
         { p: "Dlaczego tak wygląda?", t: "Niebieskie gwiazdy są gorące i jasne. Niebieska mgiełka na prawo od gromady to wodór w tle oraz światło gwiazd odbite od pobliskiego pyłu." },
-        { p: "Ile ma lat i jaka jest duża?", t: "Gromada ma ok. 10–20 mln lat – w skali kosmosu to bardzo młode gwiazdy. Słońce ma ok. 4,6 mld lat. Najgęstsza część gromady ma ok. 11 lat świetlnych średnicy." }
+        { p: "Wiek i rozmiar", t: "Gromada ma ok. 10–20 mln lat – w skali kosmosu to bardzo młode gwiazdy. Słońce ma ok. 4,6 mld lat. Najgęstsza część gromady ma ok. 11 lat świetlnych średnicy." }
       ],
-      dociekliwi: "NASA podaje wiek ok. 20 mln lat, a wcześniejsze badania mówią raczej o ok. 10 mln lat. Wiek gromady szacuje się z modeli rozwoju gwiazd: najmasywniejsze gwiazdy żyją najkrócej, więc to, które z nich już „zeszły” z ciągu głównego, mówi, ile czasu minęło. Niepewności takich szacunków są duże.",
+      dociekliwi: "NASA podaje wiek ok. 20 mln lat, a wcześniejsze badania mówią raczej o ok. 10 mln lat. Wiek gromady szacuje się z modeli rozwoju gwiazd: najmasywniejsze gwiazdy żyją najkrócej, więc to, które z nich już „zeszły” z ciągu głównego (przestały spalać wodór w jądrze), mówi, ile czasu minęło. Niepewności takich szacunków są duże.",
       view: { x: 36300, y: 22100, w: 7000 }
     },
     {
@@ -177,7 +177,7 @@ window.TRESC = {
       id: "piksel", modul: "skala", piksel: [21800, 17000],
       tytul: "Jeden piksel",
       sekcje: [
-        { p: "Ile to jest?", t: "Siatka pokazuje pojedyncze piksele obrazu. Jeden piksel to na niebie 0,11 sekundy kątowej. W odległości mgławicy oznacza to ok. 250 jednostek astronomicznych (j.a.). Jedna jednostka to odległość Ziemi od Słońca." },
+        { p: "Ile to jest?", t: "Siatka pokazuje pojedyncze piksele obrazu. Jeden piksel to na niebie 0,11 sekundy kątowej. W odległości mgławicy oznacza to ok. 250 jednostek astronomicznych (j.a.). Jedna jednostka astronomiczna to średnia odległość Ziemi od Słońca." },
         { p: "Co by się zmieściło?", t: "Orbita Neptuna zajęłaby ok. ¼ szerokości piksela. Voyager 1, najdalszy obiekt wysłany przez ludzi, 18 listopada 2026 r. oddalił się od Ziemi na jedną dobę świetlną (ok. 173 j.a.). To wciąż mniej niż szerokość jednego piksela." }
       ],
       dociekliwi: "Rachunek: 0,11″ to 0,11 / 206 265 radiana. Po pomnożeniu przez 7600 lat świetlnych i 63 241 j.a. w roku świetlnym wychodzi ok. 256 j.a. Voyager 1 leci z prędkością ok. 17 km/s. Przelot przez cały obraz zająłby mu ok. 3 mln lat. Rysunek Układu Słonecznego w pikselu jest schematem w skali, a nie zdjęciem.",
@@ -219,7 +219,7 @@ window.TRESC = {
       id: "hubble", modul: "teleskopy", etykieta: "Hubble · 2008", warstwy: { hubble: 1 },
       tytul: "Hubble, 2008",
       sekcje: [
-        { p: "Co widać?", t: "Kosmiczne Klify na zdjęciu Kosmicznego Teleskopu Hubble'a. Hubble fotografował ten obszar w 2006 i 2008 r., a zdjęcie złożono z dwóch ujęć. Hubble patrzył w świetle widzialnym." },
+        { p: "Co widać?", t: "Kosmiczne Klify na zdjęciu Kosmicznego Teleskopu Hubble'a. Hubble fotografował ten obszar w 2006 i 2008 r., a zdjęcie złożono z dwóch ujęć. To obraz w świetle widzialnym." },
         { p: "Co znaczą kolory?", t: "Hubble patrzył przez filtry przepuszczające światło konkretnych pierwiastków. Niebieski to tlen, zielony – wodór i azot, czerwony – siarka." }
       ],
       dociekliwi: "Zdjęcie łączy dane z dwóch kamer Hubble'a, ACS i WFPC2. Filtry: [O III] F502N, H-alfa + [N II] F658N, [S II] F673N. W świetle widzialnym pył jest nieprzezroczysty, dlatego ściana klifów jest ciemna, a gwiazd za nią nie widać. Dźwięk tła jest generowany w przeglądarce – to nie są „dźwięki kosmosu”.",
@@ -239,7 +239,7 @@ window.TRESC = {
       id: "roman", modul: "teleskopy", etykieta: "Roman · 2026", warstwy: { roman: 1 },
       tytul: "Roman, 2026",
       sekcje: [
-        { p: "Co widać?", t: "Ten sam fragment na obrazie Romana. Tu Roman pokazuje mniej szczegółów niż Webb: jeden jego piksel obejmuje ok. 3,7 raza większy kąt na niebie." },
+        { p: "Co widać?", t: "Ten sam fragment na obrazie Romana. Tu Roman pokazuje mniej szczegółów niż Webb: jeden piksel tego obrazu odpowiada na niebie ok. 3,7 raza większemu kątowi niż piksel zdjęcia Webba." },
         { p: "Na czym polega przewaga Romana?", t: "Na zasięgu. To, co Webb sfotografował w czterech ujęciach, u Romana jest małym fragmentem jednego z trzech ujęć. Zaraz to zobaczymy." }
       ],
       dociekliwi: "Roman i Webb się uzupełniają. Roman szybko przegląda duże obszary nieba, a Webb i Hubble mogą potem dokładnie zbadać to, co Roman znajdzie. Wszystkie trzy obrazy nałożyliśmy na siebie, dopasowując położenia gwiazd. Webba dopasowaliśmy z dokładnością do ułamka piksela obrazu Romana.",
