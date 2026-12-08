@@ -26,7 +26,7 @@ window.TRESC = {
       sekcje: [
         { p: "Jak oglądać", t: "Strzałki, spacja lub pilot – następny i poprzedni krok. Myszką lub palcami można przybliżać i przesuwać obraz w każdej chwili. Przycisk „Udostępnij” daje link i kod QR do bieżącego widoku." }
       ],
-      dociekliwi: "Teleskop Romana wystartował w sierpniu 2026 r. Ma lustro o średnicy 2,4 m, takie jak Hubble, ale jego kamera obejmuje jednym ujęciem znacznie większy kawałek nieba. To teleskop przeglądowy: ma szybko fotografować duże obszary, a najciekawsze miejsca mogą potem dokładniej badać inne teleskopy.",
+      dociekliwi: "Teleskop Romana wystartował 30 sierpnia 2026 r. Ma lustro o średnicy 2,4 m, takie jak Hubble, ale jego kamera obejmuje jednym ujęciem znacznie większy kawałek nieba. To teleskop przeglądowy: ma szybko fotografować duże obszary, a najciekawsze miejsca mogą potem dokładniej badać inne teleskopy.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
 
