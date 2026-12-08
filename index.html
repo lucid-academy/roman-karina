@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mgławica Karina oczami Teleskopu Romana – Lucid Academy</title>
+  <meta name="description" content="Interaktywny pokaz pierwszego obrazu Kosmicznego Teleskopu Nancy Grace Roman: obrzeża Mgławicy Karina. Spacer po zdjęciu, skala i porównanie z Hubble'em i Webbem.">
+  <meta name="theme-color" content="#0C0720">
+  <link rel="icon" href="img/ikona.png">
+  <link rel="stylesheet" href="css/fonty.css">
+  <link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+  <div id="osd" aria-label="Obraz Mgławicy Karina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
+  <svg id="warstwa" aria-hidden="true"></svg>
+  <div id="etykiety" aria-hidden="true"></div>
+  <div id="napis" aria-hidden="true"></div>
+
+  <header class="gora">
+    <div class="marka">
+      <img src="img/logo-la.webp" alt="Lucid Academy" width="120" height="39">
+      <span class="marka-tytul">Mgławica Karina <span class="przyciemn">oczami Teleskopu Romana</span></span>
+    </div>
+    <nav class="zakladki" id="zakladki" aria-label="Części pokazu"></nav>
+    <div class="przyciski">
+      <button type="button" id="b-dzwiek" class="ikona" hidden aria-pressed="true" title="Dźwięk tła (M)">♪ <span>Dźwięk</span></button>
+      <button type="button" id="b-udostepnij" class="ikona" title="Link i kod QR do tego widoku (Q)">⤴ <span>Udostępnij</span></button>
+      <button type="button" id="b-info" class="ikona" title="O stronie i źródłach">ⓘ <span>O stronie</span></button>
+      <button type="button" id="b-ekran" class="ikona" title="Pełny ekran (F)">⛶ <span>Pełny ekran</span></button>
+    </div>
+  </header>
+
+  <aside id="panel" class="panel" aria-live="polite">
+    <button type="button" id="b-zwin" class="zwin" title="Ukryj lub pokaż tekst (T)" aria-expanded="true"><span class="zwin-ikona">›</span></button>
+    <div class="panel-tresc" id="panel-tresc"></div>
+  </aside>
+
+  <footer class="dol">
+    <div class="nawigacja">
+      <button type="button" id="b-wstecz" class="nav" title="Poprzedni krok (←, PageUp)" aria-label="Poprzedni krok">‹</button>
+      <div class="licznik"><span id="nr">1 / 1</span><span class="kropka">·</span><span id="zegar">--:--</span></div>
+      <button type="button" id="b-dalej" class="nav" title="Następny krok (→, spacja, PageDown)" aria-label="Następny krok">›</button>
+      <button type="button" id="b-auto" class="auto" aria-pressed="false" title="Automatyczna wycieczka: kolejny krok co 25 s">Auto</button>
+    </div>
+    <div class="podzialka" id="podzialka" aria-hidden="true"><div class="podzialka-pasek" id="podzialka-pasek"></div><span id="podzialka-tekst"></span></div>
+  </footer>
+
+  <div id="ladowanie" class="ladowanie"><div class="ladowanie-krazek"></div><p>Wczytywanie obrazu…</p></div>
+  <div id="zaslona" class="zaslona" hidden></div>
+
+  <dialog id="d-udostepnij" class="okno">
+    <form method="dialog"><button class="zamknij" aria-label="Zamknij">×</button></form>
+    <h2>Udostępnij ten widok</h2>
+    <p class="maly">Kod QR jest klikalny – otwiera ten sam adres co telefon po zeskanowaniu. Strona działa bez logowania.</p>
+    <div class="qr-rzad">
+      <a id="qr-link" class="qr" href="#" target="_blank" rel="noopener"></a>
+      <div class="qr-opis">
+        <label for="link-pole" class="maly">Link</label>
+        <input id="link-pole" type="text" readonly>
+        <button type="button" id="b-kopiuj" class="przycisk">Kopiuj link</button>
+        <p id="kopiuj-info" class="maly" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="d-info" class="okno okno-szerokie">
+    <form method="dialog"><button class="zamknij" aria-label="Zamknij">×</button></form>
+    <h2>O stronie</h2>
+    <p>Pokaz przygotowany przez Lucid Academy w kilka dni po publikacji pierwszych obrazów Teleskopu Romana (NASA, 7 grudnia 2026 r.). To przykład, jak z nowych materiałów naukowych szybko zrobić wizualizację pod własną lekcję. Strona nie jest stroną NASA.</p>
+    <h3>Obrazy</h3>
+    <ul class="zrodla">
+      <li><b>Roman (2026):</b> NASA, STScI, Caltech/IPAC; obróbka: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard).</li>
+      <li><b>Webb (2022), „Kosmiczne Klify”:</b> NASA, ESA, CSA, STScI, Webb ERO Production Team.</li>
+      <li><b>Hubble (2008), NGC 3324:</b> NASA, ESA i The Hubble Heritage Team (STScI/AURA); podziękowania: N. Smith (University of California, Berkeley).</li>
+      <li><b>Punkty wycieczki i kształt pola widzenia kamery:</b> wycieczka NASA/STScI „Expanding Our View of Star-forming Regions”. Teksty na tej stronie są własnym opracowaniem na jej podstawie.</li>
+    </ul>
+    <h3>Co jest wyliczeniem lub przybliżeniem</h3>
+    <ul class="zrodla">
+      <li>Obrazy Webba i Hubble'a nałożyliśmy na obraz Romana, dopasowując położenia gwiazd i współrzędne zapisane w plikach (metadane AVM).</li>
+      <li>Rozmiary w latach świetlnych przyjmują odległość ok. 7600 lat świetlnych podaną przez NASA.</li>
+      <li>Tarcze Księżyca, Układ Słoneczny w pikselu i ramki pól widzenia to schematy w skali. Pozycje Eta Carinae i środka Mgławicy Karina pochodzą z katalogów i współrzędnych obrazu.</li>
+      <li>Liczba gwiazd w kwadracie to wynik automatycznego liczenia, przybliżony.</li>
+      <li>Dźwięk tła jest generowany w przeglądarce.</li>
+    </ul>
+    <h3>Technika</h3>
+    <p class="maly">Przybliżanie: OpenSeadragon (licencja BSD). Kody QR: qrcode-generator (licencja MIT). Fonty: Bricolage Grotesque, Archivo, JetBrains Mono (SIL Open Font License). Strona działa także otwarta z pliku, bez internetu.</p>
+    <h3>Sterowanie</h3>
+    <p class="maly">→, spacja, PageDown – dalej · ←, PageUp – wstecz · Home / End – początek / koniec · T – ukryj tekst · B – wygaszenie ekranu · F – pełny ekran · M – dźwięk · Q – udostępnij</p>
+    <p class="maly">© 2026 Lucid Academy · lucidacademy.pl</p>
+  </dialog>
+
+  <script src="lib/openseadragon.min.js"></script>
+  <script src="lib/qrcode.js"></script>
+  <script src="dane/geometria.js"></script>
+  <script src="dane/tresc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
