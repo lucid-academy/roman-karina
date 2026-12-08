@@ -267,7 +267,9 @@
   }
 
   /* ---------- panel ---------- */
-  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // twarde spacje: po jednoliterowych spójnikach i przyimkach oraz między liczbą a jednostką (bez „sierotek” na końcu wiersza)
+  const typo = (s) => String(s).replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g, "$1$2\u00A0").replace(/(\d) (?=[^\s\d])/g, "$1\u00A0").replace(/ (–) /g, "\u00A0$1 ");
+  const esc = (s) => typo(String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function nazwaModulu(id) { return (T.moduly.find((m) => m.id === id) || { nazwa: "" }).nazwa; }
   function panel(k) {
     let h = `<p class="modul">${esc(nazwaModulu(k.modul))}${k.nr ? " · punkt " + k.nr : ""}</p><h1>${esc(k.tytul)}</h1>`;
