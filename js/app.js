@@ -226,7 +226,7 @@
     if (kr.eta) {
       const e = G.sky.etacar, n = G.sky.ngc3372, rC = 3600 / G.arcsecPerPx;
       okrag([n.x, n.y], rC, linia(KOL.blekit, 1.5, "6 8"));
-      etykieta(n.x, n.y + rC * 0.72, "Mgławica Karina (NGC 3372)<small>przybliżony zasięg</small>", "");
+      etykieta(n.x, n.y + rC * 0.62, "Mgławica Karina (NGC 3372)<small>przybliżony zasięg</small>", "lewo", -40, 0);
       okrag([n.x, n.y], 260, { fill: KOL.blekit });
       etykieta(n.x, n.y, "środek mgławicy", "", 0, 22);
       okrag([e.x, e.y], 420, { fill: KOL.zolty });
@@ -288,7 +288,8 @@
     nav.innerHTML = "";
     T.moduly.forEach((m) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "zakladka"; b.textContent = m.nazwa; b.dataset.modul = m.id;
+      b.type = "button"; b.className = "zakladka"; b.dataset.modul = m.id;
+      b.innerHTML = `<span class="pelna">${esc(m.nazwa)}</span><span class="krotka">${esc(m.krotka || m.nazwa)}</span>`;
       b.addEventListener("click", () => { zatrzymajAuto(); idz(KROKI.findIndex((k) => k.modul === m.id)); });
       nav.appendChild(b);
     });

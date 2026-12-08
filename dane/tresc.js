@@ -5,10 +5,10 @@ window.TRESC = {
   adres: "https://lucid-academy.github.io/roman-karina/",
 
   moduly: [
-    { id: "start", nazwa: "Start" },
-    { id: "spacer", nazwa: "Spacer po zdjęciu" },
-    { id: "skala", nazwa: "Skala" },
-    { id: "teleskopy", nazwa: "Od Hubble'a do Romana" }
+    { id: "start", nazwa: "Start", krotka: "Start" },
+    { id: "spacer", nazwa: "Spacer po zdjęciu", krotka: "Spacer" },
+    { id: "skala", nazwa: "Skala", krotka: "Skala" },
+    { id: "teleskopy", nazwa: "Od Hubble'a do Romana", krotka: "Hubble → Roman" }
   ],
 
   kroki: [
