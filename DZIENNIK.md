@@ -14,5 +14,5 @@ Materiał do modułu „Jak to powstało”. Czas lokalny (Warszawa).
 - 22:10–22:20 – zdjęcie Webba nałożone ze współrzędnych AVM; resztkowe przesunięcie zmierzone korelacją fazową i poprawione (różnica poniżej 1 px obrazu Romana). Hubble: współrzędne w pliku nie pasowały do obrazu, więc dopasowanie do Webba najpierw po kształtach, potem po ok. 140 gwiazdach (błąd ok. 1 px Webba). Odtworzone 18 detektorów kamery i obrys mozaiki z trzech ujęć.
 - 22:20–22:36 – teksty (10 punktów spaceru, 6 kroków skali, 5 kroków porównania teleskopów), strona, testy w przeglądarce bez ekranu (1280 × 720, 1920 × 1080, telefon, plik bez serwera).
 - 22:37–22:38 – wysłanie do GitHuba: ok. 6,5 tys. plików w czterech porcjach.
-- 22:44 – strona działa na GitHub Pages. Od zielonego światła do działającej strony: ok. 45 minut (po dniu przygotowań: koncepcja i pobranie materiałów).
 - 22:40–22:45 – korekta tekstów (m.in. „jeden z pierwszych obrazów”, nie „pierwszy obraz” – NASA pokazała siedem).
+- 22:44 – strona działa na GitHub Pages. Od zielonego światła do działającej strony: ok. 45 minut (po dniu przygotowań: koncepcja i pobranie materiałów).
