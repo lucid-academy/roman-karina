@@ -94,8 +94,9 @@
     let r1 = cel.rot; while (r1 - r0 > 180) r1 -= 360; while (r1 - r0 < -180) r1 += 360;
     if (natychmiast || malyRuch) { ustaw(cel.cx, cel.cy, cel.w, r1); if (opcje.poKoncu) opcje.poKoncu(); return; }
     const tr = trasa([c0.x, c0.y, w0], [cel.cx, cel.cy, cel.w]);
-    const dur = czas || clamp(tr.S * 850, 900, 6500);
-    const fe = opcje.ruch === "sinus" ? easeSinus : ease;
+    // bez podanego czasu: lot zależny od odległości, wolniejszy i łagodny (bez „przeskoku” w połowie drogi)
+    const dur = czas || clamp(tr.S * 1350, 1800, 9000);
+    const fe = opcje.ruch === "sinus" || !czas ? easeSinus : ease;
     const t0 = performance.now() + (opcje.opoznienie || 0);
     lot = { raf: 0, poKoncu: opcje.poKoncu || null };
     const krok = (now) => {
@@ -323,7 +324,7 @@
     w.innerHTML = `<b>${dobrze ? "Dobrze!" : "Nie tym razem."}</b> ${esc(q.wyj)}`;
     w.hidden = false;
     if (w.scrollIntoView) w.scrollIntoView({ block: "nearest", behavior: malyRuch ? "auto" : "smooth" });
-    if (dzw.gra) dzwonek(dobrze ? 1318.51 : 659.25);
+    sygnal(dobrze);
   }
 
   /* ---------- nawigacja ---------- */
@@ -451,120 +452,45 @@
     else { pole.select(); document.execCommand("copy"); ok(); }
   }
 
-  /* ---------- dźwięk tła: ambient generowany na żywo w przeglądarce (Web Audio) ----------
-     Warstwy: niski dron, powoli zmieniające się akordy (pad), ciche migotanie wysokich tonów, „wiatr” z filtrowanego
-     szumu, rzadkie miękkie dzwonki. Wszystko przez długi pogłos. Natężenie (0–1) otwiera filtr i podnosi warstwy. */
-  const AKORDY = [
-    [110.00, 164.81, 196.00, 246.94, 329.63],   // A – E – G – H – E  (Am9)
-    [87.31, 130.81, 164.81, 220.00, 261.63],    // F – C – E – A – C  (Fmaj7)
-    [98.00, 146.83, 196.00, 246.94, 293.66],    // G – D – G – H – D  (G)
-    [82.41, 123.47, 164.81, 196.00, 246.94]     // E – H – E – G – H  (Em)
-  ];
-  const DZWONKI = [659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];   // pentatonika a-moll
-  const dzw = { ctx: null, master: null, comp: null, pogl: null, padFiltr: null, padBus: null, blysk: null, dron: null, glosy: [], akord: 0, tAkord: 0, tPing: 0, gra: false, nat: 0.45, odblokowanoO: 0 };
+  /* ---------- dźwięk tła: generowany na żywo w przeglądarce (silnik w js/ambient.js) ---------- */
+  const GLOSNOSC = 1.15;
+  const dzw = { ctx: null, master: null, silnik: null, gra: false, nat: 0.45, tPlan: 0, tUspij: 0, odblokowanoO: 0 };
   try { dzwiekWlaczony = localStorage.getItem("rk-dzwiek") !== "0"; } catch (e) { /* brak dostępu do pamięci przeglądarki */ }
   $("#b-dzwiek").setAttribute("aria-pressed", String(dzwiekWlaczony));
 
   function zbudujDzwiek() {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const C = window.AudioContext || window.webkitAudioContext; if (!C || !window.AMBIENT) return;
     let ctx; try { ctx = new C({ latencyHint: "playback" }); } catch (e) { ctx = new C(); }
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3.5; comp.attack.value = 0.08; comp.release.value = 0.6;
     const master = ctx.createGain(); master.gain.value = 0;
-    comp.connect(master); master.connect(ctx.destination);
-    // pogłos: 7 s ciemnego ogona
-    const n = Math.floor(ctx.sampleRate * 7), ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp = lp * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = lp * Math.pow(1 - i / n, 3.2); } }
-    const pogl = ctx.createConvolver(); pogl.buffer = ir;
-    const mokry = ctx.createGain(); mokry.gain.value = 0.9; pogl.connect(mokry); mokry.connect(comp);
-    const lfo = (f, gl, param) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = gl; o.connect(g); g.connect(param); o.start(); };
-    const panner = () => (ctx.createStereoPanner ? ctx.createStereoPanner() : null);
-
-    // 1. dron: A i E w głębokim basie
-    const dron = ctx.createGain(); dron.gain.value = 0.3; dron.connect(comp); dron.connect(pogl);
-    [[55, "sine", 0.5], [82.41, "sine", 0.28], [110, "triangle", 0.12]].forEach(([f, typ, g], i) => {
-      const o = ctx.createOscillator(); o.type = typ; o.frequency.value = f; o.detune.value = i === 1 ? 4 : i === 2 ? -4 : 0;
-      const gn = ctx.createGain(); gn.gain.value = g; o.connect(gn); gn.connect(dron); o.start();
-      lfo(0.021 + i * 0.013, g * 0.35, gn.gain);
-    });
-    // 2. akordy: pary rozstrojonych fal piłokształtnych przez filtr dolnoprzepustowy
-    const padFiltr = ctx.createBiquadFilter(); padFiltr.type = "lowpass"; padFiltr.frequency.value = 900; padFiltr.Q.value = 0.6;
-    lfo(0.037, 220, padFiltr.frequency);
-    const padBus = ctx.createGain(); padBus.gain.value = 0.7; padFiltr.connect(padBus); padBus.connect(comp);
-    const padMokry = ctx.createGain(); padMokry.gain.value = 0.8; padBus.connect(padMokry); padMokry.connect(pogl);
-    const glosy = AKORDY[0].map((f, i) => {
-      const g = ctx.createGain(); g.gain.value = 0.026;
-      const oscs = [-7, 7].map((dt) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = dt + (i - 2) * 1.5; o.connect(g); o.start(); return o; });
-      const p = panner();
-      if (p) { p.pan.value = (i - 2) * 0.28; g.connect(p); p.connect(padFiltr); lfo(0.017 + i * 0.006, 0.25, p.pan); } else g.connect(padFiltr);
-      lfo(0.045 + i * 0.011, 0.011, g.gain);
-      return { oscs };
-    });
-    // 3. migotanie: wysokie, ciche tony tylko w pogłosie
-    const blysk = ctx.createGain(); blysk.gain.value = 0.004; blysk.connect(pogl);
-    [1760, 2637.02, 3520].forEach((f, i) => { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = 0.5; o.connect(g); g.connect(blysk); o.start(); lfo(0.07 + i * 0.05, 0.5, g.gain); });
-    // 4. „wiatr”: szum przez wolno wędrujący filtr pasmowy
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), nd = nb.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const szum = ctx.createBufferSource(); szum.buffer = nb; szum.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 520; bp.Q.value = 1.1; lfo(0.019, 300, bp.frequency);
-    const wiatr = ctx.createGain(); wiatr.gain.value = 0.018;
-    const wp = panner();
-    szum.connect(bp); bp.connect(wiatr);
-    if (wp) { wiatr.connect(wp); wp.connect(pogl); wp.connect(comp); lfo(0.013, 0.6, wp.pan); } else { wiatr.connect(pogl); wiatr.connect(comp); }
-    szum.start();
-    Object.assign(dzw, { ctx, master, comp, pogl, padFiltr, padBus, blysk, dron, glosy });
-    natezenieTeraz(dzw.nat, 0.1);
+    // ogranicznik na wyjściu: nawet gdy nałoży się kilka nut, dźwięk nie przesteruje
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 16; lim.attack.value = 0.003; lim.release.value = 0.4;
+    master.connect(lim); lim.connect(ctx.destination);
+    Object.assign(dzw, { ctx, master, silnik: window.AMBIENT.utworz(ctx, master) });
+    dzw.silnik.natezenie(dzw.nat, 0.1);
   }
-  function natezenieTeraz(v, tc) {
-    dzw.nat = clamp(v, 0, 1);
-    if (!dzw.ctx) return;
-    const t = dzw.ctx.currentTime, x = dzw.nat;
-    dzw.padFiltr.frequency.setTargetAtTime(380 + 1900 * x, t, tc);
-    dzw.padBus.gain.setTargetAtTime(0.45 + 0.55 * x, t, tc);
-    dzw.blysk.gain.setTargetAtTime(0.002 + 0.012 * x, t, tc);
-    dzw.dron.gain.setTargetAtTime(0.26 + 0.16 * x, t, tc);
-  }
+  function natezenieTeraz(v, tc) { dzw.nat = clamp(v, 0, 1); if (dzw.silnik) dzw.silnik.natezenie(dzw.nat, tc); }
   // natężenie dochodzi do celu w ok. „sek” sekund
   function dzwiekNatezenie(v, sek) { natezenieTeraz(v, Math.max(0.05, sek / 3)); }
-  function zmienAkord() {
-    if (!dzw.ctx || !dzw.gra) return;
-    dzw.akord = (dzw.akord + 1) % AKORDY.length;
-    const t = dzw.ctx.currentTime, a = AKORDY[dzw.akord];
-    dzw.glosy.forEach((g, i) => g.oscs.forEach((o) => o.frequency.setTargetAtTime(a[i], t, 2.8)));
-  }
-  function dzwonek(czest) {
-    if (!dzw.ctx || !dzw.gra) return;
-    const ctx = dzw.ctx, t = ctx.currentTime + 0.05, f = czest || DZWONKI[Math.floor(Math.random() * DZWONKI.length)];
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(czest ? 0.06 : 0.03 + Math.random() * 0.025, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5);
-    [[1, 1], [2.76, 0.25], [5.4, 0.08]].forEach(([m, a]) => { const o = ctx.createOscillator(); o.frequency.value = f * m; const ga = ctx.createGain(); ga.gain.value = a; o.connect(ga); ga.connect(g); o.start(t); o.stop(t + 4.8); });
-    const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    const wyj = p || g;
-    if (p) { p.pan.value = czest ? 0 : Math.random() * 1.4 - 0.7; g.connect(p); }
-    wyj.connect(dzw.pogl);
-    const suchy = ctx.createGain(); suchy.gain.value = 0.18; wyj.connect(suchy); suchy.connect(dzw.comp);
-  }
-  function planujDzwonek() {
-    clearTimeout(dzw.tPing);
-    if (!dzw.gra) return;
-    const odstep = (9 - 5.5 * dzw.nat) * (0.6 + Math.random() * 0.8) * 1000;
-    dzw.tPing = setTimeout(() => { dzwonek(); planujDzwonek(); }, odstep);
-  }
+  function sygnal(dobrze) { if (dzw.silnik && dzw.gra) dzw.silnik.sygnal(dobrze); }
+  // nuty rozpisywane z 4-sekundowym wyprzedzeniem, co sekundę
+  function planuj() { if (dzw.ctx && dzw.gra) dzw.silnik.zaplanuj(dzw.ctx.currentTime, dzw.ctx.currentTime + 4); }
   function dzwiek(chce) {
     const graj = chce && dzwiekWlaczony && odblokowane;
     if (graj && !dzw.ctx) zbudujDzwiek();
     if (!dzw.ctx) return;
     const t = dzw.ctx.currentTime, g = dzw.master.gain;
     if (graj && !dzw.gra) {
+      clearTimeout(dzw.tUspij);
       dzw.ctx.resume();
-      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.38, t + 4);
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(GLOSNOSC, t + 5);
       dzw.gra = true;
-      clearInterval(dzw.tAkord); dzw.tAkord = setInterval(zmienAkord, 21000);
-      planujDzwonek();
+      dzw.silnik.wznow(t);
+      planuj(); clearInterval(dzw.tPlan); dzw.tPlan = setInterval(planuj, 1000);
     } else if (!graj && dzw.gra) {
       g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 1.5);
-      dzw.gra = false; clearInterval(dzw.tAkord); clearTimeout(dzw.tPing);
+      dzw.gra = false; clearInterval(dzw.tPlan);
+      dzw.tUspij = setTimeout(() => { if (!dzw.gra && dzw.ctx) dzw.ctx.suspend(); }, 2500);
     }
   }
   function przelaczDzwiek() {
