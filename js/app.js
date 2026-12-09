@@ -1,4 +1,4 @@
-/* Pokaz „Mgławica Karina oczami Teleskopu Romana” – Lucid Academy, 2026.
+/* Pokaz „Mgławica Carina oczami Teleskopu Romana” – Lucid Academy, 2026.
    Współrzędne obrazu: piksele pełnego kadru NASA (FW × FH). Świat OpenSeadragon: piksele / FW. */
 (function () {
   "use strict";
@@ -235,7 +235,7 @@
     if (kr.eta) {
       const e = G.sky.etacar, n = G.sky.ngc3372, rC = 3600 / G.arcsecPerPx;
       okrag([n.x, n.y], rC, linia(KOL.blekit, 1.5, "6 8"));
-      etykieta(n.x, n.y + rC * 0.62, "Mgławica Karina (NGC 3372)<small>przybliżony zasięg</small>", "lewo", -40, 0);
+      etykieta(n.x, n.y + rC * 0.62, "Mgławica Carina (NGC 3372)<small>przybliżony zasięg</small>", "lewo", -40, 0);
       okrag([n.x, n.y], 260, { fill: KOL.blekit });
       etykieta(n.x, n.y, "środek mgławicy", "", 0, 22);
       okrag([e.x, e.y], 420, { fill: KOL.zolty });
@@ -459,6 +459,7 @@
     const poprzedni = KROKI[cur]; cur = i;
     const k = KROKI[i];
     ruchUzytkownika = false;
+    if (k.modul === "skala" && window.TELESKOPY && window.TELESKOPY.wczytajMapy) window.TELESKOPY.wczytajMapy();
     const kinowy = !!k.kino && !opcje.natychmiast && !malyRuch;
     document.body.classList.toggle("kino", kinowy);
     document.body.classList.toggle("z-licznikiem", !!k.licznik);
@@ -553,7 +554,7 @@
     try {
       await czekaj(700);
       setTimeout(() => { if (wstep.aktywny) { zaslonaWstepu(false, 4500); lec(kadrWstepu(hub), 12000, false, { ruch: "sinus" }); } }, 1300);
-      await napisWstepu("2008", "Kosmiczny Teleskop Hubble'a fotografuje fragment Mgławicy Karina.", 5600);
+      await napisWstepu("2008", "Kosmiczny Teleskop Hubble'a fotografuje fragment Mgławicy Carina.", 5600);
       await napisWstepu("", "Widać obłoki gazu i pyłu. W ich wnętrzu rodzą się gwiazdy.", 5200);
       ustawWarstwy({ warstwy: { webb: 1 } }, 5200); lec(kadrWstepu(webb), 7000, false, { ruch: "sinus" });
       await napisWstepu("2022", "To samo miejsce fotografuje Teleskop Jamesa Webba. Widzi w podczerwieni, która lepiej przenika przez pył.", 6800);
@@ -572,7 +573,7 @@
       await napisWstepu("", "Cały obraz ma ponad miliard pikseli.", 5600);
       await czekaj(11500);
       document.body.classList.remove("z-licznikiem");
-      await napisWstepu("ok. 7600 lat świetlnych od Ziemi", "Mgławica Karina", 5600, "tytul");
+      await napisWstepu("Mgławica Carina · ok. 7600 lat świetlnych od Ziemi", "Carina Nebula", 5600, "tytul");
       await napisWstepu("", "Co jeszcze kryje to zdjęcie?", 4400);
       koniecWstepu();
     } catch (e) { /* wstęp pominięty */ }
@@ -720,6 +721,16 @@
   $("#b-udostepnij").addEventListener("click", udostepnij);
   $("#b-kopiuj").addEventListener("click", kopiuj);
   $("#b-info").addEventListener("click", () => $("#d-info").showModal());
+  // „Od początku”: powrót do ekranu startowego ze wstępem
+  $("#b-od-poczatku").addEventListener("click", () => {
+    if (wstep.aktywny) return;
+    zatrzymajAuto(); przerwijKino();
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    idz(0, { natychmiast: true, bezAdresu: true });
+    history.replaceState(null, "", location.pathname + location.search);
+    dzwiekNatezenie(0.3, 2);
+    pokazBrame();
+  });
   $("#b-ekran").addEventListener("click", pelnyEkran);
   // pierwsze kliknięcie w ♪ odblokowuje dźwięk i go nie wyłącza
   $("#b-dzwiek").addEventListener("click", () => { if (performance.now() - dzw.odblokowanoO < 800 && dzwiekWlaczony) return; przelaczDzwiek(); });

@@ -4,7 +4,7 @@
    zobacz / etapZycia (id kroku, do którego prowadzi przycisk), dociekliwi (szczegóły dla liceum i nauczycieli).
    Krok kinowy: kino (panel się chowa), licznik (szerokość widoku), czas, opoznienie, ruch: "sinus", przenikanie (ms). */
 window.TRESC = {
-  tytul: "Mgławica Karina oczami Teleskopu Romana",
+  tytul: "Mgławica Carina oczami Teleskopu Romana",
   adres: "https://lucid-academy.github.io/roman-karina/",
 
   moduly: [
@@ -23,9 +23,9 @@ window.TRESC = {
     /* ---------- START ---------- */
     {
       id: "start", modul: "start",
-      tytul: "Mgławica Karina oczami Teleskopu Romana",
+      tytul: "Mgławica Carina oczami Teleskopu Romana",
       hak: "Za chwilę zajrzysz tam, gdzie rodzą się gwiazdy. Ten obraz ma ponad miliard pikseli.",
-      lead: "To jeden z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman, pokazanych przez NASA 7 grudnia 2026 r. Widać na nim obrzeża Mgławicy Karina.",
+      lead: "To jeden z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman, pokazanych przez NASA 7 grudnia 2026 r. Widać na nim obrzeża Mgławicy Carina.",
       fakty: [
         ["ponad 2 mln", "gwiazd w jednym obrazie"],
         ["ok. 7600", "lat świetlnych od Ziemi"],
@@ -136,7 +136,7 @@ window.TRESC = {
         wyj: "Nic. W XVIII w. William Herschel widział takie mgławice w lunecie jako okrągłe tarcze, podobne do tarcz planet – i nazwa została."
       },
       etapZycia: "g-slonce",
-      dociekliwi: "Jeśli mgławica leży w tej samej odległości co Mgławica Karina, ma ok. 0,3 roku świetlnego średnicy. Jej odległość nie jest jednak znana, więc to tylko przybliżenie. Na jednym obrazie widać więc oba końce życia gwiazd: miejsca ich narodzin i pozostałość po umierającej gwieździe.",
+      dociekliwi: "Jeśli mgławica leży w tej samej odległości co Mgławica Carina, ma ok. 0,3 roku świetlnego średnicy. Jej odległość nie jest jednak znana, więc to tylko przybliżenie. Na jednym obrazie widać więc oba końce życia gwiazd: miejsca ich narodzin i pozostałość po umierającej gwieździe.",
       view: { x: 9985, y: 20265, w: 480 }
     },
     {
@@ -164,7 +164,7 @@ window.TRESC = {
       hak: "Te włókna oświetla gwiazda, której nawet nie ma w kadrze.",
       liczba: ["kilka mln", "Słońc – tak jasno świeci Eta Carinae"],
       sekcje: [
-        { p: "Co to jest?", t: "Niebieskie włókna gazu ze środkowej części Mgławicy Karina. Naukowcy sądzą, że oświetla je Eta Carinae – jeden z najmasywniejszych układów gwiazd w Drodze Mlecznej, leżący poza kadrem." },
+        { p: "Co to jest?", t: "Niebieskie włókna gazu ze środkowej części Mgławicy Carina. Naukowcy sądzą, że oświetla je Eta Carinae – jeden z najmasywniejszych układów gwiazd w Drodze Mlecznej, leżący poza kadrem." },
         { p: "Zagadka", t: "Po lewej stronie widoku jest zielonkawy trójkąt. Nikt jeszcze nie wie, dlaczego wyróżnia się na tle otoczenia. Może ma inny skład chemiczny." }
       ],
       pytanie: {
@@ -221,7 +221,7 @@ window.TRESC = {
       hak: "W tym małym kwadracie jest ok. 2000 gwiazd. A cały obraz to ponad tysiąc takich kwadratów.",
       liczba: ["ok. 2000", "gwiazd w kwadracie 4 × 4 lata świetlne"],
       sekcje: [
-        { p: "Dlaczego tak gęsto?", t: "Patrzymy wzdłuż dysku Drogi Mlecznej. Kwadrat na zdjęciu to w rzeczywistości bardzo długi „tunel” w przestrzeni, pełen gwiazd na różnych głębokościach. Większość z nich nie należy do Mgławicy Karina." }
+        { p: "Dlaczego tak gęsto?", t: "Patrzymy wzdłuż dysku Drogi Mlecznej. Kwadrat na zdjęciu to w rzeczywistości bardzo długi „tunel” w przestrzeni, pełen gwiazd na różnych głębokościach. Większość z nich nie należy do Mgławicy Carina." }
       ],
       pytanie: {
         p: "Ile gwiazd jest wokół Słońca w sześcianie o boku 4 lat świetlnych?",
@@ -255,10 +255,10 @@ window.TRESC = {
       hak: "Na niebie ten obraz zajmuje tyle miejsca, co prawie trzy Księżyce w pełni.",
       liczba: ["ok. 0,5°", "średnica tarczy Księżyca"],
       sekcje: [
-        { p: "Czy można to zobaczyć?", t: "Mgławica Karina leży na niebie półkuli południowej. Z Polski nigdy nie wschodzi nad horyzont." }
+        { p: "Czy można to zobaczyć?", t: "Mgławica Carina leży na niebie półkuli południowej. Z Polski nigdy nie wschodzi nad horyzont." }
       ],
       pytanie: {
-        p: "Gdzie trzeba pojechać, żeby zobaczyć Mgławicę Karina na własne oczy?",
+        p: "Gdzie trzeba pojechać, żeby zobaczyć Mgławicę Carina na własne oczy?",
         odp: ["Wystarczy wyjść w nocy za miasto", "Na półkulę południową, np. do Chile albo Australii", "Na biegun północny"], ok: 1,
         wyj: "Na półkulę południową. Tam przy ciemnym niebie mgławica jest widoczna nawet gołym okiem jako jasna mgiełka w Drodze Mlecznej."
       },
@@ -318,19 +318,20 @@ window.TRESC = {
       sekcje: [
         { p: "Jak powstał obraz?", t: "Złożono go z trzech ujęć ustawionych obok siebie. Linia pokazuje granicę sfotografowanego obszaru, a schodkowe brzegi to kształt pola widzenia kamery." }
       ],
-      dociekliwi: "Roman to teleskop przeglądowy: ma szybko fotografować duże obszary nieba. Ciekawe miejsca mogą potem dokładnie zbadać inne teleskopy, np. Hubble i Webb. W przeglądzie płaszczyzny Galaktyki (Galactic Plane Survey) Roman ma wrócić także do Mgławicy Karina.",
+      dociekliwi: "Roman to teleskop przeglądowy: ma szybko fotografować duże obszary nieba. Ciekawe miejsca mogą potem dokładnie zbadać inne teleskopy, np. Hubble i Webb. W przeglądzie płaszczyzny Galaktyki (Galactic Plane Survey) Roman ma wrócić także do Mgławicy Carina.",
       view: { x: 22840, y: 14203, w: 49000 }
     },
 
     /* ---------- SKALA MAKRO: niebo, Galaktyka, czas (mapy z satelity Gaia) ---------- */
     {
       id: "m-niebo", modul: "skala", scena: "makro", widok: "niebo", krotki: "Na niebie",
+      zdanie: "Przenieśliśmy się na mapę całego nieba – satelita Gaia złożył ją z pomiarów ponad 1,8 mld gwiazd.",
       tytul: "Gdzie to jest na niebie?",
       hak: "Tak wygląda całe niebo rozłożone jak mapa świata. Jasny pas to nasza Galaktyka widziana od środka.",
       liczba: ["1,8 mld", "gwiazd zmierzył satelita Gaia, żeby powstała ta mapa"],
       sekcje: [
-        { p: "Gdzie jest Karina", t: "W jasnym pasie Drogi Mlecznej, na niebie południowym. Zaznaczyliśmy ją pulsującym kółkiem." },
-        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Karina widać dopiero z południa, np. z Australii, Chile albo RPA. Mgławicę Oriona zobaczysz za to zimą z każdego miejsca w Polsce." },
+        { p: "Gdzie jest mgławica", t: "W jasnym pasie Drogi Mlecznej, na niebie południowym. Pulsujące kółko pokazuje miejsce zdjęcia Romana – całe zdjęcie to na tej mapie maleńki prostokąt." },
+        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Carina widać dopiero z południa, np. z Australii, Chile albo RPA. Mgławicę Oriona zobaczysz za to zimą z każdego miejsca w Polsce." },
         { p: "Dlaczego owal?", t: "Mapa świata pokazuje całą kulę ziemską, a ta mapa – całą sferę nieba wokół nas. Dlatego ma kształt owalu." }
       ],
       pytanie: {
@@ -343,16 +344,17 @@ window.TRESC = {
     },
     {
       id: "m-galaktyka", modul: "skala", scena: "makro", widok: "galaktyka", krotki: "W Galaktyce",
+      zdanie: "Wznosimy się ponad Drogę Mleczną – to rysunek oparty na danych z Gai, bo z zewnątrz nikt jej nie sfotografował.",
       tytul: "Gdzie to jest w Drodze Mlecznej?",
-      hak: "Mgławica Karina leży w sąsiednim ramieniu Galaktyki, bliżej jej środka niż my.",
+      hak: "Mgławica Carina leży w sąsiednim ramieniu Galaktyki, bliżej jej środka niż my.",
       liczba: ["ok. 100 000", "lat świetlnych średnicy ma Droga Mleczna"],
       sekcje: [
         { p: "Gdzie jesteśmy", t: "Słońce leży ok. 26 000 lat świetlnych od środka Galaktyki, w niewielkim ramieniu Oriona." },
-        { p: "Gdzie jest Karina", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Kila-Strzelca. Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
+        { p: "Gdzie jest mgławica", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Strzelca (ang. Carina–Sagittarius Arm). Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
         { p: "To nie jest zdjęcie", t: "Nikt nie sfotografował Galaktyki z zewnątrz – żaden statek nie wyleciał tak daleko. To rysunek artysty oparty na danych z satelity Gaia, który zbadał prawie 2 mld gwiazd naszej Galaktyki." }
       ],
       pytanie: {
-        p: "Ile czasu leciało do nas światło z Mgławicy Karina?",
+        p: "Ile czasu leciało do nas światło z Mgławicy Carina?",
         odp: ["ok. 8 minut", "ok. 7600 lat", "ok. 100 000 lat"], ok: 1,
         wyj: "Rok świetlny to odległość, którą światło pokonuje w rok. Mgławica jest ok. 7600 lat świetlnych od nas, więc jej światło leciało ok. 7600 lat. Przez 8 minut leci do nas światło Słońca."
       },
@@ -500,11 +502,11 @@ window.TRESC = {
       tytul: "Gdzie jest Eta Carinae?",
       hak: "Najjaśniejszy układ gwiazd tej mgławicy jest poza kadrem – i kiedyś wybuchnie.",
       sekcje: [
-        { p: "Poza kadrem", t: "Mgławica Karina jest znacznie większa niż ten obraz. Jej środek i Eta Carinae leżą ok. 1,4° od bańki Gum 31. Pozycje zaznaczono według współrzędnych nieba." },
+        { p: "Poza kadrem", t: "Mgławica Carina jest znacznie większa niż ten obraz. Jej środek i Eta Carinae leżą ok. 1,4° od bańki Gum 31. Pozycje zaznaczono według współrzędnych nieba." },
         { p: "Kierunki", t: "Strzałki N i E pokazują północ i wschód na niebie. Obraz Romana jest obrócony względem tych kierunków." }
       ],
       etapZycia: "g-supernowa",
-      dociekliwi: "Na mapach nieba wschód jest po lewej, gdy północ jest u góry – odwrotnie niż na mapach Ziemi, bo niebo oglądamy „od spodu”. Okrąg pokazuje przybliżony zasięg Mgławicy Karina (NGC 3372, ok. 2°). To schemat oparty na katalogowej średnicy, nie granica obłoku.",
+      dociekliwi: "Na mapach nieba wschód jest po lewej, gdy północ jest u góry – odwrotnie niż na mapach Ziemi, bo niebo oglądamy „od spodu”. Okrąg pokazuje przybliżony zasięg Mgławicy Carina (NGC 3372, ok. 2°). To schemat oparty na katalogowej średnicy, nie granica obłoku.",
       view: { x: 7850, y: 10600, w: 80000, h: 41600, rot: 0 }
     },
 
@@ -771,7 +773,7 @@ window.TRESC = {
       liczba: ["4,6 mld lat temu", "z takiego wzbogaconego obłoku powstało Słońce"],
       sekcje: [
         { p: "Jak to działa?", t: "Umierające gwiazdy oddają przestrzeni gaz wzbogacony o nowe pierwiastki: węgiel, tlen, żelazo. Z takiego gazu powstają kolejne obłoki, a z nich nowe gwiazdy i planety." },
-        { p: "Na zdjęciu Romana", t: "W Mgławicy Karina widać cały ten obieg naraz: obłoki, rodzące się gwiazdy, młode gromady i pozostałość po umierającej gwieździe." }
+        { p: "Na zdjęciu Romana", t: "W Mgławicy Carina widać cały ten obieg naraz: obłoki, rodzące się gwiazdy, młode gromady i pozostałość po umierającej gwieździe." }
       ],
       pytanie: {
         p: "Skąd wziął się węgiel w twoim ciele?",
@@ -779,7 +781,7 @@ window.TRESC = {
         wyj: "Powstał w gwiazdach. Po Wielkim Wybuchu był prawie wyłącznie wodór i hel – cięższe pierwiastki wytworzyły dopiero gwiazdy."
       },
       zobacz: "klify",
-      dociekliwi: "Wodór w twoim ciele (np. w wodzie) pochodzi jeszcze z Wielkiego Wybuchu. Węgiel i tlen powstały głównie w gwiazdach średniej i dużej masy, a żelazo – w wybuchach supernowych. Mgławica Karina jest jednym z najbliższych nam miejsc, gdzie ten obieg widać w pełnym toku.",
+      dociekliwi: "Wodór w twoim ciele (np. w wodzie) pochodzi jeszcze z Wielkiego Wybuchu. Węgiel i tlen powstały głównie w gwiazdach średniej i dużej masy, a żelazo – w wybuchach supernowych. Mgławica Carina jest jednym z najbliższych nam miejsc, gdzie ten obieg widać w pełnym toku.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
 
@@ -787,20 +789,21 @@ window.TRESC = {
     {
       id: "j-os", modul: "jak",
       tytul: "Od publikacji do lekcji",
-      hak: "Pierwsza wersja tej strony działała niecałe dwa dni po tym, jak NASA pokazała zdjęcia Romana.",
-      liczba: ["ok. 45 min", "od decyzji „budujemy” do pierwszej działającej strony"],
+      hak: "Pokaz powstał w trzy dni od publikacji zdjęć Romana – w kilku rundach: pomysł, wersja, uwagi, poprawki.",
+      liczba: ["3 dni", "od publikacji zdjęć przez NASA do pokazu dla nauczycieli"],
       os: [
-        ["pon. 7 grudnia", "NASA publikuje pierwsze obrazy Romana, wśród nich obrzeża Mgławicy Karina."],
-        ["wt. 8 grudnia, w dzień", "Pomysł na pokaz dla nauczycieli, wybór materiałów, pobranie plików z NASA."],
-        ["wt. 8 grudnia, 22:01–22:44", "Budowa pierwszej wersji: spacer po zdjęciu, skala, porównanie Hubble'a, Webba i Romana."],
-        ["śr. 9 grudnia, w nocy", "Uwagi po obejrzeniu: wolniejsze przejście, krótsze teksty dla 8 klasy, dźwięk. Druga wersja z pytaniami i „Życiem gwiazd”."],
-        ["śr. 9 grudnia, przed południem", "Spokojniejszy dźwięk, część o teleskopach z animacjami NASA i modelami 3D, filtry i kolory."],
-        ["śr. 9 grudnia, po południu", "Wstęp jak w filmie, tryb Auto, Hubble i Roman w liczbach, skala makro z map satelity Gaia."],
+        ["pon. 7 grudnia", "NASA publikuje pierwsze obrazy Romana, wśród nich obrzeża Mgławicy Carina."],
+        ["wt. 8 grudnia", "Pomysł i koncepcja pokazu dla nauczycieli, wybór materiałów, pobranie plików z NASA."],
+        ["wt. 8 grudnia, wieczorem", "Pierwsza wersja: spacer po zdjęciu, skala, porównanie Hubble'a, Webba i Romana."],
+        ["śr. 9 grudnia, w nocy", "Uwagi po obejrzeniu: wolniejsze przejście, krótsze teksty dla 8 klasy, dźwięk, własna wizualizacja. Druga wersja z pytaniami i „Życiem gwiazd”."],
+        ["śr. 9 grudnia, przed południem", "Kolejne uwagi i pomysły: inny dźwięk, teleskopy jako bohaterowie, filtry i kolory. Część o teleskopach z animacjami NASA i modelami 3D."],
+        ["śr. 9 grudnia, po południu", "Pomysły na wstęp jak w filmie, tryb Auto, Hubble i Roman w liczbach, skalę aż do całej Galaktyki. Potem poprawki: nazwa Carina, odjazd do map Gai, ten opis."],
         ["czw. 10 grudnia", "Pokaz dla nauczycieli."]
       ],
       sekcje: [
-        { p: "Co zrobił człowiek", t: "Cel i odbiorców, wybór materiałów, ocenę każdej wersji i decyzje, co poprawić. Na przykład: „przejście ma być wolniejsze”, „teksty są za długie dla ósmej klasy”." },
-        { p: "Co zrobiła AI", t: "Koncepcję do akceptacji, kod strony, teksty, przycięcie filmów i obrazów, sprawdzanie faktów w źródłach i testy na różnych ekranach." }
+        { p: "Co zrobił człowiek", t: "Koncepcja strony i pomysły na jej części (m.in. wstęp jak w filmie, teleskopy jako bohaterowie, skala aż do całej Galaktyki), cel i odbiorcy, wybór materiałów, ocena każdej wersji i korekty – od tempa przejść po długość tekstów dla ósmej klasy." },
+        { p: "Co zrobiła AI", t: "Propozycje rozwiązań, kod strony, pierwsze wersje tekstów, przycięcie filmów i obrazów, sprawdzanie faktów w źródłach i testy na różnych ekranach." },
+        { p: "Ile to trwało", t: "Kilka dni pracy, a nie jedno polecenie: po każdej wersji człowiek oglądał stronę, zgłaszał uwagi i nowe pomysły, a AI wprowadzała poprawki – i tak wiele razy." }
       ],
       view: { x: 22840, y: 14203, w: 45680 }
     },

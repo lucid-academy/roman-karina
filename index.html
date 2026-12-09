@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mgławica Karina oczami Teleskopu Romana – Lucid Academy</title>
-  <meta name="description" content="Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman: obrzeża Mgławicy Karina. Spacer po zdjęciu, skala, porównanie z Hubble'em i Webbem oraz animowana historia życia gwiazd.">
+  <title>Mgławica Carina oczami Teleskopu Romana – Lucid Academy</title>
+  <meta name="description" content="Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman: obrzeża Mgławicy Carina. Spacer po zdjęciu, skala, porównanie z Hubble'em i Webbem oraz animowana historia życia gwiazd.">
   <meta name="theme-color" content="#0C0720">
   <link rel="icon" href="img/ikona.png">
   <link rel="stylesheet" href="css/fonty.css">
   <link rel="stylesheet" href="css/styl.css">
 </head>
 <body>
-  <div id="osd" aria-label="Obraz Mgławicy Karina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
+  <div id="osd" aria-label="Obraz Mgławicy Carina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="kanaly" color-interpolation-filters="sRGB"><feColorMatrix id="kanaly-m" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
   </svg>
@@ -26,6 +26,7 @@
       <div id="tk-czas" class="tk-czas" hidden></div>
       <p id="tk-wskazowka" class="tk-wskazowka" hidden>⟷ Przeciągnij, aby obrócić</p>
       <p id="tk-podpis" class="tk-podpis"></p>
+      <p id="tk-zdanie" class="tk-zdanie" aria-live="polite"></p>
     </div>
   </div>
   <svg id="warstwa" aria-hidden="true"></svg>
@@ -37,7 +38,7 @@
   <header class="gora">
     <div class="marka">
       <a class="marka-logo" href="https://lucidacademy.pl" target="_blank" rel="noopener" title="Lucid Academy – strona fundacji (otwiera się w nowej karcie)"><img src="img/logo-la.webp" alt="Lucid Academy" width="120" height="39"></a>
-      <span class="marka-tytul">Mgławica Karina <span class="przyciemn">oczami Teleskopu Romana</span></span>
+      <button type="button" id="b-od-poczatku" class="ikona od-poczatku" title="Zacznij pokaz od początku – od ekranu startowego i wstępu">↺ <span>Od początku</span></button>
     </div>
     <nav class="zakladki" id="zakladki" aria-label="Części pokazu"></nav>
     <div class="przyciski">
@@ -73,7 +74,7 @@
     <div class="wstep-brama">
       <a class="wstep-logo" href="https://lucidacademy.pl" target="_blank" rel="noopener" title="Lucid Academy (otwiera się w nowej karcie)"><img src="img/logo-la.webp" alt="Lucid Academy" width="160" height="52"></a>
       <p class="wstep-nad">Lucid Academy przedstawia</p>
-      <h1 class="wstep-tytul">Mgławica Karina</h1>
+      <h1 class="wstep-tytul">Carina Nebula</h1>
       <p class="wstep-pod">To samo miejsce na niebie na zdjęciach trzech teleskopów</p>
       <button type="button" id="wstep-start" class="wstep-start">▶ Rozpocznij</button>
       <p class="wstep-uwaga">z dźwiękiem · ok. 1,5 minuty<span class="tylko-klawiatura"> · Esc pomija wstęp</span></p>
@@ -122,13 +123,13 @@
     <ul class="zrodla">
       <li>Obrazy Webba i Hubble'a nałożyliśmy na obraz Romana, dopasowując położenia gwiazd i współrzędne zapisane w plikach (metadane AVM).</li>
       <li>Rozmiary w latach świetlnych przyjmują odległość ok. 7600 lat świetlnych podaną przez NASA.</li>
-      <li>Tarcze Księżyca, Układ Słoneczny w pikselu i ramki pól widzenia to schematy w skali. Pozycje Eta Carinae i środka Mgławicy Karina pochodzą z katalogów i współrzędnych obrazu.</li>
+      <li>Tarcze Księżyca, Układ Słoneczny w pikselu i ramki pól widzenia to schematy w skali. Pozycje Eta Carinae i środka Mgławicy Carina pochodzą z katalogów i współrzędnych obrazu.</li>
       <li>Liczba gwiazd w kwadracie to wynik automatycznego liczenia, przybliżony.</li>
       <li>Animacje w części „Życie gwiazd” to schematy, nie obrazy z teleskopu. Rozmiary i czasy nie są w nich zachowane w skali.</li>
       <li>Dźwięk tła jest generowany w przeglądarce na żywo. To nie są nagrania z kosmosu.</li>
       <li>Filmy w części „Trzy teleskopy” to animacje NASA, a nie nagrania z kosmosu. Schemat „Gdzie są teraz?” ma odległości w skali, ale położenia teleskopów na orbitach są poglądowe.</li>
       <li>Przełącznik kanałów w części „Filtry i kolory” rozdziela gotowy kolorowy obraz na trzy kanały. NASA nie opublikowała osobnych zdjęć z poszczególnych filtrów.</li>
-      <li>Mapa Drogi Mlecznej to rysunek artysty oparty na danych Gai, a nie zdjęcie. Mgławicę Karina nanieśliśmy na nią sami, z jej kierunku na niebie i odległości ok. 7600 lat świetlnych.</li>
+      <li>Mapa Drogi Mlecznej to rysunek artysty oparty na danych Gai, a nie zdjęcie. Mgławicę Carina nanieśliśmy na nią sami, z jej kierunku na niebie i odległości ok. 7600 lat świetlnych.</li>
       <li>Zaciemnienie na mapie nieba to niebo poniżej –38° deklinacji, którego nie widać ze środka Polski. Z południa kraju widać kilka stopni więcej, z północy – kilka mniej.</li>
       <li>Daty na osi czasu („Światło sprzed 7600 lat”) są przybliżone.</li>
       <li>Wstęp filmowy pokazuje te same zdjęcia co część „Od Hubble'a do Romana”; licznik w czasie odjazdu podaje szerokość widoku w latach świetlnych.</li>

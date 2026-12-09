@@ -301,89 +301,172 @@
     const x = 2 * Math.SQRT2 * Math.cos(B) * Math.sin(lam / 2) / z, y = Math.SQRT2 * Math.sin(B) / z;
     return [0.5 - x / (4 * Math.SQRT2), 0.5 - y / (2 * Math.SQRT2)];
   }
-  const NIEBO = { src: "media/gaia/niebo.jpg", karina: [287.68, -0.79], obiekty: [
-    { lb: [0, 0], t: "środek Drogi Mlecznej", pod: 1 },
-    { lb: [280.47, -32.89], t: "Wielki Obłok Magellana", pod: 1, prawo: 1 },
-    { lb: [302.8, -44.3], t: "Mały Obłok Magellana", pod: 1, lewo: 1 },
-    { lb: [209.01, -19.38], t: "Mgławica Oriona", pod: 1, dop: "widać ją z Polski" }
-  ] };
-  // mapa Galaktyki (3000 × 3000 px): Słońce, środek i Karina; 75 px = 1 kpc (3262 lata świetlne)
+  const NIEBO = { src: "media/gaia/niebo.jpg" };
+  // zdjęcie Romana na mapie nieba: piksel miniatury (2000 × 1244, cały kadr) → mapa (0–1).
+  // Wyliczone ze współrzędnych WCS obrazu (astropy), błąd poniżej 0,05 piksela mapy.
+  const ROMAN = { src: "kafle/miniatura.jpg", aff: [1.30236e-06, -3.50007e-06, 1.57329e-06, 2.88894e-06, 0.721214, 0.50219], ramka: [142.11, 12.22, 1718.13, 1214.96] };
+  // mapa Galaktyki (3000 × 3000 px): Słońce, środek i Carina; 75 px = 1 kpc (3262 lata świetlne)
   const GALAKTYKA = { src: "media/gaia/galaktyka.jpg", n: 3000, slonce: [1500, 2112], srodek: [1500, 1501], karina: [1666.6, 2059.2], kpc: 75 };
-  let kadrMapy = null;
-  // płynne przybliżenie: od całej mapy do wybranego miejsca
-  function widokMapy(im, cel, skala, t, czasZblizenia) {
+  let t0Mapy = null;            // chwila, od której obrazy są wczytane (od niej liczy się animacja)
+  // widok mapy (skala i przesunięcie), dociągnięty do krawędzi tak, żeby nie było pustych pasów
+  function widokMapy(im, cel, skala) {
     const w = plotno.width, h = plotno.height, iw = im.naturalWidth, ih = im.naturalHeight;
-    const s0 = Math.min(w / iw, h / ih) * 0.96, f = malyRuch ? 1 : Math.min(1, t / czasZblizenia), e = f * f * (3 - 2 * f);
-    const s = s0 * (1 + (skala - 1) * e);
-    const cx = iw / 2 + (cel[0] - iw / 2) * e, cy = ih / 2 + (cel[1] - ih / 2) * e;
+    const s = Math.min(w / iw, h / ih) * 0.96 * skala;
     const dociagnij = (v, okno, rozmiar) => rozmiar <= okno ? (okno - rozmiar) / 2 : Math.min(0, Math.max(okno - rozmiar, v));
-    return { s, x: dociagnij(w / 2 - cx * s, w, iw * s), y: dociagnij(h / 2 - cy * s, h, ih * s) };
+    return { s, x: dociagnij(w / 2 - cel[0] * s, w, iw * s), y: dociagnij(h / 2 - cel[1] * s, h, ih * s) };
   }
-  const naEkran = (k, p) => [k.x + p[0] * k.s, k.y + p[1] * k.s];
-  function znacznik(x, y, t, kolor) {
+  // końcowy widok mapy nieba: na szerokim ekranie całe niebo, na węższym – jego prawa połowa
+  function koniecNieba(im) {
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    const pelny = iw * Math.min(plotno.width / iw, plotno.height / ih) * 0.96 / dpr >= 1000;
+    return { pelny, k: widokMapy(im, [0.72 * iw, 0.53 * ih], pelny ? 1 : 1.8) };
+  }
+  // kamera: punkt mapy C trafia na ekranie w S, skala s, obrót th (radiany)
+  function kamera(C, S, s, th) {
+    const c = Math.cos(th) * s, n = Math.sin(th) * s;
+    return [c, n, -n, c, S[0] - (c * C[0] - n * C[1]), S[1] - (n * C[0] + c * C[1])];
+  }
+  const przez = (m, p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+  const gladko = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const lagodnie = (u) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, u)));
+  const gotowy = (im) => im.complete && im.naturalWidth > 0;
+  function znacznik(x, y, t, kolor, a = 1) {
     const r = 7 * dpr, puls = malyRuch ? 0.5 : (t * 0.8) % 1;
-    ctx.strokeStyle = kolor; ctx.lineWidth = 2 * dpr; ctx.globalAlpha = 1 - puls;
+    ctx.strokeStyle = kolor; ctx.lineWidth = 2 * dpr; ctx.globalAlpha = a * (1 - puls);
     ctx.beginPath(); ctx.arc(x, y, r + puls * 26 * dpr, 0, TAU); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
     ctx.fillStyle = kolor; ctx.beginPath(); ctx.arc(x, y, 2.2 * dpr, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
   }
+  // zdanie na obrazie (jak napis w filmie); widoczność ustawia pętla animacji
+  const zdanie = $("#tk-zdanie");
+  function pokazZdanie(tak) { if (zdanie.classList.contains("widoczne") !== !!tak) zdanie.classList.toggle("widoczne", !!tak); }
+
+  // Mapa nieba: odjazd od zdjęcia Romana (ok. 280 razy) do całego nieba z Gai
   function rysujNiebo(t) {
-    const w = plotno.width, h = plotno.height, im = obraz(NIEBO.src);
-    ctx.clearRect(0, 0, w, h);
-    if (!im.complete || !im.naturalWidth) return;
+    const w = plotno.width, h = plotno.height, im = obraz(NIEBO.src), mini = obraz(ROMAN.src);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    if (!gotowy(im) || !gotowy(mini)) { t0Mapy = null; return; }
+    if (t0Mapy === null) t0Mapy = t;
+    const tt = malyRuch ? 99 : t - t0Mapy;
     const iw = im.naturalWidth, ih = im.naturalHeight, uv = (lb) => { const q = hammer(lb[0], lb[1]); return [q[0] * iw, q[1] * ih]; };
-    const waski = R.w < 560;
-    const k = widokMapy(im, [0.72 * iw, 0.53 * ih], 1.8, t, 7);
-    ctx.drawImage(im, k.x, k.y, iw * k.s, ih * k.s);
-    // niebo, którego nie widać z Polski (deklinacja poniżej ok. −38°)
-    ctx.beginPath();
-    for (let ra = 0; ra <= 360; ra += 2) { const p = naEkran(k, uv(galaktyczne(ra, -38))); if (ra === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
-    ctx.closePath();
-    ctx.fillStyle = "rgba(2,1,8,.5)"; ctx.fill();
-    ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = "rgba(244,240,255,.6)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke(); ctx.setLineDash([]);
-    const cien = naEkran(k, uv(waski ? [318, -58] : [303, -57]));
-    napis("tej części nieba", cien[0], cien[1], { kolor: "#C9A6FF", pod: "nigdy nie widać z Polski" });
-    const punkt = (p) => { ctx.fillStyle = "rgba(244,240,255,.9)"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * dpr, 0, TAU); ctx.fill(); };
-    const sr = naEkran(k, uv([0, 0])); punkt(sr);
-    napis(waski ? "środek Galaktyki" : "środek Drogi Mlecznej", sr[0], sr[1] + 16 * dpr);
-    const lmc = naEkran(k, uv([280.47, -32.89])), smc = naEkran(k, uv([302.8, -44.3])); punkt(lmc); punkt(smc);
-    if (waski) napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.min(lmc[1], smc[1]) - 14 * dpr);
-    else napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.max(lmc[1], smc[1]) + 16 * dpr, { pod: "sąsiednie galaktyki" });
-    const ori = naEkran(k, uv([209.01, -19.38])); punkt(ori);
-    napis("Mgławica Oriona", ori[0], ori[1] + 16 * dpr, { pod: "widać ją z Polski" });
-    const kp = naEkran(k, uv(NIEBO.karina));
-    znacznik(kp[0], kp[1], t, "#3DE3F0");
-    napis("Mgławica Karina", kp[0], kp[1] - 26 * dpr, { kolor: "#3DE3F0", duzy: true });
+    const A = ROMAN.aff, Apx = [A[0] * iw, A[1] * ih, A[2] * iw, A[3] * ih, A[4] * iw, A[5] * ih];   // piksel miniatury → piksel mapy
+    const [rx, ry, rw, rh] = ROMAN.ramka;
+    const C = przez(Apx, [rx + rw / 2, ry + rh / 2]);
+    const dlX = Math.hypot(Apx[0], Apx[1]) * rw, dlY = Math.hypot(Apx[2], Apx[3]) * rh;   // zdjęcie Romana na mapie (px mapy)
+    const waski = R.w < 560, { pelny, k: kF } = koniecNieba(im);
+    const sStart = Math.min(w / dlX, h / dlY) * 0.96, th0 = -Math.atan2(Apx[1], Apx[0]);
+    const e = lagodnie((tt - 0.6) / 10);
+    const s = sStart * Math.pow(kF.s / sStart, e), th = th0 * (1 - e);
+    const S1 = [kF.x + C[0] * kF.s, kF.y + C[1] * kF.s];
+    const M = kamera(C, [w / 2 + (S1[0] - w / 2) * e, h / 2 + (S1[1] - h / 2) * e], s, th), naE = (p) => przez(M, p);
+    const szerR = dlX * s / dpr;                                   // szerokość zdjęcia Romana na ekranie (px CSS)
+    // mapa nieba wyłania się, gdy zdjęcie Romana robi się małe
+    const aMapy = gladko(40, 6, s / kF.s);
+    if (aMapy > 0) { ctx.setTransform(...M); ctx.globalAlpha = aMapy; ctx.drawImage(im, 0, 0); }
+    const aR = gladko(14, 70, szerR);
+    if (aR > 0) {
+      ctx.setTransform(...M); ctx.transform(...Apx);
+      ctx.globalAlpha = aR; ctx.globalCompositeOperation = "lighten";   // czarne tło miniatury nie zasłania mapy
+      ctx.drawImage(mini, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    // obrys zdjęcia Romana, gdy staje się małe
+    const aObr = gladko(160, 50, szerR);
+    if (aObr > 0) {
+      const r = [[rx, ry], [rx + rw, ry], [rx + rw, ry + rh], [rx, ry + rh]].map((p) => naE(przez(Apx, p)));
+      ctx.globalAlpha = aObr; ctx.strokeStyle = "#3DE3F0"; ctx.lineWidth = 1.5 * dpr;
+      ctx.beginPath(); r.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    // na końcu: niebo niewidoczne z Polski, podpisy, znacznik
+    const aEt = gladko(0.82, 1, e);
+    if (aEt > 0) {
+      ctx.globalAlpha = aEt;
+      ctx.beginPath();
+      for (let ra = 0; ra <= 360; ra += 2) { const p = naE(uv(galaktyczne(ra, -38))); if (ra === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(2,1,8,.5)"; ctx.fill();
+      ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = "rgba(244,240,255,.6)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke(); ctx.setLineDash([]);
+      const cien = naE(uv(waski ? [318, -58] : pelny ? [303, -62] : [303, -57]));
+      napis("tej części nieba", cien[0], cien[1], { kolor: "#C9A6FF", pod: "nigdy nie widać z Polski" });
+      const punkt = (p) => { ctx.fillStyle = "rgba(244,240,255,.9)"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * dpr, 0, TAU); ctx.fill(); };
+      const sr = naE(uv([0, 0])); punkt(sr);
+      napis(waski ? "środek Galaktyki" : "środek Drogi Mlecznej", sr[0], sr[1] + 16 * dpr);
+      const lmc = naE(uv([280.47, -32.89])), smc = naE(uv([302.8, -44.3])); punkt(lmc); punkt(smc);
+      if (waski) napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.min(lmc[1], smc[1]) - 14 * dpr);
+      else napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.max(lmc[1], smc[1]) + 16 * dpr, { pod: "sąsiednie galaktyki" });
+      const ori = naE(uv([209.01, -19.38])); punkt(ori);
+      napis("Mgławica Oriona", ori[0], ori[1] + 16 * dpr, { pod: "widać ją z Polski" });
+      const kp = naE(C);
+      znacznik(kp[0], kp[1], t, "#3DE3F0", aEt);
+      ctx.globalAlpha = aEt;
+      napis("Mgławica Carina", kp[0], kp[1] - 26 * dpr, { kolor: "#3DE3F0", duzy: true });
+      ctx.globalAlpha = 1;
+    }
+    pokazZdanie(malyRuch || (tt > 5.5 && tt < 17));
   }
+
+  // Mapa Galaktyki: mapa nieba kurczy się do punktu, w którym jest Słońce, potem odjazd do całej Drogi Mlecznej
   function rysujGalaktyke(t) {
-    const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src);
-    ctx.clearRect(0, 0, w, h);
-    if (!im.complete || !im.naturalWidth) return;
-    const G = GALAKTYKA, sk = im.naturalWidth / G.n, P = (p) => [p[0] * sk, p[1] * sk];
+    const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src), niebo = obraz(NIEBO.src);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    if (!gotowy(im) || !gotowy(niebo)) { t0Mapy = null; return; }
+    if (t0Mapy === null) t0Mapy = t;
+    const tt = malyRuch ? 99 : t - t0Mapy;
+    const G = GALAKTYKA, iw = im.naturalWidth, sk = iw / G.n, P = (p) => [p[0] * sk, p[1] * sk];
     const waski = R.w < 560;
-    const srodekKadru = [(G.slonce[0] + G.karina[0]) / 2 * sk, (G.slonce[1] + G.karina[1]) / 2 * sk - (waski ? 220 : 120) * sk];
-    const k = widokMapy(im, srodekKadru, waski ? 2.8 : 2.1, t, 8);
-    ctx.drawImage(im, k.x, k.y, im.naturalWidth * k.s, im.naturalHeight * k.s);
-    const sl = naEkran(k, P(G.slonce)), ka = naEkran(k, P(G.karina)), sr = naEkran(k, P(G.srodek));
-    // odcinek Słońce–Karina
-    ctx.strokeStyle = "rgba(61,227,240,.85)"; ctx.lineWidth = 1.6 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
-    ctx.beginPath(); ctx.moveTo(sl[0], sl[1]); ctx.lineTo(ka[0], ka[1]); ctx.stroke(); ctx.setLineDash([]);
-    znacznik(ka[0], ka[1], t, "#3DE3F0");
-    napis("Mgławica Karina", ka[0], ka[1] - 24 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "7600 lat świetlnych od nas", nad: true, tlo: true });
-    ctx.fillStyle = "#FFD27A"; ctx.beginPath(); ctx.arc(sl[0], sl[1], 4.5 * dpr, 0, TAU); ctx.fill();
-    napis("Słońce – tu jesteśmy", sl[0] - 12 * dpr, sl[1], { kolor: "#FFD27A", align: "right", tlo: true });
-    napis("środek Galaktyki", sr[0], sr[1] + 40 * dpr, { pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
-    // podziałka: 10 000 lat świetlnych
-    const dl = 10000 / 3261.56 * G.kpc * sk * k.s, x1 = w - 18 * dpr, x0 = x1 - dl, y0 = h - 22 * dpr;
-    ctx.strokeStyle = "rgba(244,240,255,.85)"; ctx.lineWidth = 2 * dpr;
-    ctx.beginPath(); ctx.moveTo(x0, y0 - 5 * dpr); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 - 5 * dpr); ctx.stroke();
-    napis("10 000 lat świetlnych", x1, y0 - 14 * dpr, { align: "right" });
+    const kF = widokMapy(im, [iw / 2, im.naturalHeight / 2], 1);                 // cała Galaktyka
+    const Sl = P(G.slonce), S0 = [w / 2, h / 2], S1 = [kF.x + Sl[0] * kF.s, kF.y + Sl[1] * kF.s];
+    const e = lagodnie((tt - 2.4) / 8.5);
+    const sStart = kF.s * 4, s = sStart * Math.pow(kF.s / sStart, e);
+    const M = kamera(Sl, [S0[0] + (S1[0] - S0[0]) * e, S0[1] + (S1[1] - S0[1]) * e], s, 0), naE = (p) => przez(M, p);
+    const aG = gladko(1.0, 2.8, tt);
+    if (aG > 0) { ctx.setTransform(...M); ctx.globalAlpha = aG; ctx.drawImage(im, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+    // mapa nieba z poprzedniego kroku: całe to niebo widać z jednego miejsca – stąd, gdzie jest Słońce
+    const fN = lagodnie((tt - 0.4) / 2.6);
+    if (fN < 1) {
+      const kN = koniecNieba(niebo).k, q = Math.pow(0.004, fN);
+      ctx.setTransform(kN.s * q, 0, 0, kN.s * q, S0[0] + (kN.x - S0[0]) * q, S0[1] + (kN.y - S0[1]) * q);
+      ctx.globalAlpha = 1 - gladko(0.5, 1, fN); ctx.drawImage(niebo, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    }
+    const sl = naE(Sl), ka = naE(P(G.karina)), sr = naE(P(G.srodek));
+    // odcinek Słońce–Carina i znacznik mgławicy
+    const aK = gladko(3.2, 4.6, tt);
+    if (aK > 0) {
+      ctx.globalAlpha = aK; ctx.strokeStyle = "rgba(61,227,240,.85)"; ctx.lineWidth = 1.6 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+      ctx.beginPath(); ctx.moveTo(sl[0], sl[1]); ctx.lineTo(ka[0], ka[1]); ctx.stroke(); ctx.setLineDash([]);
+      znacznik(ka[0], ka[1], t, "#3DE3F0", aK);
+    }
+    const aS = gladko(2.2, 3.2, tt);
+    if (aS > 0) {
+      ctx.globalAlpha = aS; ctx.fillStyle = "#FFD27A"; ctx.beginPath(); ctx.arc(sl[0], sl[1], 4.5 * dpr, 0, TAU); ctx.fill();
+      napis("Słońce – tu jesteśmy", sl[0] - 12 * dpr, sl[1], { kolor: "#FFD27A", align: "right", tlo: true });
+      ctx.globalAlpha = 1;
+    }
+    const aE = gladko(0.8, 1, e);
+    if (aE > 0) {
+      ctx.globalAlpha = aE;
+      napis("Mgławica Carina", ka[0], ka[1] - 24 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "7600 lat świetlnych od nas", nad: true, tlo: true });
+      napis("środek Galaktyki", sr[0], sr[1] + (waski ? -40 : 40) * dpr, { pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
+      // podziałka: 10 000 lat świetlnych
+      const dl = 10000 / 3261.56 * G.kpc * sk * s, x1 = w - 18 * dpr, x0 = x1 - dl, y0 = h - 22 * dpr;
+      ctx.strokeStyle = "rgba(244,240,255,.85)"; ctx.lineWidth = 2 * dpr;
+      ctx.beginPath(); ctx.moveTo(x0, y0 - 5 * dpr); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 - 5 * dpr); ctx.stroke();
+      napis("10 000 lat świetlnych", x1, y0 - 14 * dpr, { align: "right" });
+      ctx.globalAlpha = 1;
+    }
+    pokazZdanie(malyRuch || (tt > 3.4 && tt < 14.5));
   }
-  // oś czasu: światło z Mgławicy Karina w drodze do Romana
+  // wczytanie map z wyprzedzeniem (wywoływane przy wejściu do części „Skala”)
+  function wczytajMapy() { obraz(NIEBO.src); obraz(GALAKTYKA.src); obraz(ROMAN.src); }
+  // oś czasu: światło z Mgławicy Carina w drodze do Romana
   const czasOs = $("#tk-czas");
   let czasGotowy = false;
   const ZDARZENIA = [
-    { r: -5600, t: "Światło wyrusza z Mgławicy Karina", gl: 1 },
+    { r: -5600, t: "Światło wyrusza z Mgławicy Carina", gl: 1 },
     { r: -5500, t: "Pierwsi rolnicy w Europie Środkowej", dol: 1 },
     { r: -3200, t: "Pierwsze pismo, w Mezopotamii" },
     { r: -2560, t: "Wielka Piramida w Gizie", dol: 1 },
@@ -435,7 +518,8 @@
     if (widok === "liczby") { zbudujLiczby(); animujLiczby(); }
     czasOs.hidden = widok !== "czas";
     if (widok === "czas") { zbudujCzas(); animujCzas(); }
-    if (widok === "niebo" || widok === "galaktyka") { czas = 0; obraz(widok === "niebo" ? NIEBO.src : GALAKTYKA.src); }
+    if (widok === "niebo" || widok === "galaktyka") { czas = 0; t0Mapy = null; wczytajMapy(); }
+    zdanie.textContent = k.zdanie || ""; zdanie.classList.remove("widoczne");
     plotno.classList.toggle("widoczne", PLOTNO.has(widok));
     plotno.classList.toggle("chwytak", widok === "obrot");
     wskazowka.hidden = widok !== "obrot";
@@ -453,6 +537,7 @@
     filmy.forEach((f) => f.pause());
     if (window.SKALA3D) window.SKALA3D.stop();
     cancelAnimationFrame(raf); raf = 0;
+    zdanie.classList.remove("widoczne");
     setTimeout(() => { if (!aktywny) kont.hidden = true; }, 700);
   }
 
@@ -464,5 +549,5 @@
     const f = filmy[przod]; if (document.hidden) f.pause(); else if (!malyRuch) f.play().catch(() => {});
   });
 
-  window.TELESKOPY = { pokaz, schowaj, obszar };
+  window.TELESKOPY = { pokaz, schowaj, obszar, wczytajMapy };
 })();

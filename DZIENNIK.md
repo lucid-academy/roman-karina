@@ -3,10 +3,10 @@
 Materiał do modułu „Jak to powstało”. Czas lokalny (Warszawa).
 
 ## 7 grudnia 2026 (poniedziałek)
-- NASA publikuje pierwsze obrazy Kosmicznego Teleskopu Nancy Grace Roman, m.in. obrzeża Mgławicy Karina (zjazd AGU).
+- NASA publikuje pierwsze obrazy Kosmicznego Teleskopu Nancy Grace Roman, m.in. obrzeża Mgławicy Carina (zjazd AGU).
 
 ## 8 grudnia 2026 (wtorek)
-- W ciągu dnia: koncepcja pokazu dla nauczycieli (Piotr Jarczyk z Claude). Wybór materiałów: obraz Romana w pełnej rozdzielczości (39 242 × 27 743 px, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik wycieczki NASA, filmy NASA.
+- W ciągu dnia: koncepcja pokazu dla nauczycieli (Piotr Jarczyk). Wybór materiałów: obraz Romana w pełnej rozdzielczości (39 242 × 27 743 px, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik wycieczki NASA, filmy NASA.
 - Ograniczenie: środowisko Claude w chmurze nie łączy się z serwerami NASA i STScI. Pliki pobrał Piotr do folderu na swoim komputerze, Claude odczytuje je przez połączenie z aplikacją desktopową.
 - 21:40 – start nowej rozmowy z notatką przekazania. Rozpoznanie: wszystkie obrazy mają metadane AVM ze współrzędnymi nieba. Obraz Romana: 0,11″ na piksel, siedem filtrów (F062–F213).
 - 22:01 – zielone światło, pokaz w czwartek 10 grudnia. Piotr zakłada repozytorium `lucid-academy/roman-karina`.
@@ -15,7 +15,7 @@ Materiał do modułu „Jak to powstało”. Czas lokalny (Warszawa).
 - 22:20–22:36 – teksty (10 punktów spaceru, 6 kroków skali, 5 kroków porównania teleskopów), strona, testy w przeglądarce bez ekranu (1280 × 720, 1920 × 1080, telefon, plik bez serwera).
 - 22:37–22:38 – wysłanie do GitHuba: ok. 6,5 tys. plików w czterech porcjach.
 - 22:40–22:45 – korekta tekstów (m.in. „jeden z pierwszych obrazów”, nie „pierwszy obraz” – NASA pokazała siedem).
-- 22:44 – strona działa na GitHub Pages. Od zielonego światła do działającej strony: ok. 45 minut (po dniu przygotowań: koncepcja i pobranie materiałów).
+- 22:44 – strona działa na GitHub Pages.
 
 ## 9 grudnia 2026 (środa)
 - 02:47 – uwagi Piotra do pierwszej wersji: wolniejsze przejście do obrazu Romana, dźwięk tła, teksty zbyt encyklopedyczne dla ósmej klasy, własna wizualizacja o kosmosie.
@@ -33,4 +33,6 @@ Materiał do modułu „Jak to powstało”. Czas lokalny (Warszawa).
 - 12:03–12:13 – loty kamery w spacerze jeszcze wolniejsze (do 14 s), Auto prowadzi pokaz sam (czas kroku liczony z długości tekstu), „Hubble i Roman w liczbach”, nowy pasek górny, „O stronie”. Hubble: według STScI wciąż pracuje (36 lat, nabór obserwacji na rok od 1 listopada 2026 r.), więc opis mówi o najstarszym i starzejącym się teleskopie, nie o wyłączonym.
 - 12:15–12:45 – wstęp jak w filmie: ekran tytułowy, napisy pojawiające się kolejno, zdjęcia Hubble'a, Webba i Romana, na końcu odjazd z licznikiem szerokości widoku.
 - 12:49 – Piotr pobiera z ESA mapę nieba z Gai i mapę Drogi Mlecznej.
-- 12:50–13:20 – skala makro. Mapa nieba ma rzut Hammera we współrzędnych galaktycznych: wzory sprawdzone na położeniu Obłoków Magellana. Niebo niewidoczne z Polski wyliczone z deklinacji (przeliczenie współrzędnych równikowych na galaktyczne). Na mapie Drogi Mlecznej odczytane położenie Słońca, środka Galaktyki i skala z pierścieni odległości (1 kpc = 250 px), a Karina naniesiona z kierunku (długość galaktyczna 287,6°) i odległości. Oś czasu z wydarzeniami od ok. 5600 p.n.e. do 2026 r. Testy: 48 kroków w czterech trybach bez błędów, wstęp na komputerze i telefonie.
+- 12:50–13:20 – skala makro. Mapa nieba ma rzut Hammera we współrzędnych galaktycznych: wzory sprawdzone na położeniu Obłoków Magellana. Niebo niewidoczne z Polski wyliczone z deklinacji (przeliczenie współrzędnych równikowych na galaktyczne). Na mapie Drogi Mlecznej odczytane położenie Słońca, środka Galaktyki i skala z pierścieni odległości (1 kpc = 250 px), a mgławica naniesiona z kierunku (długość galaktyczna 287,6°) i odległości. Oś czasu z wydarzeniami od ok. 5600 p.n.e. do 2026 r. Testy: 48 kroków w czterech trybach bez błędów, wstęp na komputerze i telefonie.
+- 13:56 – uwagi Piotra: w „Skali” zamiast przybliżania – odjazd do map Gai, z jednym zdaniem na obrazie; wszędzie oryginalna nazwa Carina; w pasku górnym zamiast tytułu przycisk do startu od początku; w „Jak to powstało” bez „45 minut” (to była wielodniowa praca, nie efekt jednego polecenia) i z koncepcją, pomysłami i korektami po stronie człowieka.
+- 14:00–14:40 – odjazd od zdjęcia Romana do mapy nieba: miejsce i obrót zdjęcia na mapie wyliczone ze współrzędnych WCS (astropy), zdjęcie maleje ok. 280 razy, aż zostaje z niego mały prostokąt. Mapa nieba kurczy się potem do punktu, w którym jest Słońce, i zaczyna się odjazd do całej Drogi Mlecznej. Zmiana nazwy na „Mgławica Carina” (w tytułach „Carina Nebula”), przycisk „Od początku”, poprawiony opis „Jak to powstało”.

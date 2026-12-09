@@ -1,6 +1,6 @@
-# Mgławica Karina oczami Teleskopu Romana
+# Mgławica Carina oczami Teleskopu Romana
 
-Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman (NASA, 7 grudnia 2026 r.): obrzeża Mgławicy Karina. Przygotowany przez Lucid Academy jako przykład dla nauczycieli – jak w kilka dni od publikacji nowych materiałów naukowych zrobić wizualizację pod własną lekcję.
+Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman (NASA, 7 grudnia 2026 r.): obrzeża Mgławicy Carina. Przygotowany przez Lucid Academy jako przykład dla nauczycieli – jak w kilka dni od publikacji nowych materiałów naukowych zrobić wizualizację pod własną lekcję.
 
 Strona: https://lucid-academy.github.io/roman-karina/
 
