@@ -48,6 +48,7 @@
 
   /* ---------- kamera ---------- */
   function wstawki() {
+    if (document.body.classList.contains("wstep")) return { l: 0, r: 0, t: 0, b: 0 };   // wstęp: cały ekran, bez panelu
     const mobile = window.matchMedia("(max-width: 820px), (max-aspect-ratio: 4/5)").matches;
     const schowany = document.body.classList.contains("panel-schowany") || kino();
     const gora = $(".gora").getBoundingClientRect().height, dol = $(".dol").getBoundingClientRect().height;
@@ -364,6 +365,7 @@
     if (k.etapZycia && krokPoId(k.etapZycia) >= 0) przejscia.push([k.etapZycia, "Który to etap życia gwiazdy?"]);
     if (przejscia.length) h += `<div class="przejdz">${przejscia.map(([id, t]) => `<button type="button" data-idz="${id}">${esc(t)} <span class="str">→</span></button>`).join("")}</div>`;
     if (k.dociekliwi) h += `<details class="dociekliwi"><summary>Dla dociekliwych</summary><p>${esc(k.dociekliwi)}</p></details>`;
+    if (k.id === "start") h += `<p class="przejdz"><button type="button" data-wstep>▶ Obejrzyj wstęp jeszcze raz</button></p>`;
     if (k.koniec) h += `<div class="qr-panel"><a class="qr" href="${T.adres}" target="_blank" rel="noopener">${qrSvg(T.adres)}</a><p>${esc(T.adres.replace("https://", ""))}</p></div>`;
     if (k.modul === "spacer") h += `<p class="uwaga">Kliknij numer na obrazie, aby przejść do punktu.</p>`;
     if (k.scena === "cykl") h += `<p class="uwaga">Animacja jest schematem: rozmiary i czasy nie są w skali.</p>`;
@@ -418,18 +420,18 @@
     const typ = k.scena || "", pasek = $("#cykl-pasek");
     document.body.classList.toggle("scena", !!typ);
     document.body.classList.toggle("scena-cykl", typ === "cykl");
-    document.body.classList.toggle("scena-teleskop", typ === "teleskop");
+    document.body.classList.toggle("scena-teleskop", typ === "teleskop" || typ === "makro");
     if (typ) {
       const przewiniecie = pasek.dataset.typ === typ ? pasek.scrollLeft : 0;
       pasek.dataset.typ = typ;
-      pasek.setAttribute("aria-label", typ === "cykl" ? "Etapy życia gwiazdy" : "Trzy teleskopy");
+      pasek.setAttribute("aria-label", typ === "cykl" ? "Etapy życia gwiazdy" : typ === "makro" ? "Skala makro" : "Trzy teleskopy");
       pasek.innerHTML = KROKI.map((s, i) => (s.scena === typ ? `<button type="button" data-krok="${i}" class="${i === cur ? "aktywny" : ""}">${s.nrEtapu || Number.isFinite(s.etap) ? `<span class="nr">${esc(s.nrEtapu || String(s.etap + 1))}</span>` : ""}${esc(s.krotki || s.tytul)}</button>` : "")).join("");
       pasek.hidden = false;
       pasek.scrollLeft = przewiniecie;
       pokazAktywny(pasek, pasek.querySelector(".aktywny"));
     } else pasek.hidden = true;
     if (window.ZYCIE) { if (typ === "cykl") window.ZYCIE.start(k.etap); else window.ZYCIE.stop(); }
-    if (window.TELESKOPY) { if (typ === "teleskop") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
+    if (window.TELESKOPY) { if (typ === "teleskop" || typ === "makro") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
   }
   const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, kolory: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, jak: 0.4, koniec: 0.4 };
   const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
@@ -504,6 +506,91 @@
     $("#b-auto").setAttribute("aria-pressed", "true");
     auto = -1; planujAuto(2500);           // pierwszy krok po chwili, żeby było widać, że pokaz ruszył
   }
+
+  /* ---------- filmowy wstęp: Hubble 2008 → Webb 2022 → Roman 2026, potem powolne oddalenie ---------- */
+  const wstep = { aktywny: false, brama: false, timery: [] };
+  const czekaj = (ms) => new Promise((ok, zle) => {
+    const t = setTimeout(() => (wstep.aktywny ? ok() : zle(new Error("pominięto"))), ms);
+    wstep.timery.push(t);
+  });
+  async function napisWstepu(rok, tekst, ms, styl) {
+    const el = $("#wstep-tekst");
+    el.className = "wstep-tekst" + (styl ? " " + styl : "");
+    el.innerHTML = (rok ? `<span class="wstep-rok">${esc(rok)}</span>` : "") + `<span class="wstep-zdanie">${esc(tekst)}</span>`;
+    void el.offsetWidth; el.classList.add("widoczny");
+    await czekaj(ms);
+    el.classList.remove("widoczny");
+    await czekaj(1000);
+  }
+  function zaslonaWstepu(widoczna, ms) {
+    const z = $("#wstep-zaslona");
+    z.style.transition = `opacity ${ms}ms ease`; z.style.opacity = widoczna ? "1" : "0";
+  }
+  // na ekranie pionowym (telefon) kadry wstępu są ciaśniejsze, żeby zdjęcie nie było cienkim paskiem
+  function kadrWstepu(w, f = 1) {
+    const g = f * (window.innerHeight > window.innerWidth * 1.2 ? 0.6 : 1);
+    return Object.assign({}, w, { w: w.w * g, h: w.h ? w.h * g : undefined });
+  }
+  function pokazBrame() {
+    wstep.aktywny = true; wstep.brama = true;
+    document.body.classList.add("wstep", "wstep-czeka");
+    $("#wstep").hidden = false;
+    zaslonaWstepu(true, 0);
+    ustawWarstwy({ warstwy: { hubble: 1 } }, 0);
+    ["webb", "roman"].forEach((n) => { if (warstwy[n] && warstwy[n].setPreload) warstwy[n].setPreload(true); });
+    const hub = KROKI[krokPoId("hubble")].view;
+    lec(kadrWstepu(hub, 0.8), 0, true);
+    setTimeout(() => $("#wstep-start").focus(), 50);
+  }
+  async function grajWstep() {
+    const brama = wstep.brama;
+    if (!brama) pokazBrame();
+    wstep.brama = false;
+    document.body.classList.remove("wstep-czeka");
+    zatrzymajAuto(); przerwijKino();
+    odblokuj(); dzwiek(true); dzwiekNatezenie(0.3, 3);
+    const v = (id) => KROKI[krokPoId(id)].view, hub = v("hubble"), webb = v("webb"), cale = KROKI[0].view;
+    try {
+      await czekaj(700);
+      setTimeout(() => { if (wstep.aktywny) { zaslonaWstepu(false, 4500); lec(kadrWstepu(hub), 12000, false, { ruch: "sinus" }); } }, 1300);
+      await napisWstepu("2008", "Kosmiczny Teleskop Hubble'a fotografuje fragment Mgławicy Karina.", 5600);
+      await napisWstepu("", "Widać obłoki gazu i pyłu. W ich wnętrzu rodzą się gwiazdy.", 5200);
+      ustawWarstwy({ warstwy: { webb: 1 } }, 5200); lec(kadrWstepu(webb), 7000, false, { ruch: "sinus" });
+      await napisWstepu("2022", "To samo miejsce fotografuje Teleskop Jamesa Webba. Widzi w podczerwieni, która lepiej przenika przez pył.", 6800);
+      lec(kadrWstepu(webb, 0.88), 20000, false, { ruch: "sinus" });          // powolne zbliżanie trwa też przy pojawieniu się Romana
+      await napisWstepu("", "Pojawiają się gwiazdy, których wcześniej nie było widać.", 5200);
+      ustawWarstwy({ warstwy: { roman: 1 } }, 6500);
+      await napisWstepu("7 grudnia 2026", "NASA pokazuje pierwsze zdjęcia nowego teleskopu: Nancy Grace Roman.", 6800);
+      await napisWstepu("", "Na pierwszy rzut oka – podobne zdjęcie.", 3800);
+      await napisWstepu("", "Ale to tylko jego mały wycinek.", 3400);
+      ostatniLicznik = ""; document.body.classList.add("z-licznikiem");
+      dzwiekNatezenie(1, 32);
+      lec(cale, 42000, false, { ruch: "sinus" });
+      await czekaj(9000);
+      await napisWstepu("", "Jednym ujęciem Roman obejmuje ok. 100 razy więcej nieba niż Hubble.", 6200);
+      await czekaj(4500);
+      await napisWstepu("", "Cały obraz ma ponad miliard pikseli.", 5600);
+      await czekaj(11500);
+      document.body.classList.remove("z-licznikiem");
+      await napisWstepu("ok. 7600 lat świetlnych od Ziemi", "Mgławica Karina", 5600, "tytul");
+      await napisWstepu("", "Co jeszcze kryje to zdjęcie?", 4400);
+      koniecWstepu();
+    } catch (e) { /* wstęp pominięty */ }
+  }
+  function koniecWstepu() {
+    if (!wstep.aktywny) return;
+    wstep.aktywny = false; wstep.brama = false;
+    wstep.timery.forEach(clearTimeout); wstep.timery = [];
+    przerwijLot();
+    document.body.classList.remove("wstep", "wstep-czeka", "z-licznikiem");
+    $("#wstep-tekst").classList.remove("widoczny");
+    zaslonaWstepu(false, 600);
+    setTimeout(() => { if (!wstep.aktywny) $("#wstep").hidden = true; }, 700);
+    ruchUzytkownika = false;
+    idz(0, { natychmiast: false });
+  }
+  $("#wstep-start").addEventListener("click", grajWstep);
+  $("#wstep-pomin").addEventListener("click", koniecWstepu);
 
   /* ---------- udostępnianie ---------- */
   function qrSvg(url) { const q = window.qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
@@ -597,6 +684,12 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (wstep.aktywny) {
+      if (e.key === "Escape") { e.preventDefault(); koniecWstepu(); }
+      else if (wstep.brama && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); grajWstep(); }
+      else if (/^(Arrow|Page| $|Enter|Home|End)/.test(e.key)) e.preventDefault();
+      return;
+    }
     const otwarte = document.querySelector("dialog[open]");
     if (otwarte) return;                                   // Escape zamyka okno sam
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -636,6 +729,7 @@
   $("#panel-tresc").addEventListener("click", (e) => {
     const odp = e.target.closest(".quiz-odp button");
     if (odp) { odpowiedz(odp); return; }
+    if (e.target.closest("[data-wstep]")) { grajWstep(); return; }
     const kb = e.target.closest("[data-kanal]");
     if (kb) {
       const c = kb.dataset.kanal, wl = ["r", "g", "b"].filter((x) => kan[x]).length;
@@ -680,6 +774,7 @@
     zakladki();
     document.body.classList.add("panel-otwarty");
     czytajAdres(true);
+    if (!/(^|[#&])(k|v)=/.test(location.hash)) pokazBrame();
     zegar(); setInterval(zegar, 5000);
     const schowaj = () => $("#ladowanie").classList.add("ukryte");
     if (warstwy.roman) warstwy.roman.addOnceHandler("fully-loaded-change", schowaj);

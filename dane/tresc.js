@@ -322,6 +322,61 @@ window.TRESC = {
       view: { x: 22840, y: 14203, w: 49000 }
     },
 
+    /* ---------- SKALA MAKRO: niebo, Galaktyka, czas (mapy z satelity Gaia) ---------- */
+    {
+      id: "m-niebo", modul: "skala", scena: "makro", widok: "niebo", krotki: "Na niebie",
+      tytul: "Gdzie to jest na niebie?",
+      hak: "Tak wygląda całe niebo rozłożone jak mapa świata. Jasny pas to nasza Galaktyka widziana od środka.",
+      liczba: ["1,8 mld", "gwiazd zmierzył satelita Gaia, żeby powstała ta mapa"],
+      sekcje: [
+        { p: "Gdzie jest Karina", t: "W jasnym pasie Drogi Mlecznej, na niebie południowym. Zaznaczyliśmy ją pulsującym kółkiem." },
+        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Karina widać dopiero z południa, np. z Australii, Chile albo RPA. Mgławicę Oriona zobaczysz za to zimą z każdego miejsca w Polsce." },
+        { p: "Dlaczego owal?", t: "Mapa świata pokazuje całą kulę ziemską, a ta mapa – całą sferę nieba wokół nas. Dlatego ma kształt owalu." }
+      ],
+      pytanie: {
+        p: "Dlaczego Droga Mleczna wygląda na niebie jak pas?",
+        odp: ["Bo Galaktyka jest płaska jak dysk, a my jesteśmy w jej środku", "Bo gwiazdy przypadkiem ułożyły się w linię", "Bo to smuga chmur w atmosferze"], ok: 0,
+        wyj: "Patrzymy na płaski dysk od środka. W kierunku dysku widać mnóstwo gwiazd, które zlewają się w jasny pas."
+      },
+      uwaga: "Mapa: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho, licencja CC BY-SA 3.0 IGO. Zaciemnienie: niebo poniżej –38° deklinacji, którego nie widać z 52° szerokości północnej (środek Polski).",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-galaktyka", modul: "skala", scena: "makro", widok: "galaktyka", krotki: "W Galaktyce",
+      tytul: "Gdzie to jest w Drodze Mlecznej?",
+      hak: "Mgławica Karina leży w sąsiednim ramieniu Galaktyki, bliżej jej środka niż my.",
+      liczba: ["ok. 100 000", "lat świetlnych średnicy ma Droga Mleczna"],
+      sekcje: [
+        { p: "Gdzie jesteśmy", t: "Słońce leży ok. 26 000 lat świetlnych od środka Galaktyki, w niewielkim ramieniu Oriona." },
+        { p: "Gdzie jest Karina", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Kila-Strzelca. Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
+        { p: "To nie jest zdjęcie", t: "Nikt nie sfotografował Galaktyki z zewnątrz – żaden statek nie wyleciał tak daleko. To rysunek artysty oparty na danych z satelity Gaia, który zbadał prawie 2 mld gwiazd naszej Galaktyki." }
+      ],
+      pytanie: {
+        p: "Ile czasu leciało do nas światło z Mgławicy Karina?",
+        odp: ["ok. 8 minut", "ok. 7600 lat", "ok. 100 000 lat"], ok: 1,
+        wyj: "Rok świetlny to odległość, którą światło pokonuje w rok. Mgławica jest ok. 7600 lat świetlnych od nas, więc jej światło leciało ok. 7600 lat. Przez 8 minut leci do nas światło Słońca."
+      },
+      uwaga: "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, licencja CC BY-SA 3.0 IGO. Położenie mgławicy wyliczone z jej współrzędnych na niebie i odległości.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-czas", modul: "skala", scena: "makro", widok: "czas", krotki: "W czasie",
+      tytul: "Światło sprzed 7600 lat",
+      hak: "Światło, które złapał Roman, wyruszyło w drogę, gdy w Europie powstawały pierwsze wioski rolników.",
+      liczba: ["ok. 5600 p.n.e.", "wtedy to światło opuściło mgławicę"],
+      sekcje: [
+        { p: "Patrzymy w przeszłość", t: "Widzimy mgławicę taką, jaka była ok. 7600 lat temu. Jak wygląda dziś, zobaczą ludzie za 7600 lat." },
+        { p: "Im dalej, tym starsze światło", t: "Światło Księżyca leci do nas nieco ponad sekundę, a Słońca ok. 8 minut. Najdalsze galaktyki widzimy takie, jakie były miliardy lat temu." }
+      ],
+      pytanie: {
+        p: "Gdyby w mgławicy dziś wybuchła gwiazda, kiedy zobaczylibyśmy to na Ziemi?",
+        odp: ["Od razu", "Za ok. 7600 lat", "Nigdy"], ok: 1,
+        wyj: "Światło z wybuchu potrzebowałoby ok. 7600 lat, żeby do nas dolecieć."
+      },
+      dociekliwi: "Gwiazda Eta Carinae z tej mgławicy pojaśniała gwałtownie w latach 40. XIX wieku i przez chwilę była jedną z najjaśniejszych gwiazd nieba. Astronomowie widzieli to wtedy, ale naprawdę stało się to tysiące lat wcześniej.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+
     /* ---------- FILTRY I KOLORY (przełącznik kanałów na obrazie) ---------- */
     {
       id: "k-kanaly", modul: "kolory", kanaly: { start: { r: 1, g: 1, b: 1 } }, widmo: "roman",
@@ -462,7 +517,7 @@ window.TRESC = {
       sekcje: [
         { p: "Dlaczego wysłano go w kosmos?", t: "Powietrze faluje i rozmywa obraz gwiazd – dlatego migoczą. Część światła, np. ultrafiolet, w ogóle nie dociera do powierzchni Ziemi. Nad atmosferą obraz jest ostry." },
         { p: "Naprawiany w kosmosie", t: "Astronauci odwiedzili go pięć razy, między 1993 a 2009 r. Wymieniali kamery, akumulatory i żyroskopy. Za pierwszym razem założyli mu „okulary”, bo główne lustro miało błąd kształtu mniejszy niż 1/50 grubości kartki papieru." },
-        { p: "Starzeje się", t: "Od 2009 r. nikt go już nie naprawia. Z sześciu żyroskopów, które pomagają mu celować, działają dwa. Krąży niecałe 500 km nad Ziemią i powoli opada. Wciąż jednak pracuje: astronomowie co roku zgłaszają do niego nowe obserwacje." }
+        { p: "Starzeje się", t: "Od 2009 r. nikt go już nie naprawia. Z sześciu żyroskopów, które pomagają mu celować, w pełni sprawne są dwa – od 2024 r. Hubble celuje, używając tylko jednego, a drugi trzyma w zapasie. Krąży niecałe 500 km nad Ziemią i powoli opada. Wciąż jednak pracuje: astronomowie co roku zgłaszają do niego nowe obserwacje." }
       ],
       pytanie: {
         p: "Po co wysyłać teleskop w kosmos, skoro na Ziemi są większe?",
@@ -740,6 +795,7 @@ window.TRESC = {
         ["wt. 8 grudnia, 22:01–22:44", "Budowa pierwszej wersji: spacer po zdjęciu, skala, porównanie Hubble'a, Webba i Romana."],
         ["śr. 9 grudnia, w nocy", "Uwagi po obejrzeniu: wolniejsze przejście, krótsze teksty dla 8 klasy, dźwięk. Druga wersja z pytaniami i „Życiem gwiazd”."],
         ["śr. 9 grudnia, przed południem", "Spokojniejszy dźwięk, część o teleskopach z animacjami NASA i modelami 3D, filtry i kolory."],
+        ["śr. 9 grudnia, po południu", "Wstęp jak w filmie, tryb Auto, Hubble i Roman w liczbach, skala makro z map satelity Gaia."],
         ["czw. 10 grudnia", "Pokaz dla nauczycieli."]
       ],
       sekcje: [
@@ -751,10 +807,10 @@ window.TRESC = {
     {
       id: "j-narzedzia", modul: "jak",
       tytul: "Z czego to jest zrobione",
-      hak: "Wszystkie obrazy i animacje pochodzą z oficjalnych stron NASA. Narzędzia są bezpłatne, poza samą AI.",
+      hak: "Wszystkie obrazy i animacje pochodzą z oficjalnych stron NASA i ESA. Narzędzia są bezpłatne, poza samą AI.",
       liczba: ["5717", "kafelków, z których przeglądarka składa obraz Romana"],
       sekcje: [
-        { p: "Materiały", t: "Obraz Romana w pełnej rozdzielczości (39 242 × 27 743 pikseli, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik z wycieczką NASA (położenia punktów), animacje i modele 3D teleskopów." },
+        { p: "Materiały", t: "Obraz Romana w pełnej rozdzielczości (39 242 × 27 743 pikseli, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik z wycieczką NASA (położenia punktów), animacje i modele 3D teleskopów, mapy nieba i Drogi Mlecznej z satelity Gaia (ESA)." },
         { p: "Narzędzia", t: "Claude (Anthropic) – koncepcja, kod, teksty i sprawdzanie faktów. libvips – pocięcie obrazu na kafelki. OpenSeadragon – płynne przybliżanie. three.js – modele 3D. GitHub Pages – publikacja strony." },
         { p: "Dopasowanie zdjęć", t: "Zdjęcie Webba nałożono na obraz Romana według współrzędnych nieba zapisanych w plikach NASA i dopasowano co do piksela. Zdjęcie Hubble'a dopasowano po ok. 140 gwiazdach." }
       ],

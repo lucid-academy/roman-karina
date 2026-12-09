@@ -98,14 +98,30 @@
   const fsBazowy = () => Math.round(Math.max(11, Math.min(17, Math.min(R.w, R.h * 1.5) / 62)) * dpr);
   function napis(txt, x, y, o = {}) {
     const fs = Math.round(fsBazowy() * (o.duzy ? 1.25 : 1));
-    ctx.font = `${o.duzy ? "800" : "600"} ${fs}px ${o.duzy ? '"Bricolage Grotesque", "Archivo", system-ui, sans-serif' : '"JetBrains Mono", ui-monospace, monospace'}`;
-    ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.95)"; ctx.shadowBlur = 6 * dpr;
-    ctx.fillStyle = o.kolor || "#F4F0FF"; ctx.fillText(txt, x, y);
-    if (o.pod) {
-      ctx.font = `400 ${Math.round(fs * 0.82)}px "JetBrains Mono", ui-monospace, monospace`; ctx.fillStyle = "#C9A6FF";
-      ctx.fillText(o.pod, x, y + fs * 1.25);
+    const fontGl = `${o.duzy ? "800" : "600"} ${fs}px ${o.duzy ? '"Bricolage Grotesque", "Archivo", system-ui, sans-serif' : '"JetBrains Mono", ui-monospace, monospace'}`;
+    const fontPod = `400 ${Math.round(fs * 0.82)}px "JetBrains Mono", ui-monospace, monospace`;
+    const align = o.align || "center";
+    ctx.font = fontGl; const wGl = ctx.measureText(txt).width;
+    let wPod = 0;
+    if (o.pod) { ctx.font = fontPod; wPod = ctx.measureText(o.pod).width; }
+    // etykieta zawsze w całości na płótnie
+    const szer = Math.max(wGl, wPod), m = 6 * dpr;
+    if (align === "center") x = Math.min(Math.max(x, szer / 2 + m), plotno.width - szer / 2 - m);
+    else if (align === "left") x = Math.min(x, plotno.width - szer - m);
+    else x = Math.max(x, szer + m);
+    const yGl = o.nad && o.pod ? y - fs * 1.2 : y, yPod = o.nad ? y : y + fs * 1.25;
+    if (o.tlo) {
+      const x0 = align === "center" ? x - szer / 2 : align === "left" ? x : x - szer;
+      const g = yGl - fs * 0.72, d = o.pod ? yPod + fs * 0.6 : yGl + fs * 0.68;
+      ctx.fillStyle = "rgba(8,5,22,.66)"; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x0 - 7 * dpr, g - 3 * dpr, szer + 14 * dpr, d - g + 6 * dpr, 7 * dpr);
+      else ctx.rect(x0 - 7 * dpr, g - 3 * dpr, szer + 14 * dpr, d - g + 6 * dpr);
+      ctx.fill();
     }
+    ctx.font = fontGl; ctx.textAlign = align; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.95)"; ctx.shadowBlur = 6 * dpr;
+    ctx.fillStyle = o.kolor || "#F4F0FF"; ctx.fillText(txt, x, yGl);
+    if (o.pod) { ctx.font = fontPod; ctx.fillStyle = "#C9A6FF"; ctx.fillText(o.pod, x, yPod); }
     ctx.shadowBlur = 0;
     return fs;
   }
@@ -263,11 +279,134 @@
     });
   }
 
+  /* ---------- skala makro: mapa nieba i mapa Drogi Mlecznej z Gai, oś czasu światła ---------- */
+  const OBRAZY = {};
+  function obraz(src) {
+    if (!OBRAZY[src]) { const im = new Image(); im.decoding = "async"; im.src = src; im.onload = () => { if (aktywny) rysuj(); }; OBRAZY[src] = im; }
+    return OBRAZY[src];
+  }
+  const RAD = Math.PI / 180;
+  // współrzędne równikowe (J2000) → galaktyczne, w stopniach
+  function galaktyczne(ra, dec) {
+    const a = ra * RAD, d = dec * RAD, x = Math.cos(d) * Math.cos(a), y = Math.cos(d) * Math.sin(a), z = Math.sin(d);
+    const gx = -0.0548755604162154 * x - 0.873437090234885 * y - 0.4838350155487132 * z;
+    const gy = 0.4941094278755837 * x - 0.4448296299600112 * y + 0.7469822444972189 * z;
+    const gz = -0.8676661490190047 * x - 0.1980763734312015 * y + 0.4559837761750669 * z;
+    return [(Math.atan2(gy, gx) / RAD + 360) % 360, Math.asin(gz) / RAD];
+  }
+  // rzut Hammera-Aitoffa mapy Gai: [0–1, 0–1] obrazu, długość galaktyczna rośnie w lewo
+  function hammer(l, b) {
+    const lam = ((((l + 180) % 360) + 360) % 360 - 180) * RAD, B = b * RAD;
+    const z = Math.sqrt(1 + Math.cos(B) * Math.cos(lam / 2));
+    const x = 2 * Math.SQRT2 * Math.cos(B) * Math.sin(lam / 2) / z, y = Math.SQRT2 * Math.sin(B) / z;
+    return [0.5 - x / (4 * Math.SQRT2), 0.5 - y / (2 * Math.SQRT2)];
+  }
+  const NIEBO = { src: "media/gaia/niebo.jpg", karina: [287.68, -0.79], obiekty: [
+    { lb: [0, 0], t: "środek Drogi Mlecznej", pod: 1 },
+    { lb: [280.47, -32.89], t: "Wielki Obłok Magellana", pod: 1, prawo: 1 },
+    { lb: [302.8, -44.3], t: "Mały Obłok Magellana", pod: 1, lewo: 1 },
+    { lb: [209.01, -19.38], t: "Mgławica Oriona", pod: 1, dop: "widać ją z Polski" }
+  ] };
+  // mapa Galaktyki (3000 × 3000 px): Słońce, środek i Karina; 75 px = 1 kpc (3262 lata świetlne)
+  const GALAKTYKA = { src: "media/gaia/galaktyka.jpg", n: 3000, slonce: [1500, 2112], srodek: [1500, 1501], karina: [1666.6, 2059.2], kpc: 75 };
+  let kadrMapy = null;
+  // płynne przybliżenie: od całej mapy do wybranego miejsca
+  function widokMapy(im, cel, skala, t, czasZblizenia) {
+    const w = plotno.width, h = plotno.height, iw = im.naturalWidth, ih = im.naturalHeight;
+    const s0 = Math.min(w / iw, h / ih) * 0.96, f = malyRuch ? 1 : Math.min(1, t / czasZblizenia), e = f * f * (3 - 2 * f);
+    const s = s0 * (1 + (skala - 1) * e);
+    const cx = iw / 2 + (cel[0] - iw / 2) * e, cy = ih / 2 + (cel[1] - ih / 2) * e;
+    const dociagnij = (v, okno, rozmiar) => rozmiar <= okno ? (okno - rozmiar) / 2 : Math.min(0, Math.max(okno - rozmiar, v));
+    return { s, x: dociagnij(w / 2 - cx * s, w, iw * s), y: dociagnij(h / 2 - cy * s, h, ih * s) };
+  }
+  const naEkran = (k, p) => [k.x + p[0] * k.s, k.y + p[1] * k.s];
+  function znacznik(x, y, t, kolor) {
+    const r = 7 * dpr, puls = malyRuch ? 0.5 : (t * 0.8) % 1;
+    ctx.strokeStyle = kolor; ctx.lineWidth = 2 * dpr; ctx.globalAlpha = 1 - puls;
+    ctx.beginPath(); ctx.arc(x, y, r + puls * 26 * dpr, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+    ctx.fillStyle = kolor; ctx.beginPath(); ctx.arc(x, y, 2.2 * dpr, 0, TAU); ctx.fill();
+  }
+  function rysujNiebo(t) {
+    const w = plotno.width, h = plotno.height, im = obraz(NIEBO.src);
+    ctx.clearRect(0, 0, w, h);
+    if (!im.complete || !im.naturalWidth) return;
+    const iw = im.naturalWidth, ih = im.naturalHeight, uv = (lb) => { const q = hammer(lb[0], lb[1]); return [q[0] * iw, q[1] * ih]; };
+    const waski = R.w < 560;
+    const k = widokMapy(im, [0.72 * iw, 0.53 * ih], 1.8, t, 7);
+    ctx.drawImage(im, k.x, k.y, iw * k.s, ih * k.s);
+    // niebo, którego nie widać z Polski (deklinacja poniżej ok. −38°)
+    ctx.beginPath();
+    for (let ra = 0; ra <= 360; ra += 2) { const p = naEkran(k, uv(galaktyczne(ra, -38))); if (ra === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(2,1,8,.5)"; ctx.fill();
+    ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = "rgba(244,240,255,.6)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke(); ctx.setLineDash([]);
+    const cien = naEkran(k, uv(waski ? [318, -58] : [303, -57]));
+    napis("tej części nieba", cien[0], cien[1], { kolor: "#C9A6FF", pod: "nigdy nie widać z Polski" });
+    const punkt = (p) => { ctx.fillStyle = "rgba(244,240,255,.9)"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * dpr, 0, TAU); ctx.fill(); };
+    const sr = naEkran(k, uv([0, 0])); punkt(sr);
+    napis(waski ? "środek Galaktyki" : "środek Drogi Mlecznej", sr[0], sr[1] + 16 * dpr);
+    const lmc = naEkran(k, uv([280.47, -32.89])), smc = naEkran(k, uv([302.8, -44.3])); punkt(lmc); punkt(smc);
+    if (waski) napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.min(lmc[1], smc[1]) - 14 * dpr);
+    else napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.max(lmc[1], smc[1]) + 16 * dpr, { pod: "sąsiednie galaktyki" });
+    const ori = naEkran(k, uv([209.01, -19.38])); punkt(ori);
+    napis("Mgławica Oriona", ori[0], ori[1] + 16 * dpr, { pod: "widać ją z Polski" });
+    const kp = naEkran(k, uv(NIEBO.karina));
+    znacznik(kp[0], kp[1], t, "#3DE3F0");
+    napis("Mgławica Karina", kp[0], kp[1] - 26 * dpr, { kolor: "#3DE3F0", duzy: true });
+  }
+  function rysujGalaktyke(t) {
+    const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src);
+    ctx.clearRect(0, 0, w, h);
+    if (!im.complete || !im.naturalWidth) return;
+    const G = GALAKTYKA, sk = im.naturalWidth / G.n, P = (p) => [p[0] * sk, p[1] * sk];
+    const waski = R.w < 560;
+    const srodekKadru = [(G.slonce[0] + G.karina[0]) / 2 * sk, (G.slonce[1] + G.karina[1]) / 2 * sk - (waski ? 220 : 120) * sk];
+    const k = widokMapy(im, srodekKadru, waski ? 2.8 : 2.1, t, 8);
+    ctx.drawImage(im, k.x, k.y, im.naturalWidth * k.s, im.naturalHeight * k.s);
+    const sl = naEkran(k, P(G.slonce)), ka = naEkran(k, P(G.karina)), sr = naEkran(k, P(G.srodek));
+    // odcinek Słońce–Karina
+    ctx.strokeStyle = "rgba(61,227,240,.85)"; ctx.lineWidth = 1.6 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.moveTo(sl[0], sl[1]); ctx.lineTo(ka[0], ka[1]); ctx.stroke(); ctx.setLineDash([]);
+    znacznik(ka[0], ka[1], t, "#3DE3F0");
+    napis("Mgławica Karina", ka[0], ka[1] - 24 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "7600 lat świetlnych od nas", nad: true, tlo: true });
+    ctx.fillStyle = "#FFD27A"; ctx.beginPath(); ctx.arc(sl[0], sl[1], 4.5 * dpr, 0, TAU); ctx.fill();
+    napis("Słońce – tu jesteśmy", sl[0] - 12 * dpr, sl[1], { kolor: "#FFD27A", align: "right", tlo: true });
+    napis("środek Galaktyki", sr[0], sr[1] + 40 * dpr, { pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
+    // podziałka: 10 000 lat świetlnych
+    const dl = 10000 / 3261.56 * G.kpc * sk * k.s, x1 = w - 18 * dpr, x0 = x1 - dl, y0 = h - 22 * dpr;
+    ctx.strokeStyle = "rgba(244,240,255,.85)"; ctx.lineWidth = 2 * dpr;
+    ctx.beginPath(); ctx.moveTo(x0, y0 - 5 * dpr); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 - 5 * dpr); ctx.stroke();
+    napis("10 000 lat świetlnych", x1, y0 - 14 * dpr, { align: "right" });
+  }
+  // oś czasu: światło z Mgławicy Karina w drodze do Romana
+  const czasOs = $("#tk-czas");
+  let czasGotowy = false;
+  const ZDARZENIA = [
+    { r: -5600, t: "Światło wyrusza z Mgławicy Karina", gl: 1 },
+    { r: -5500, t: "Pierwsi rolnicy w Europie Środkowej", dol: 1 },
+    { r: -3200, t: "Pierwsze pismo, w Mezopotamii" },
+    { r: -2560, t: "Wielka Piramida w Gizie", dol: 1 },
+    { r: 0, t: "Początek naszej ery" },
+    { r: 1609, t: "Galileusz patrzy w niebo przez lunetę", dol: 1 },
+    { r: 2026, t: "Światło dociera do Romana", gl: 1 }
+  ];
+  const rokTxt = (r) => (r < 0 ? `ok. ${(-r).toLocaleString("pl-PL")} p.n.e.` : r === 0 ? "rok 1" : String(r));
+  function zbudujCzas() {
+    if (czasGotowy) return;
+    czasGotowy = true;
+    const poz = (r) => ((r + 5600) / 7626) * 100;
+    czasOs.innerHTML = `<div class="cz-os"><div class="cz-linia"><i class="cz-swiatlo"></i></div>${ZDARZENIA.map((z, i) => `<div class="cz-zd${z.dol ? " cz-dol" : ""}${z.gl ? " cz-gl" : ""}${z.r === 2026 ? " cz-koniec" : ""}" style="--p:${poz(z.r).toFixed(2)}%; --d:${(poz(z.r) / 100 * 9).toFixed(2)}s; --i:${i}"><i></i><b>${rokTxt(z.r)}</b><span>${z.t}</span></div>`).join("")}</div><p class="cz-podpis"><span class="cz-szeroki">Skala czasu jest liniowa: cała linia to ok. 7600 lat.</span><span class="cz-waski">Odstępy między wydarzeniami nie są tu w skali.</span></p>`;
+  }
+  function animujCzas() { czasOs.classList.remove("animuj"); void czasOs.offsetWidth; czasOs.classList.add("animuj"); }
+
   /* ---------- pętla animacji ---------- */
   function rysuj() {
     if (!R) return;
     if (widok === "obrot") rysujObrot(0);
     else if (widok === "gdzie") rysujGdzie(malyRuch ? 40 : czas);
+    else if (widok === "niebo") rysujNiebo(malyRuch ? 99 : czas);
+    else if (widok === "galaktyka") rysujGalaktyke(malyRuch ? 99 : czas);
     else ctx.clearRect(0, 0, plotno.width, plotno.height);
   }
   function petla(now) {
@@ -276,9 +415,12 @@
     czas += dt;
     if (widok === "obrot") rysujObrot(dt);
     else if (widok === "gdzie") rysujGdzie(czas);
-    raf = (widok === "obrot" || widok === "gdzie") ? requestAnimationFrame(petla) : 0;
+    else if (widok === "niebo") rysujNiebo(czas);
+    else if (widok === "galaktyka") rysujGalaktyke(czas);
+    raf = PLOTNO.has(widok) ? requestAnimationFrame(petla) : 0;
   }
 
+  const PLOTNO = new Set(["obrot", "gdzie", "niebo", "galaktyka"]);
   function pokaz(k) {
     const nowy = !aktywny;
     aktywny = true; kont.hidden = false;
@@ -291,14 +433,17 @@
     if (widok === "wideo") film(k.wideo); else bezFilmu();
     liczby.hidden = widok !== "liczby";
     if (widok === "liczby") { zbudujLiczby(); animujLiczby(); }
-    plotno.classList.toggle("widoczne", widok === "obrot" || widok === "gdzie");
+    czasOs.hidden = widok !== "czas";
+    if (widok === "czas") { zbudujCzas(); animujCzas(); }
+    if (widok === "niebo" || widok === "galaktyka") { czas = 0; obraz(widok === "niebo" ? NIEBO.src : GALAKTYKA.src); }
+    plotno.classList.toggle("widoczne", PLOTNO.has(widok));
     plotno.classList.toggle("chwytak", widok === "obrot");
     wskazowka.hidden = widok !== "obrot";
-    podpis.textContent = widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
+    podpis.textContent = widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
     $("#tk-3d").hidden = widok !== "skala";
     if (window.SKALA3D) { if (widok === "skala") window.SKALA3D.start($("#tk-3d")); else window.SKALA3D.stop(); }
     if (widok === "obrot") { OB.bezczynny = 2.5; }
-    if (!malyRuch && !raf && (widok === "obrot" || widok === "gdzie")) { ostatni = 0; raf = requestAnimationFrame(petla); }
+    if (!malyRuch && !raf && PLOTNO.has(widok)) { ostatni = 0; raf = requestAnimationFrame(petla); }
     else rysuj();
   }
   function schowaj() {

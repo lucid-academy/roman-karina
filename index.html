@@ -23,6 +23,7 @@
       <canvas id="tk-plotno" class="tk-plotno" aria-label="Teleskop Romana do obracania i schemat położeń teleskopów"></canvas>
       <div id="tk-3d" class="tk-3d" hidden></div>
       <div id="tk-liczby" class="tk-liczby" hidden></div>
+      <div id="tk-czas" class="tk-czas" hidden></div>
       <p id="tk-wskazowka" class="tk-wskazowka" hidden>⟷ Przeciągnij, aby obrócić</p>
       <p id="tk-podpis" class="tk-podpis"></p>
     </div>
@@ -65,6 +66,22 @@
   <div id="ladowanie" class="ladowanie"><div class="ladowanie-krazek"></div><p>Wczytywanie obrazu…</p></div>
   <div id="zaslona" class="zaslona" hidden></div>
 
+  <div id="wstep" class="wstep" hidden>
+    <div id="wstep-zaslona" class="wstep-zaslona"></div>
+    <div class="wstep-pas wstep-pas-gora"></div>
+    <div class="wstep-pas wstep-pas-dol"></div>
+    <div class="wstep-brama">
+      <a class="wstep-logo" href="https://lucidacademy.pl" target="_blank" rel="noopener" title="Lucid Academy (otwiera się w nowej karcie)"><img src="img/logo-la.webp" alt="Lucid Academy" width="160" height="52"></a>
+      <p class="wstep-nad">Lucid Academy przedstawia</p>
+      <h1 class="wstep-tytul">Mgławica Karina</h1>
+      <p class="wstep-pod">To samo miejsce na niebie na zdjęciach trzech teleskopów</p>
+      <button type="button" id="wstep-start" class="wstep-start">▶ Rozpocznij</button>
+      <p class="wstep-uwaga">z dźwiękiem · ok. 1,5 minuty<span class="tylko-klawiatura"> · Esc pomija wstęp</span></p>
+    </div>
+    <p id="wstep-tekst" class="wstep-tekst" aria-live="polite"></p>
+    <button type="button" id="wstep-pomin" class="wstep-pomin">Pomiń wstęp ›</button>
+  </div>
+
   <dialog id="d-udostepnij" class="okno">
     <form method="dialog"><button class="zamknij" aria-label="Zamknij">×</button></form>
     <h2>Udostępnij ten widok</h2>
@@ -99,6 +116,7 @@
       <li><b>Punkty wycieczki i kształt pola widzenia kamery:</b> wycieczka NASA/STScI „Expanding Our View of Star-forming Regions”. Teksty na tej stronie są własnym opracowaniem na jej podstawie.</li>
       <li><b>Animacje teleskopów i obracany Roman:</b> NASA's Goddard Space Flight Center Conceptual Image Lab (przycięte, bez dźwięku).</li>
       <li><b>Modele 3D teleskopów:</b> NASA (NASA 3D Resources). Biblioteki: three.js (MIT), dekoder Draco (Apache 2.0).</li>
+      <li><b>Mapa całego nieba (Gaia EDR3, 2020):</b> ESA/Gaia/DPAC; podziękowania: A. Moitinho. <b>Mapa Drogi Mlecznej (2025):</b> ESA/Gaia/DPAC, Stefan Payne-Wardenaar. Obie na licencji <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/" target="_blank" rel="noopener">CC BY-SA 3.0 IGO</a>. Zmiany: obrazy zmniejszone, znaczniki i podpisy po polsku nałożone na stronie. Zmienione wersje udostępniamy na tej samej licencji.</li>
     </ul>
     <h3>Co jest wyliczeniem lub przybliżeniem</h3>
     <ul class="zrodla">
@@ -110,6 +128,10 @@
       <li>Dźwięk tła jest generowany w przeglądarce na żywo. To nie są nagrania z kosmosu.</li>
       <li>Filmy w części „Trzy teleskopy” to animacje NASA, a nie nagrania z kosmosu. Schemat „Gdzie są teraz?” ma odległości w skali, ale położenia teleskopów na orbitach są poglądowe.</li>
       <li>Przełącznik kanałów w części „Filtry i kolory” rozdziela gotowy kolorowy obraz na trzy kanały. NASA nie opublikowała osobnych zdjęć z poszczególnych filtrów.</li>
+      <li>Mapa Drogi Mlecznej to rysunek artysty oparty na danych Gai, a nie zdjęcie. Mgławicę Karina nanieśliśmy na nią sami, z jej kierunku na niebie i odległości ok. 7600 lat świetlnych.</li>
+      <li>Zaciemnienie na mapie nieba to niebo poniżej –38° deklinacji, którego nie widać ze środka Polski. Z południa kraju widać kilka stopni więcej, z północy – kilka mniej.</li>
+      <li>Daty na osi czasu („Światło sprzed 7600 lat”) są przybliżone.</li>
+      <li>Wstęp filmowy pokazuje te same zdjęcia co część „Od Hubble'a do Romana”; licznik w czasie odjazdu podaje szerokość widoku w latach świetlnych.</li>
     </ul>
     <h3>Technika</h3>
     <p class="maly">Przybliżanie: OpenSeadragon (licencja BSD). Kody QR: qrcode-generator (licencja MIT). Fonty: Bricolage Grotesque, Archivo, JetBrains Mono (SIL Open Font License). Strona działa także otwarta z pliku, bez internetu.</p>

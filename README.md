@@ -6,11 +6,12 @@ Strona: https://lucid-academy.github.io/roman-karina/
 
 ## Części
 
+- **Wstęp** (ok. 1,5 min, przy pierwszym wejściu bez adresu kroku): ekran tytułowy, potem kolejno zdjęcie Hubble'a (2008), Webba (2022) i Romana (2026) z krótkimi napisami jak w filmie, na końcu powolny odjazd do pełnego obrazu. Esc albo „Pomiń wstęp” go pomija, przycisk w pierwszym kroku odtwarza go ponownie.
 - **Spacer po zdjęciu** – 10 punktów (8 z wycieczki NASA i 2 własne). Przy każdym: co to jest, dlaczego tak wygląda, jakie to duże, oraz rozwijane „dla dociekliwych”.
-- **Skala** – podziałka w latach świetlnych, tarcze Księżyca, Układ Słoneczny w jednym pikselu, pola widzenia teleskopów, 18 detektorów kamery Romana i mozaika z trzech ujęć.
+- **Skala** – podziałka w latach świetlnych, tarcze Księżyca, Układ Słoneczny w jednym pikselu, pola widzenia teleskopów, 18 detektorów kamery Romana i mozaika z trzech ujęć. Dalej skala makro: gdzie jest mgławica na mapie całego nieba z satelity Gaia (z zaznaczeniem nieba, którego nie widać z Polski), gdzie leży w Drodze Mlecznej (mapa Gai, Słońce, środek Galaktyki, 7600 lat świetlnych) i oś czasu: co działo się na Ziemi, gdy światło z mgławicy wyruszało w drogę.
 - **Filtry i kolory** – przełącznik kanałów obrazu (także czarno-biały, jak surowe zdjęcie), pasmo widma z filtrami Romana, porównanie z paletą Hubble'a (kolor = rodzaj gazu).
 - **Od Hubble'a do Romana** – ten sam fragment (Kosmiczne Klify) na zdjęciach Hubble'a (2008), Webba (2022) i Romana (2026), powolny odjazd do pełnego obrazu (ok. 50 s, z licznikiem szerokości widoku) i położenie Eta Carinae.
-- **Trzy teleskopy** – Hubble, Webb i Roman: zapętlone animacje NASA, Roman do obracania (120 klatek z animacji 360°), modele 3D w prawdziwej skali obok człowieka, schemat „Gdzie są teraz?” (orbita Hubble'a, L2).
+- **Trzy teleskopy** – Hubble, Webb i Roman: zapętlone animacje NASA, „Hubble i Roman w liczbach” (lustro, pole widzenia, piksele, odległość, wiek), Roman do obracania (120 klatek z animacji 360°), modele 3D w prawdziwej skali obok człowieka, schemat „Gdzie są teraz?” (orbita Hubble'a, L2).
 - **Życie gwiazd** – 8 animowanych etapów: obłok, protogwiazda, zapłon, gromada, rola masy, koniec gwiazdy takiej jak Słońce, supernowa, obieg pierwiastków. Każdy etap prowadzi do miejsca na zdjęciu Romana, gdzie widać coś podobnego. Animacje są schematem, nie zachowują skali.
 
 - **Jak to powstało** – oś czasu od publikacji NASA do pokazu, materiały i narzędzia, pięć kroków dla nauczyciela.
@@ -18,6 +19,8 @@ Strona: https://lucid-academy.github.io/roman-karina/
 W każdym kroku: krótkie zdanie na początek, jedna duża liczba, pytanie „Zgadnij” z wyjaśnieniem i rozwijane „Dla dociekliwych”.
 
 ## Sterowanie
+
+Przycisk **Auto** w dolnym pasku prowadzi pokaz sam: każdy krok trwa tyle, ile potrzeba na przeczytanie tekstu (od ok. 14 do 45 s), a pasek na przycisku pokazuje, ile zostało. Każde kliknięcie lub klawisz wyłącza Auto.
 
 →, spacja, PageDown – dalej · ←, PageUp – wstecz · Home / End – początek / koniec · T – ukryj tekst · B – wygaszenie ekranu · F – pełny ekran · M – dźwięk · Q – link i kod QR do bieżącego widoku. Działa z typowym pilotem do prezentacji.
 
@@ -36,6 +39,7 @@ Całość działa także otwarta z dysku lub pendrive'a: wystarczy skopiować fo
 - Hubble: NASA, ESA i The Hubble Heritage Team (STScI/AURA); podziękowania: N. Smith (University of California, Berkeley).
 - Punkty wycieczki i kształt pola widzenia: wycieczka NASA/STScI „Expanding Our View of Star-forming Regions”.
 - Animacje teleskopów: NASA's Goddard Space Flight Center Conceptual Image Lab. Modele 3D: NASA (NASA 3D Resources).
+- Mapa całego nieba: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho. Mapa Drogi Mlecznej: ESA/Gaia/DPAC, Stefan Payne-Wardenaar. Obie na licencji CC BY-SA 3.0 IGO (https://creativecommons.org/licenses/by-sa/3.0/igo/); zmniejszone, podpisy nakładane na stronie. Zmienione wersje udostępniamy na tej samej licencji.
 
 ## Jak to zrobiono (w skrócie)
 
