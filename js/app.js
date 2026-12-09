@@ -309,7 +309,8 @@
     if (k.dociekliwi) h += `<details class="dociekliwi"><summary>Dla dociekliwych</summary><p>${esc(k.dociekliwi)}</p></details>`;
     if (k.koniec) h += `<div class="qr-panel"><a class="qr" href="${T.adres}" target="_blank" rel="noopener">${qrSvg(T.adres)}</a><p>${esc(T.adres.replace("https://", ""))}</p></div>`;
     if (k.modul === "spacer") h += `<p class="uwaga">Kliknij numer na obrazie, aby przejść do punktu.</p>`;
-    if (k.scena) h += `<p class="uwaga">Animacja jest schematem: rozmiary i czasy nie są w skali.</p>`;
+    if (k.scena === "cykl") h += `<p class="uwaga">Animacja jest schematem: rozmiary i czasy nie są w skali.</p>`;
+    if (k.uwaga) h += `<p class="uwaga">${esc(k.uwaga)}</p>`;
     $("#panel-tresc").innerHTML = h;
     $("#panel-tresc").scrollTop = 0;
   }
@@ -355,23 +356,25 @@
     const cel = kont.scrollLeft + (el.getBoundingClientRect().left - kont.getBoundingClientRect().left) - (kont.clientWidth - el.offsetWidth) / 2;
     kont.scrollTo({ left: Math.max(0, cel), behavior: malyRuch ? "auto" : "smooth" });
   }
-  /* ---------- scena „Życie gwiazd” (animacje w js/zycie.js) ---------- */
+  /* ---------- sceny zamiast obrazu: „Życie gwiazd” (js/zycie.js) i „Trzy teleskopy” (js/teleskopy.js) ---------- */
   function scena(k) {
-    const wl = !!k.scena, pasek = $("#cykl-pasek");
-    document.body.classList.toggle("scena", wl);
-    if (wl) {
-      const przewiniecie = pasek.scrollLeft;
-      pasek.innerHTML = KROKI.map((s, i) => (s.scena ? `<button type="button" data-krok="${i}" class="${i === cur ? "aktywny" : ""}"><span class="nr">${esc(s.nrEtapu || String(s.etap + 1))}</span>${esc(s.krotki || s.tytul)}</button>` : "")).join("");
+    const typ = k.scena || "", pasek = $("#cykl-pasek");
+    document.body.classList.toggle("scena", !!typ);
+    document.body.classList.toggle("scena-cykl", typ === "cykl");
+    document.body.classList.toggle("scena-teleskop", typ === "teleskop");
+    if (typ) {
+      const przewiniecie = pasek.dataset.typ === typ ? pasek.scrollLeft : 0;
+      pasek.dataset.typ = typ;
+      pasek.setAttribute("aria-label", typ === "cykl" ? "Etapy życia gwiazdy" : "Trzy teleskopy");
+      pasek.innerHTML = KROKI.map((s, i) => (s.scena === typ ? `<button type="button" data-krok="${i}" class="${i === cur ? "aktywny" : ""}">${s.nrEtapu || Number.isFinite(s.etap) ? `<span class="nr">${esc(s.nrEtapu || String(s.etap + 1))}</span>` : ""}${esc(s.krotki || s.tytul)}</button>` : "")).join("");
       pasek.hidden = false;
       pasek.scrollLeft = przewiniecie;
       pokazAktywny(pasek, pasek.querySelector(".aktywny"));
-      if (window.ZYCIE) window.ZYCIE.start(k.etap);
-    } else {
-      if (window.ZYCIE) window.ZYCIE.stop();
-      pasek.hidden = true;
-    }
+    } else pasek.hidden = true;
+    if (window.ZYCIE) { if (typ === "cykl") window.ZYCIE.start(k.etap); else window.ZYCIE.stop(); }
+    if (window.TELESKOPY) { if (typ === "teleskop") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
   }
-  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, teleskopy: 0.6, gwiazdy: 0.55, koniec: 0.4 };
+  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, koniec: 0.4 };
   const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
   function koniecKina(i) {
     if (cur !== i || !kino()) return;

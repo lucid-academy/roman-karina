@@ -12,6 +12,7 @@ window.TRESC = {
     { id: "spacer", nazwa: "Spacer po zdjęciu", krotka: "Spacer" },
     { id: "skala", nazwa: "Skala", krotka: "Skala" },
     { id: "teleskopy", nazwa: "Od Hubble'a do Romana", krotka: "Hubble → Roman" },
+    { id: "trzy", nazwa: "Trzy teleskopy", krotka: "Teleskopy" },
     { id: "gwiazdy", nazwa: "Życie gwiazd", krotka: "Gwiazdy" },
     { id: "koniec", nazwa: "Koniec", ukryta: true }
   ],
@@ -376,6 +377,115 @@ window.TRESC = {
       etapZycia: "g-supernowa",
       dociekliwi: "Na mapach nieba wschód jest po lewej, gdy północ jest u góry – odwrotnie niż na mapach Ziemi, bo niebo oglądamy „od spodu”. Okrąg pokazuje przybliżony zasięg Mgławicy Karina (NGC 3372, ok. 2°). To schemat oparty na katalogowej średnicy, nie granica obłoku.",
       view: { x: 7850, y: 10600, w: 80000, h: 41600, rot: 0 }
+    },
+
+    /* ---------- TRZY TELESKOPY (animacje NASA, Roman do obracania, schemat położeń) ---------- */
+    {
+      id: "t-hubble", modul: "trzy", scena: "teleskop", widok: "wideo", wideo: "hubble", krotki: "Hubble",
+      tytul: "Hubble", podtytul: "Kosmiczny Teleskop Hubble'a · w kosmosie od 1990 r.",
+      hak: "Hubble okrąża Ziemię w półtorej godziny, czyli 15 razy na dobę.",
+      liczba: ["2,4 m", "średnica głównego lustra"],
+      sekcje: [
+        { p: "Dlaczego w kosmosie?", t: "Powietrze faluje i rozmywa obraz gwiazd – dlatego migoczą. Część światła, np. ultrafiolet, w ogóle nie dociera do powierzchni Ziemi. Nad atmosferą obraz jest ostry." },
+        { p: "Gdzie leci?", t: "Niecałe 500 km nad nami, trochę wyżej niż Międzynarodowa Stacja Kosmiczna. Widzi głównie światło widzialne i ultrafiolet." },
+        { p: "Naprawiany w kosmosie", t: "Astronauci odwiedzili go pięć razy, między 1993 a 2009 r. Wymieniali kamery, akumulatory i żyroskopy. Za pierwszym razem założyli mu „okulary”, bo główne lustro miało błąd kształtu mniejszy niż 1/50 grubości kartki papieru." }
+      ],
+      pytanie: {
+        p: "Po co wysyłać teleskop w kosmos, skoro na Ziemi są większe?",
+        odp: ["W kosmosie jest bliżej do gwiazd", "Powietrze rozmywa obraz i zatrzymuje część światła", "W kosmosie teleskop nie potrzebuje prądu"], ok: 1,
+        wyj: "Kilkaset kilometrów nic nie znaczy wobec odległości do gwiazd. Przeszkadza powietrze: faluje i pochłania np. ultrafiolet."
+      },
+      dociekliwi: "Hubble nie ma własnego silnika. Na jego wysokości powietrze jest bardzo rzadkie, ale wystarcza, żeby teleskop powoli opadał. Według NASA bez podniesienia orbity wejdzie w atmosferę ok. 2033–2034 r. Pod koniec października 2026 r. NASA zapytała firmy, czy mogłyby go serwisować albo podnieść jego orbitę.",
+      uwaga: "Film to animacja NASA, a nie nagranie z kosmosu.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-webb", modul: "trzy", scena: "teleskop", widok: "wideo", wideo: "webb", krotki: "Webb",
+      tytul: "Webb", podtytul: "Kosmiczny Teleskop Jamesa Webba · w kosmosie od 2021 r.",
+      hak: "Lustro Webba ma 6,5 m i składa się z 18 sześciokątów pokrytych złotem.",
+      liczba: ["ok. 48 g", "złota na całym lustrze – tyle waży piłeczka golfowa"],
+      sekcje: [
+        { p: "Dlaczego złoto?", t: "Złoto bardzo dobrze odbija podczerwień – światło, którego nie widzą nasze oczy, ale czujemy je jako ciepło. Warstwa złota ma grubość ok. 0,0001 mm." },
+        { p: "Parasol wielkości kortu", t: "Pod lustrem jest osłona z pięciu cienkich warstw, duża jak kort tenisowy (21 × 14 m). Od strony Słońca ma ok. 85 °C, a po stronie lustra ok. –233 °C." },
+        { p: "Daleko od Ziemi", t: "Webb pracuje 1,5 mln km od Ziemi, w okolicy punktu L2. Więcej w kroku „Gdzie są teraz?”." }
+      ],
+      pytanie: {
+        p: "Po co Webbowi osłona wielkości kortu tenisowego?",
+        odp: ["Chroni lustro przed meteorytami", "Utrzymuje teleskop w zimnie, bo ciepło zagłuszałoby obraz", "Działa jak żagiel i popycha teleskop"], ok: 1,
+        wyj: "Webb ogląda podczerwień, a każdy ciepły przedmiot ją wysyła. Ciepły teleskop „świeciłby” sam sobie w kamerę, dlatego musi być bardzo zimny."
+      },
+      dociekliwi: "Webb wystartował 25 grudnia 2021 r. na rakiecie Ariane 5 z Gujany Francuskiej. Lustro i osłona nie mieściły się w rakiecie, więc poleciały złożone i rozkładały się przez ok. dwa tygodnie w drodze do L2. Każdy z 18 segmentów lustra ma 1,32 m szerokości. Instrumenty Webba rejestrują fale od 0,6 do 28 mikrometrów; nasze oczy widzą od ok. 0,4 do 0,7 mikrometra.",
+      uwaga: "Film to animacja NASA, a nie nagranie z kosmosu.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-roman", modul: "trzy", scena: "teleskop", widok: "wideo", wideo: "roman", krotki: "Roman",
+      tytul: "Roman", podtytul: "Kosmiczny Teleskop Nancy Grace Roman · w kosmosie od 2026 r.",
+      hak: "Roman ma lustro wielkości lustra Hubble'a, a jednym zdjęciem obejmuje ok. 100 razy większy kawałek nieba.",
+      liczba: ["300 mln", "pikseli w jednym zdjęciu (18 detektorów)"],
+      sekcje: [
+        { p: "Kim była Nancy Grace Roman?", t: "Pierwszą szefową astronomii w NASA. Przez lata przekonywała, że warto zbudować teleskop w kosmosie, dlatego nazywano ją „matką Hubble'a”." },
+        { p: "Szybki przegląd nieba", t: "Roman przegląda niebo do 1000 razy szybciej niż Hubble. Wysyła na Ziemię ok. 1,4 TB danych na dobę – Hubble ok. 3 GB, a Webb 50–60 GB." },
+        { p: "Start", t: "30 sierpnia 2026 r., na rakiecie Falcon Heavy z Florydy. Podróż w okolice L2 trwała ok. 100 dni, do początku grudnia." }
+      ],
+      pytanie: {
+        p: "Lustro Romana ma tę samą średnicę co lustro Hubble'a (2,4 m). Ile waży w porównaniu z nim?",
+        odp: ["Tyle samo", "Dwa razy więcej", "Mniej niż jedną czwartą"], ok: 2,
+        wyj: "Lustro Romana waży 186 kg, mniej niż jedną czwartą lustra Hubble'a. Przez 30 lat technika budowy luster bardzo się zmieniła."
+      },
+      dociekliwi: "Teleskop (lustra z konstrukcją) NASA dostała w 2012 r. od innej agencji rządowej USA, NRO, która miała dwa niewykorzystane teleskopy wielkości Hubble'a. Detektory kamery pracują w temperaturze ok. –178 °C. Roman ma też koronograf: przesłania blask gwiazdy, żeby było widać słabe planety wokół niej.",
+      uwaga: "Film to animacja NASA, a nie nagranie z kosmosu.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-obrot", modul: "trzy", scena: "teleskop", widok: "obrot", krotki: "Obróć Romana",
+      tytul: "Roman z każdej strony",
+      hak: "Przeciągnij myszką albo palcem, żeby obrócić teleskop.",
+      liczba: ["12,7 m", "długość – mniej więcej jak naczepa ciężarówki"],
+      sekcje: [
+        { p: "Z przodu", t: "Otwór teleskopu. W środku widać podpory małego lustra wtórnego. To od nich biorą się promienie wokół jasnych gwiazd na zdjęciach Romana – po 12 przy każdej gwieździe." },
+        { p: "Na górze", t: "Sześć paneli słonecznych. Są zawsze zwrócone do Słońca i przy okazji zasłaniają przed nim teleskop." },
+        { p: "Z tyłu", t: "Antena o średnicy 1,7 m. Przez nią płyną na Ziemię wszystkie zdjęcia." }
+      ],
+      dociekliwi: "Bez paliwa Roman waży ok. 8 ton – według NASA mniej więcej tyle co tyranozaur. Sześć paneli słonecznych ma razem 3902 ogniwa. Po rozłożeniu teleskop ma ponad 4,4 m szerokości.",
+      uwaga: "Obraz to klatki z animacji NASA (model bez kolorów, obrót co 3°).",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-skala", modul: "trzy", scena: "teleskop", widok: "skala", krotki: "Wielkość",
+      tytul: "Jakie są duże?",
+      hak: "Trzy teleskopy w tej samej skali, obok człowieka. Model można obracać i przybliżać.",
+      liczba: ["21 × 14 m", "osłona Webba – jak kort tenisowy"],
+      sekcje: [
+        { p: "Hubble", t: "13,2 m długości i ok. 11 ton – rozmiar autobusu. Poleciał w 1990 r. w ładowni wahadłowca Discovery." },
+        { p: "Webb", t: "Największy z trójki, a zarazem najlżejszy: ok. 6 ton. Lustro ma 6,5 m, a osłona przeciwsłoneczna jest wielkości kortu tenisowego." },
+        { p: "Roman", t: "12,7 m długości i ok. 8 ton bez paliwa – według NASA mniej więcej tyle co tyranozaur." }
+      ],
+      pytanie: {
+        p: "Który teleskop jest najcięższy?",
+        odp: ["Hubble", "Webb", "Roman"], ok: 0,
+        wyj: "Hubble, ok. 11 ton. Webb jest największy, ale waży ok. 6 ton: lustro i osłona musiały być lekkie, żeby zmieścić się w rakiecie i rozłożyć w kosmosie."
+      },
+      uwaga: "Modele 3D: NASA. Przeciągnij, aby obrócić; kółkiem myszy albo dwoma palcami przybliżysz.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-gdzie", modul: "trzy", scena: "teleskop", widok: "gdzie", krotki: "Gdzie są teraz",
+      tytul: "Gdzie są teraz?",
+      hak: "Webb i Roman pracują 1,5 mln km od Ziemi, prawie cztery razy dalej niż Księżyc.",
+      liczba: ["1,5 mln km", "od Ziemi do punktu L2"],
+      sekcje: [
+        { p: "Hubble", t: "Krąży nisko, niecałe 500 km nad Ziemią. W tej skali jego orbita byłaby cieńsza niż kreska, dlatego pokazujemy ją w powiększeniu." },
+        { p: "Co to jest L2?", t: "Miejsce za Ziemią, patrząc od Słońca. Teleskop krąży tam wokół Słońca razem z Ziemią, a Słońce, Ziemia i Księżyc są zawsze po jednej stronie, więc łatwo się od nich osłonić." },
+        { p: "Orbita wokół pustego miejsca", t: "Webb i Roman nie stoją w samym punkcie L2. Krążą wokół niego po wielkich pętlach, większych niż orbita Księżyca. Roman co ok. 4 tygodnie poprawia kurs krótkim włączeniem silnika." }
+      ],
+      pytanie: {
+        p: "Dlaczego Webb i Roman polecieli aż do L2, a nie zostali blisko Ziemi jak Hubble?",
+        odp: ["Tam jest mniej meteorytów", "Tam łatwo osłonić się od Słońca, Ziemi i Księżyca i utrzymać chłód", "Stamtąd jest bliżej do gwiazd"], ok: 1,
+        wyj: "Teleskopy na podczerwień muszą być zimne. W L2 wszystkie ciepłe ciała są w jednym kierunku, więc wystarcza jedna osłona. Ziemia nie zasłania też nieba, można obserwować bez przerw."
+      },
+      uwaga: "Rysunek: odległości w skali, rozmiary Ziemi i teleskopów powiększone, położenia na orbitach schematyczne.",
+      view: { x: 22840, y: 14203, w: 45680 }
     },
 
     /* ---------- ŻYCIE GWIAZD (animacje schematyczne) ---------- */

@@ -13,6 +13,16 @@
 <body>
   <div id="osd" aria-label="Obraz Mgławicy Karina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
   <canvas id="scena" aria-hidden="true"></canvas>
+  <div id="teleskopy" class="teleskopy" hidden>
+    <div id="tk-kadr" class="tk-kadr">
+      <video id="tk-w1" class="tk-wideo" muted playsinline loop preload="auto" aria-hidden="true"></video>
+      <video id="tk-w2" class="tk-wideo" muted playsinline loop preload="auto" aria-hidden="true"></video>
+      <canvas id="tk-plotno" class="tk-plotno" aria-label="Teleskop Romana do obracania i schemat położeń teleskopów"></canvas>
+      <div id="tk-3d" class="tk-3d" hidden></div>
+      <p id="tk-wskazowka" class="tk-wskazowka" hidden>⟷ Przeciągnij, aby obrócić</p>
+      <p id="tk-podpis" class="tk-podpis"></p>
+    </div>
+  </div>
   <svg id="warstwa" aria-hidden="true"></svg>
   <div id="etykiety" aria-hidden="true"></div>
   <div id="napis" aria-hidden="true"></div>
@@ -98,6 +108,8 @@
   <script src="dane/geometria.js"></script>
   <script src="dane/tresc.js"></script>
   <script src="js/zycie.js"></script>
+  <script src="js/teleskopy.js"></script>
+  <script src="js/skala3d.js"></script>
   <script src="js/ambient.js"></script>
   <script src="js/app.js"></script>
 </body>

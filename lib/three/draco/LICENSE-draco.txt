@@ -1,0 +1,2 @@
+Draco 3D Data Compression (dekoder: draco_wasm_wrapper.js, draco_decoder.wasm)
+Copyright Google LLC. Licencja Apache 2.0: https://github.com/google/draco/blob/main/LICENSE
