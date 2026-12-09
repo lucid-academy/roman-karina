@@ -12,6 +12,9 @@
 </head>
 <body>
   <div id="osd" aria-label="Obraz Mgławicy Karina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="kanaly" color-interpolation-filters="sRGB"><feColorMatrix id="kanaly-m" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+  </svg>
   <canvas id="scena" aria-hidden="true"></canvas>
   <div id="teleskopy" class="teleskopy" hidden>
     <div id="tk-kadr" class="tk-kadr">

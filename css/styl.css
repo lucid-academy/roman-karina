@@ -251,9 +251,12 @@ body.panel-schowany .cykl-pasek { right: 1rem; }
 @media (min-width: 821px) and (max-width: 1020px) {
   .zakladka { padding: .38rem .42rem; letter-spacing: .02em; font-size: .72rem; }
 }
-@media (min-width: 821px) and (max-width: 1450px) {
+@media (min-width: 821px) {
   .zakladka .pelna { display: none; }
   .zakladka .krotka { display: inline; }
+}
+@media (min-width: 821px) and (max-width: 940px) {
+  .zakladka { padding: .34rem .3rem; letter-spacing: 0; font-size: .66rem; }
 }
 
 /* ---------- scena „Trzy teleskopy” ---------- */
@@ -272,7 +275,7 @@ body.panel-schowany .cykl-pasek { right: 1rem; }
 .tk-wskazowka.schowana { opacity: 0; }
 @keyframes tk-puls { 50% { transform: translateX(-50%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .tk-wskazowka { animation: none; } }
-@media (min-width: 821px) and (max-width: 900px) {
+@media (min-width: 821px) and (max-width: 1120px) {
   .marka-tytul { display: none; }
 }
 /* obracany Roman: klatki mają czarne tło, więc tło sceny też jest czarne */
@@ -291,3 +294,33 @@ body.panel-schowany .cykl-pasek { right: 1rem; }
 .s3-waski .s3-etykieta span { display: none; }
 .s3-waski .s3-etykieta b { font-size: .85rem; }
 .s3-waski .s3-maly { display: none; }
+/* ---------- filtry i kolory ---------- */
+.widmo { display: block; width: 100%; height: auto; margin: .4rem 0 .9rem; overflow: visible; }
+.widmo text { font: 500 7.5px/1 var(--mono); fill: var(--muted); text-anchor: middle; }
+.widmo .w-op { font-size: 7px; fill: var(--violet-jasny); letter-spacing: .04em; }
+.widmo .w-n { font-size: 6.6px; fill: var(--ink); }
+.widmo .w-l { text-anchor: start; }
+.widmo .w-t { font-size: 6.4px; }
+.kanaly { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin: .2rem 0 1rem; }
+.kanal { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; padding: .55rem .6rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(12, 7, 32, .6); text-align: left; transition: background .2s, border-color .2s, opacity .2s; }
+.kanal b { font: 700 .86rem/1.15 var(--display); }
+.kanal small { font: 400 .64rem/1.25 var(--mono); color: var(--muted); }
+.kanal[aria-pressed="false"] { opacity: .42; background: transparent; }
+.kanal-r[aria-pressed="true"] { border-color: #FF5A6A; background: rgba(255, 90, 106, .16); }
+.kanal-g[aria-pressed="true"] { border-color: #4BE3A0; background: rgba(75, 227, 160, .14); }
+.kanal-b[aria-pressed="true"] { border-color: #5AA0FF; background: rgba(90, 160, 255, .16); }
+.kanal-r b { color: #FF8C98; } .kanal-g b { color: #7DF0BE; } .kanal-b b { color: #8EBEFF; }
+.kanal-szary { grid-column: 1 / -1; padding: .45rem .6rem; border-radius: 10px; border: 1px dashed var(--line); background: transparent; font: 600 .74rem/1.2 var(--mono); color: var(--muted); text-align: center; }
+.kanal-szary[aria-pressed="true"] { border-style: solid; border-color: var(--ink); color: var(--ink); background: rgba(244, 240, 255, .08); }
+/* ---------- jak to powstało ---------- */
+.os { list-style: none; margin: .3rem 0 1.1rem; padding: 0 0 0 1.1rem; border-left: 2px solid var(--line); }
+.os li { position: relative; margin: 0 0 .75rem; }
+.os li::before { content: ""; position: absolute; left: calc(-1.1rem - 6px); top: .38rem; width: 10px; height: 10px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 3px rgba(168, 85, 247, .25); }
+.os li:last-child::before { background: var(--cyan); box-shadow: 0 0 0 3px rgba(61, 227, 240, .3); }
+.os b { display: block; font: 600 .72rem/1.3 var(--mono); color: var(--violet-jasny); letter-spacing: .03em; text-transform: uppercase; }
+.os span { display: block; font-size: .92rem; line-height: 1.45; }
+.kroki-lista { margin: .3rem 0 1.1rem; padding: 0; list-style: none; counter-reset: krok; }
+.kroki-lista li { counter-increment: krok; position: relative; padding: .55rem .7rem .55rem 2.6rem; margin-bottom: .45rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: .92rem; line-height: 1.45; }
+.kroki-lista li::before { content: counter(krok); position: absolute; left: .7rem; top: .55rem; width: 1.45rem; height: 1.45rem; border-radius: 50%; display: grid; place-items: center; background: var(--cyan); color: #04020c; font: 800 .8rem/1 var(--display); }
+/* przy jasnym, przefiltrowanym obrazie nagłówek i stopka potrzebują pełnego tła */
+body.filtr-kanalow .gora, body.filtr-kanalow .dol { background: rgba(8, 4, 22, .92); }

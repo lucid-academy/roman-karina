@@ -11,9 +11,11 @@ window.TRESC = {
     { id: "start", nazwa: "Start", krotka: "Start" },
     { id: "spacer", nazwa: "Spacer po zdjęciu", krotka: "Spacer" },
     { id: "skala", nazwa: "Skala", krotka: "Skala" },
+    { id: "kolory", nazwa: "Filtry i kolory", krotka: "Kolory" },
     { id: "teleskopy", nazwa: "Od Hubble'a do Romana", krotka: "Hubble → Roman" },
     { id: "trzy", nazwa: "Trzy teleskopy", krotka: "Teleskopy" },
     { id: "gwiazdy", nazwa: "Życie gwiazd", krotka: "Gwiazdy" },
+    { id: "jak", nazwa: "Jak to powstało", krotka: "Jak powstało" },
     { id: "koniec", nazwa: "Koniec", ukryta: true }
   ],
 
@@ -318,6 +320,78 @@ window.TRESC = {
       ],
       dociekliwi: "Roman to teleskop przeglądowy: ma szybko fotografować duże obszary nieba. Ciekawe miejsca mogą potem dokładnie zbadać inne teleskopy, np. Hubble i Webb. W przeglądzie płaszczyzny Galaktyki (Galactic Plane Survey) Roman ma wrócić także do Mgławicy Karina.",
       view: { x: 22840, y: 14203, w: 49000 }
+    },
+
+    /* ---------- FILTRY I KOLORY (przełącznik kanałów na obrazie) ---------- */
+    {
+      id: "k-kanaly", modul: "kolory", kanaly: { start: { r: 1, g: 1, b: 1 } }, widmo: "roman",
+      tytul: "Skąd biorą się kolory?",
+      hak: "Kamera Romana nie widzi kolorów. Każde jej zdjęcie jest czarno-białe.",
+      liczba: ["7", "filtrów, przez które sfotografowano ten obraz"],
+      sekcje: [
+        { p: "Filtr", t: "Przed kamerą obraca się koło z filtrami. Każdy przepuszcza tylko jeden zakres fal. Liczba w nazwie to długość fali w setnych częściach mikrometra: F062 to 0,62 µm, F213 to 2,13 µm." },
+        { p: "Kolory umowne", t: "Zdjęcia z siedmiu filtrów połączono w trzy kanały: najkrótsze fale zabarwiono na niebiesko, średnie na zielono, najdłuższe na czerwono. Kolejność jest jak w tęczy, tylko przesunięta w podczerwień." },
+        { p: "Spróbuj", t: "Włączaj i wyłączaj kanały przyciskami powyżej. Przycisk „czarno-biało” pokazuje kanał tak, jak widzi go kamera." }
+      ],
+      pytanie: {
+        p: "Jakiego koloru jest podczerwień?",
+        odp: ["Czerwonego", "Żadnego – nie widzimy jej, więc kolor nadaje się umownie", "Niebieskiego"], ok: 1,
+        wyj: "Kolor to wrażenie, które powstaje w oku i mózgu tylko dla fal od ok. 0,4 do 0,7 µm. Podczerwieni nie widzimy, więc na zdjęciach dostaje kolory umowne."
+      },
+      dociekliwi: "Kanały tego obrazu: niebieski = F062 + F087, zielony = F106 + F129, czerwony = F158 + F184 + F213. NASA nie opublikowała osobnych zdjęć z poszczególnych filtrów, dlatego przełącznik rozdziela gotowy kolorowy obraz na trzy kanały. To przybliżenie surowych danych, a nie same dane.",
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-niebieski", modul: "kolory", kanaly: { start: { b: 1, szary: 1 } },
+      tytul: "Najkrótsze fale",
+      hak: "Na zwykłych zdjęciach ta mgławica jest różowa. Na zdjęciu Romana jest niebieska.",
+      liczba: ["0,656 µm", "czerwone światło wodoru – u Romana trafia do kanału niebieskiego"],
+      sekcje: [
+        { p: "Dlaczego niebieska?", t: "Wodór oświetlony przez gorące gwiazdy świeci czerwonym światłem o długości 0,656 µm. U Romana to jedna z najkrótszych fal, więc trafia do kanału niebieskiego. Kolory przesunęły się razem z całą skalą." },
+        { p: "Co widać w tym kanale", t: "Jasno świeci gaz ogrzany przez gorące gwiazdy. Gęsty pył zatrzymuje te fale najmocniej, dlatego obłoki wyglądają jak ciemne sylwetki." }
+      ],
+      pytanie: {
+        p: "Dlaczego obłoki pyłu są w tym kanale ciemne?",
+        odp: ["Bo pył jest czarny jak sadza", "Bo pył zatrzymuje krótkie fale, a gwiazdy za nim są zasłonięte", "Bo w obłokach nie ma gwiazd"], ok: 1,
+        wyj: "W obłokach i za nimi są gwiazdy, ale krótkie fale nie przechodzą przez pył. Sprawdź kanał czerwony w następnym kroku."
+      },
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-czerwony", modul: "kolory", kanaly: { start: { r: 1, szary: 1 } },
+      tytul: "Najdłuższe fale",
+      hak: "W kanale czerwonym pył prawie znika, a w obłokach pojawiają się gwiazdy.",
+      liczba: ["2,13 µm", "najdłuższa fala w tym obrazie (filtr F213)"],
+      sekcje: [
+        { p: "Co widać", t: "Ciemne pasma pyłu są tu dużo jaśniejsze, a w miejscach, które w kanale niebieskim były ciemne, widać gwiazdy. Przełącz kanały i porównaj." },
+        { p: "Ile przechodzi", t: "Weźmy obłok, przez który przechodzi tylko 1 na 10 000 fotonów światła widzialnego. Z fotonów o długości 2,1 µm przejdzie mniej więcej co trzeci." },
+        { p: "Dlaczego", t: "Drobinki pyłu są mniejsze od długości tych fal, więc słabo je rozpraszają. Dlatego teleskopy na podczerwień zaglądają tam, gdzie rodzą się gwiazdy." }
+      ],
+      pytanie: {
+        p: "Ta sama zasada działa na Ziemi. Dlaczego zachodzące Słońce jest czerwone?",
+        odp: ["Bo wieczorem Słońce stygnie", "Bo powietrze rozprasza krótsze fale, a dłuższe, czerwone przechodzą", "Bo odbija się w morzu"], ok: 1,
+        wyj: "Wieczorem światło idzie przez grubą warstwę powietrza. Krótsze fale (niebieskie) rozpraszają się po drodze, dłuższe (czerwone) docierają do nas. W pyle kosmicznym dzieje się to samo, tylko silniej."
+      },
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-hubble", modul: "kolory", warstwy: { hubble: 1 }, widmo: "hubble",
+      kanaly: { start: { r: 1, g: 1, b: 1 }, etykiety: { r: ["siarka", "filtr F673N"], g: ["wodór i azot", "filtr F658N"], b: ["tlen", "filtr F502N"] } },
+      tytul: "Kolory Hubble'a znaczą coś innego",
+      hak: "Na zdjęciu Hubble'a z 2008 r. kolor nie oznacza długości fali, tylko rodzaj gazu.",
+      liczba: ["3", "wąskie filtry: tlen, wodór, siarka"],
+      sekcje: [
+        { p: "Wąskie filtry", t: "Każdy przepuszcza tylko światło jednego gazu: tlenu (F502N), wodoru z domieszką azotu (F658N) i siarki (F673N). Wszystkie trzy leżą w zakresie, który widzimy." },
+        { p: "Mapa gazów", t: "Kolory umówiono tak: tlen niebieski, wodór zielony, siarka czerwona. Tlen świeci blisko gorących gwiazd, siarka na brzegach obłoków." },
+        { p: "Spróbuj", t: "Wyłącz tlen albo siarkę i zobacz, gdzie który gaz znika." }
+      ],
+      pytanie: {
+        p: "Co oznacza niebieski kolor na tym zdjęciu Hubble'a?",
+        odp: ["Że jest tam zimno", "Że świeci tam tlen", "Że jest tam woda"], ok: 1,
+        wyj: "Kanał niebieski to filtr F502N, który przepuszcza tylko światło tlenu. Kolor oznacza tu rodzaj gazu, a nie temperaturę."
+      },
+      dociekliwi: "Takie ułożenie kolorów (siarka, wodór, tlen jako czerwony, zielony, niebieski) nazywa się paletą Hubble'a. Na zdjęciach Romana i Webba kolory są ułożone według długości fali, więc nie można ich porównywać jeden do jednego z kolorami Hubble'a.",
+      view: { x: 21853, y: 19906, w: 3700, h: 1450, rot: 20.0 }
     },
 
     /* ---------- OD HUBBLE'A DO ROMANA ---------- */
@@ -634,6 +708,56 @@ window.TRESC = {
       },
       zobacz: "klify",
       dociekliwi: "Wodór w twoim ciele (np. w wodzie) pochodzi jeszcze z Wielkiego Wybuchu. Węgiel i tlen powstały głównie w gwiazdach średniej i dużej masy, a żelazo – w wybuchach supernowych. Mgławica Karina jest jednym z najbliższych nam miejsc, gdzie ten obieg widać w pełnym toku.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+
+    /* ---------- JAK TO POWSTAŁO (dla nauczycieli) ---------- */
+    {
+      id: "j-os", modul: "jak",
+      tytul: "Od publikacji do lekcji",
+      hak: "Pierwsza wersja tej strony działała niecałe dwa dni po tym, jak NASA pokazała zdjęcia Romana.",
+      liczba: ["ok. 45 min", "od decyzji „budujemy” do pierwszej działającej strony"],
+      os: [
+        ["pon. 7 grudnia", "NASA publikuje pierwsze obrazy Romana, wśród nich obrzeża Mgławicy Karina."],
+        ["wt. 8 grudnia, w dzień", "Pomysł na pokaz dla nauczycieli, wybór materiałów, pobranie plików z NASA."],
+        ["wt. 8 grudnia, 22:01–22:44", "Budowa pierwszej wersji: spacer po zdjęciu, skala, porównanie Hubble'a, Webba i Romana."],
+        ["śr. 9 grudnia, w nocy", "Uwagi po obejrzeniu: wolniejsze przejście, krótsze teksty dla 8 klasy, dźwięk. Druga wersja z pytaniami i „Życiem gwiazd”."],
+        ["śr. 9 grudnia, przed południem", "Spokojniejszy dźwięk, część o teleskopach z animacjami NASA i modelami 3D, filtry i kolory."],
+        ["czw. 10 grudnia", "Pokaz dla nauczycieli."]
+      ],
+      sekcje: [
+        { p: "Co zrobił człowiek", t: "Cel i odbiorców, wybór materiałów, ocenę każdej wersji i decyzje, co poprawić. Na przykład: „przejście ma być wolniejsze”, „teksty są za długie dla ósmej klasy”." },
+        { p: "Co zrobiła AI", t: "Koncepcję do akceptacji, kod strony, teksty, przycięcie filmów i obrazów, sprawdzanie faktów w źródłach i testy na różnych ekranach." }
+      ],
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "j-narzedzia", modul: "jak",
+      tytul: "Z czego to jest zrobione",
+      hak: "Wszystkie obrazy i animacje pochodzą z oficjalnych stron NASA. Narzędzia są bezpłatne, poza samą AI.",
+      liczba: ["5717", "kafelków, z których przeglądarka składa obraz Romana"],
+      sekcje: [
+        { p: "Materiały", t: "Obraz Romana w pełnej rozdzielczości (39 242 × 27 743 pikseli, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik z wycieczką NASA (położenia punktów), animacje i modele 3D teleskopów." },
+        { p: "Narzędzia", t: "Claude (Anthropic) – koncepcja, kod, teksty i sprawdzanie faktów. libvips – pocięcie obrazu na kafelki. OpenSeadragon – płynne przybliżanie. three.js – modele 3D. GitHub Pages – publikacja strony." },
+        { p: "Dopasowanie zdjęć", t: "Zdjęcie Webba nałożono na obraz Romana według współrzędnych nieba zapisanych w plikach NASA i dopasowano co do piksela. Zdjęcie Hubble'a dopasowano po ok. 140 gwiazdach." }
+      ],
+      dociekliwi: "Dźwięk tła nie jest plikiem: przeglądarka składa go na bieżąco z prostych tonów. Animacje „Życia gwiazd” są rysowane w przeglądarce. Strona działa bez instalowania czegokolwiek, także na telefonie, a skopiowana na pendrive – bez internetu (poza modelami 3D).",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "j-sam", modul: "jak",
+      tytul: "Jak zrobić coś takiego na swoją lekcję",
+      hak: "Pięć kroków, przez które przeszła ta strona.",
+      kroki: [
+        "Znajdź materiał. Duże obrazy z opisami publikują m.in. NASA (science.nasa.gov), STScI (webbtelescope.org), ESA (esawebb.org) i ESO (eso.org).",
+        "Sprawdź licencję i zapisz źródło. Materiały NASA można zwykle wykorzystywać w edukacji; obrazy ESA i ESO mają licencję CC BY 4.0, więc trzeba podać autora.",
+        "Opisz cel: dla której klasy, na ile minut lekcji i co uczniowie mają zrozumieć. Najpierw poproś AI o koncepcję, a kod dopiero po jej akceptacji.",
+        "Sprawdź fakty. Każdą liczbę i datę porównaj ze źródłem – model AI też się myli.",
+        "Opublikuj stronę (np. bezpłatnie na GitHub Pages) i daj uczniom link albo kod QR."
+      ],
+      sekcje: [
+        { p: "Ile to trwa", t: "Tu: jeden wieczór na pierwszą wersję i kilka godzin poprawek następnego dnia. Najdłużej trwało pobieranie dużych plików z NASA." }
+      ],
       view: { x: 22840, y: 14203, w: 45680 }
     },
 

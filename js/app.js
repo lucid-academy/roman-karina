@@ -290,12 +290,68 @@
   const esc = (s) => typo(String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function nazwaModulu(id) { return (T.moduly.find((m) => m.id === id) || { nazwa: "" }).nazwa; }
   const krokPoId = (id) => KROKI.findIndex((s) => s.id === id);
+  /* ---------- kanały kolorów: filtr SVG (feColorMatrix) nałożony na cały obraz ---------- */
+  const KANALY_ROMAN = { r: ["czerwony", "F158 · F184 · F213"], g: ["zielony", "F106 · F129"], b: ["niebieski", "F062 · F087"] };
+  const kan = { r: true, g: true, b: true, szary: false, aktywne: false };
+  function ustawKanaly() {
+    const osd = $("#osd"), pelny = kan.r && kan.g && kan.b && !kan.szary;
+    document.body.classList.toggle("filtr-kanalow", kan.aktywne && !pelny);
+    if (!kan.aktywne || pelny) { osd.style.filter = ""; return; }
+    const c = ["r", "g", "b"], ile = c.filter((x) => kan[x]).length || 1;
+    const wiersze = kan.szary
+      ? [0, 1, 2].map(() => c.map((x) => (kan[x] ? (1 / ile).toFixed(4) : "0")).concat(["0", "0"]).join(" "))
+      : c.map((x, i) => [0, 1, 2].map((j) => (j === i && kan[x] ? "1" : "0")).concat(["0", "0"]).join(" "));
+    $("#kanaly-m").setAttribute("values", wiersze.concat(["0 0 0 1 0"]).join("  "));
+    osd.style.filter = "url(#kanaly)";
+  }
+  function kanalyKrok(k) {
+    kan.aktywne = !!k.kanaly;
+    const st = (k.kanaly && k.kanaly.start) || { r: 1, g: 1, b: 1, szary: 0 };
+    kan.r = !!st.r; kan.g = !!st.g; kan.b = !!st.b; kan.szary = !!st.szary;
+    ustawKanaly();
+  }
+  function przelacznikKanalow(k) {
+    const E = k.kanaly.etykiety || KANALY_ROMAN;
+    return `<div class="kanaly" role="group" aria-label="Kanały kolorów">${["r", "g", "b"].map((c) => `<button type="button" class="kanal kanal-${c}" data-kanal="${c}" aria-pressed="${kan[c]}"><b>${esc(E[c][0])}</b><small>${esc(E[c][1])}</small></button>`).join("")}<button type="button" class="kanal-szary" data-szary aria-pressed="${kan.szary}">czarno-biało, jak surowe zdjęcie</button></div>`;
+  }
+  function odswiezPrzelacznik() {
+    document.querySelectorAll("#panel-tresc [data-kanal]").forEach((b) => b.setAttribute("aria-pressed", String(kan[b.dataset.kanal])));
+    const sz = $("#panel-tresc [data-szary]"); if (sz) sz.setAttribute("aria-pressed", String(kan.szary));
+  }
+  // pasek widma: zakres widzialny i pasma filtrów (µm)
+  const PASMA = {
+    roman: [[0.48, 0.76, "b", "F062"], [0.76, 0.98, "b", "F087"], [0.93, 1.19, "g", "F106"], [1.13, 1.45, "g", "F129"], [1.38, 1.77, "r", "F158"], [1.68, 2.00, "r", "F184"], [1.95, 2.30, "r", "F213"]],
+    hubble: [[0.4995, 0.5045, "b", "tlen"], [0.6545, 0.6615, "g", "wodór"], [0.6695, 0.6765, "r", "siarka"]]
+  };
+  function widmo(rodzaj) {
+    const W = 320, x0 = 8, x1 = 312, od = 0.38, doo = 2.4, X = (um) => x0 + (um - od) / (doo - od) * (x1 - x0);
+    const kol = { r: "#FF5A6A", g: "#4BE3A0", b: "#5AA0FF" };
+    const pasma = PASMA[rodzaj];
+    let s = `<svg class="widmo" viewBox="0 0 ${W} 74" role="img" aria-label="${rodzaj === "roman" ? "Pasma siedmiu filtrów Romana na tle zakresu światła widzialnego" : "Trzy wąskie filtry Hubble'a w zakresie światła widzialnego"}">`;
+    s += `<defs><linearGradient id="tecza-${rodzaj}" x1="0" x2="1"><stop offset="0" stop-color="#7b3cff"/><stop offset=".22" stop-color="#2f6bff"/><stop offset=".4" stop-color="#22d0a0"/><stop offset=".58" stop-color="#e8e83a"/><stop offset=".78" stop-color="#ff8a2a"/><stop offset="1" stop-color="#e0283a"/></linearGradient></defs>`;
+    s += `<rect x="${X(0.38)}" y="30" width="${X(0.75) - X(0.38)}" height="10" fill="url(#tecza-${rodzaj})" rx="2"/>`;
+    s += `<rect x="${X(0.75)}" y="30" width="${X(2.4) - X(0.75)}" height="10" fill="rgba(168,85,247,.18)" rx="2"/>`;
+    s += `<text x="${(X(0.38) + X(0.75)) / 2}" y="25" class="w-op">widzimy</text><text x="${(X(0.75) + X(2.4)) / 2}" y="25" class="w-op">podczerwień – nie widzimy</text>`;
+    pasma.forEach(([a, b, c, n], i) => {
+      const xa = X(a), xb = Math.max(X(b), xa + 2.2), y = rodzaj === "roman" ? 44 + (i % 2) * 9 : 44;
+      s += `<rect x="${xa}" y="${y}" width="${xb - xa}" height="7" fill="${kol[c]}" rx="1.5" opacity=".9"/>`;
+      if (rodzaj === "roman" || i === 0) s += `<text x="${(xa + xb) / 2}" y="${rodzaj === "roman" ? 70 - (i % 2 ? 0 : 0) : 62}" class="w-n${i % 2 && rodzaj === "roman" ? " w-n2" : ""}">${n}</text>`;
+    });
+    if (rodzaj === "hubble") s += `<text x="${X(0.68) + 6}" y="62" class="w-n w-l">wodór · siarka</text>`;
+    [0.5, 1, 1.5, 2].forEach((u) => { s += `<line x1="${X(u)}" x2="${X(u)}" y1="10" y2="14" stroke="rgba(244,240,255,.4)"/><text x="${X(u)}" y="8" class="w-t">${String(u).replace(".", ",")} µm</text>`; });
+    return s + `</svg>`;
+  }
+
   function panel(k) {
     let h = `<p class="modul">${esc(nazwaModulu(k.modul))}${k.nr ? " · punkt " + k.nr : ""}</p><h1>${esc(k.tytul)}</h1>`;
     if (k.podtytul) h += `<p class="podtytul">${esc(k.podtytul)}</p>`;
     if (k.hak) h += `<p class="hak">${esc(k.hak)}</p>`;
     if (k.lead) h += `<p class="lead">${esc(k.lead)}</p>`;
     if (k.liczba) h += `<div class="liczba"><b>${esc(k.liczba[0])}</b><span>${esc(k.liczba[1])}</span></div>`;
+    if (k.os) h += `<ol class="os">${k.os.map(([kiedy, co]) => `<li><b>${esc(kiedy)}</b><span>${esc(co)}</span></li>`).join("")}</ol>`;
+    if (k.kroki) h += `<ol class="kroki-lista">${k.kroki.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
+    if (k.widmo) h += widmo(k.widmo);
+    if (k.kanaly) h += przelacznikKanalow(k);
     if (k.fakty) h += `<div class="fakty">${k.fakty.map((f) => `<div class="fakt"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>`;
     (k.sekcje || []).forEach((s) => { h += `<section class="sekcja"><h2>${esc(s.p)}</h2><p>${esc(s.t)}</p></section>`; });
     if (k.pytanie) {
@@ -374,7 +430,7 @@
     if (window.ZYCIE) { if (typ === "cykl") window.ZYCIE.start(k.etap); else window.ZYCIE.stop(); }
     if (window.TELESKOPY) { if (typ === "teleskop") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
   }
-  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, koniec: 0.4 };
+  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, kolory: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, jak: 0.4, koniec: 0.4 };
   const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
   function koniecKina(i) {
     if (cur !== i || !kino()) return;
@@ -405,7 +461,7 @@
     document.body.classList.toggle("z-licznikiem", !!k.licznik);
     ostatniLicznik = "";
     scena(k);
-    panel(k); odswiezNawigacje(); specjalne(k);
+    kanalyKrok(k); panel(k); odswiezNawigacje(); specjalne(k);
     const czasPrzenikania = k.przenikanie || (poprzedni && poprzedni.view.rot && k.view.rot ? 2600 : 1800);
     ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
     nakladki(k);
@@ -563,6 +619,13 @@
   $("#panel-tresc").addEventListener("click", (e) => {
     const odp = e.target.closest(".quiz-odp button");
     if (odp) { odpowiedz(odp); return; }
+    const kb = e.target.closest("[data-kanal]");
+    if (kb) {
+      const c = kb.dataset.kanal, wl = ["r", "g", "b"].filter((x) => kan[x]).length;
+      if (!(kan[c] && wl === 1)) kan[c] = !kan[c];          // ostatni kanał zostaje włączony
+      ustawKanaly(); odswiezPrzelacznik(); zatrzymajAuto(); return;
+    }
+    if (e.target.closest("[data-szary]")) { kan.szary = !kan.szary; ustawKanaly(); odswiezPrzelacznik(); zatrzymajAuto(); return; }
     const p = e.target.closest("[data-idz]");
     if (p) { zatrzymajAuto(); const i = krokPoId(p.dataset.idz); if (i >= 0) idz(i); }
   });
