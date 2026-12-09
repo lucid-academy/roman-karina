@@ -180,6 +180,89 @@
     napis("Hubble", lxx + lr + 12 * dpr, lyy - fs * 0.6, { align: "left", kolor: "#F4F0FF", pod: "niecałe 500 km nad Ziemią" });
   }
 
+  /* ---------- Hubble i Roman w liczbach ---------- */
+  const liczby = $("#tk-liczby");
+  let liczbyGotowe = false;
+  function poleSvg() {
+    const D = (window.GEOM && window.GEOM.detectors) || [];
+    if (!D.length) return "";
+    const x0 = Math.min(...D.map((d) => d[0])), x1 = Math.max(...D.map((d) => d[2])), y0 = Math.min(...D.map((d) => d[1])), y1 = Math.max(...D.map((d) => d[3]));
+    const acs = 202 / 0.11, odstep = 2200, pad = 700;          // kamera ACS Hubble'a: 202″ × 202″
+    const hx = x1 + odstep, hy = y1 - acs;
+    let s = `<svg class="lc-pole" viewBox="${x0 - pad} ${y0 - pad} ${x1 - x0 + odstep + acs + 2 * pad} ${y1 - y0 + 2 * pad}" aria-hidden="true">`;
+    D.forEach((d, i) => { s += `<rect class="lc-det" style="--i:${i}" x="${d[0]}" y="${d[1]}" width="${d[2] - d[0]}" height="${d[3] - d[1]}" rx="120"/>`; });
+    s += `<rect class="lc-hst" x="${hx}" y="${hy}" width="${acs}" height="${acs}" rx="60"/>`;
+    return s + "</svg>";
+  }
+  const kropki = (n, klasa) => Array.from({ length: n }, (_, i) => `<i class="${klasa}" style="--i:${i}"></i>`).join("");
+  function zbudujLiczby() {
+    if (liczbyGotowe) return;
+    liczbyGotowe = true;
+    liczby.innerHTML = `
+      <div class="lc-legenda"><span class="lc-h">Hubble · 1990</span><span class="lc-vs">kontra</span><span class="lc-r">Roman · 2026</span></div>
+      <div class="lc-siatka">
+        <section class="lc-karta" style="--k:0">
+          <h4>Pole widzenia jednego zdjęcia</h4>
+          <div class="lc-wizual">${poleSvg()}</div>
+          <p class="lc-duza"><b class="lc-r" data-do="100">0</b><span>×</span> większe</p>
+          <p class="lc-opis">18 detektorów Romana i kwadrat najszerszej kamery Hubble'a (ACS), w tej samej skali</p>
+        </section>
+        <section class="lc-karta" style="--k:1">
+          <h4>Piksele w jednym zdjęciu</h4>
+          <div class="lc-wizual lc-dwie">
+            <div><div class="lc-kropki lc-kropki-h">${kropki(17, "kh")}</div><small class="lc-h">ok. 17 mln</small></div>
+            <div><div class="lc-kropki lc-kropki-r">${kropki(300, "kr")}</div><small class="lc-r">ok. 300 mln</small></div>
+          </div>
+          <p class="lc-opis">jedna kropka = milion pikseli</p>
+        </section>
+        <section class="lc-karta" style="--k:2">
+          <h4>Dane wysyłane na Ziemię w ciągu doby</h4>
+          <div class="lc-wizual"><div class="lc-dni">${kropki(467, "kd")}</div></div>
+          <p class="lc-duza"><b class="lc-r" data-do="470">0</b><span> dni</span></p>
+          <p class="lc-opis">tyle dni pracy Hubble'a (ok. 3 GB na dobę) mieści się w jednej dobie Romana (ok. 1,4 TB). Jeden kwadracik = jedna doba Hubble'a</p>
+        </section>
+        <section class="lc-karta" style="--k:3">
+          <h4>Przegląd nieba</h4>
+          <div class="lc-wizual lc-wyscig">
+            <div class="lc-tor"><span class="lc-h">Hubble</span><div class="lc-belka"><i class="lc-pas-h"></i></div></div>
+            <div class="lc-tor"><span class="lc-r">Roman</span><div class="lc-belka"><i class="lc-pas-r"></i></div></div>
+          </div>
+          <p class="lc-duza"><span>do </span><b class="lc-r" data-do="1000">0</b><span>×</span> szybciej</p>
+          <p class="lc-opis">przegląd, który Hubble'owi zająłby prawie 3 lata, Roman może zrobić nawet w jeden dzień</p>
+        </section>
+        <section class="lc-karta" style="--k:4">
+          <h4>Główne lustro: ta sama średnica 2,4 m</h4>
+          <div class="lc-wizual lc-dwie lc-lustra">
+            <div><i class="lc-lustro lc-lustro-h"></i><div class="lc-waga"><i class="lc-waga-h"></i></div><small class="lc-h">ok. 830 kg</small></div>
+            <div><i class="lc-lustro lc-lustro-r"></i><div class="lc-waga"><i class="lc-waga-r"></i></div><small class="lc-r">186 kg</small></div>
+          </div>
+          <p class="lc-opis">lustro Romana waży mniej niż jedną czwartą lustra Hubble'a</p>
+        </section>
+        <section class="lc-karta" style="--k:5">
+          <h4>Odległość od Ziemi</h4>
+          <div class="lc-wizual lc-droga">
+            <i class="lc-ziemia"></i><i class="lc-hubble-kropka"></i><div class="lc-linia"></div><i class="lc-roman-kropka"></i>
+            <small class="lc-h lc-et-h">Hubble: niecałe 500 km</small><small class="lc-r lc-et-r">Roman: 1,5 mln km</small>
+          </div>
+          <p class="lc-duza"><b class="lc-r" data-do="3000">0</b><span>×</span> dalej</p>
+          <p class="lc-opis">do Hubble'a pięć razy polecieli astronauci, żeby go naprawić</p>
+        </section>
+      </div>`;
+  }
+  function animujLiczby() {
+    liczby.classList.remove("animuj"); void liczby.offsetWidth; liczby.classList.add("animuj");
+    liczby.querySelectorAll("[data-do]").forEach((el, i) => {
+      const cel = Number(el.dataset.do), start = performance.now() + 500 + i * 260, dl = 1600;
+      if (malyRuch) { el.textContent = cel.toLocaleString("pl-PL"); return; }
+      const krok = (t) => {
+        const f = Math.min(1, Math.max(0, (t - start) / dl)), e = 1 - Math.pow(1 - f, 3);
+        el.textContent = Math.round(cel * e).toLocaleString("pl-PL");
+        if (f < 1 && widok === "liczby") requestAnimationFrame(krok);
+      };
+      requestAnimationFrame(krok);
+    });
+  }
+
   /* ---------- pętla animacji ---------- */
   function rysuj() {
     if (!R) return;
@@ -206,10 +289,12 @@
     uloz();
     wczytajObrot();
     if (widok === "wideo") film(k.wideo); else bezFilmu();
+    liczby.hidden = widok !== "liczby";
+    if (widok === "liczby") { zbudujLiczby(); animujLiczby(); }
     plotno.classList.toggle("widoczne", widok === "obrot" || widok === "gdzie");
     plotno.classList.toggle("chwytak", widok === "obrot");
     wskazowka.hidden = widok !== "obrot";
-    podpis.textContent = widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
+    podpis.textContent = widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
     $("#tk-3d").hidden = widok !== "skala";
     if (window.SKALA3D) { if (widok === "skala") window.SKALA3D.start($("#tk-3d")); else window.SKALA3D.stop(); }
     if (widok === "obrot") { OB.bezczynny = 2.5; }

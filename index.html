@@ -22,6 +22,7 @@
       <video id="tk-w2" class="tk-wideo" muted playsinline loop preload="auto" aria-hidden="true"></video>
       <canvas id="tk-plotno" class="tk-plotno" aria-label="Teleskop Romana do obracania i schemat położeń teleskopów"></canvas>
       <div id="tk-3d" class="tk-3d" hidden></div>
+      <div id="tk-liczby" class="tk-liczby" hidden></div>
       <p id="tk-wskazowka" class="tk-wskazowka" hidden>⟷ Przeciągnij, aby obrócić</p>
       <p id="tk-podpis" class="tk-podpis"></p>
     </div>
@@ -34,7 +35,7 @@
 
   <header class="gora">
     <div class="marka">
-      <img src="img/logo-la.webp" alt="Lucid Academy" width="120" height="39">
+      <a class="marka-logo" href="https://lucidacademy.pl" target="_blank" rel="noopener" title="Lucid Academy – strona fundacji (otwiera się w nowej karcie)"><img src="img/logo-la.webp" alt="Lucid Academy" width="120" height="39"></a>
       <span class="marka-tytul">Mgławica Karina <span class="przyciemn">oczami Teleskopu Romana</span></span>
     </div>
     <nav class="zakladki" id="zakladki" aria-label="Części pokazu"></nav>
@@ -56,7 +57,7 @@
       <button type="button" id="b-wstecz" class="nav" title="Poprzedni krok (←, PageUp)" aria-label="Poprzedni krok">‹</button>
       <div class="licznik"><span id="nr">1 / 1</span><span class="kropka">·</span><span id="zegar">--:--</span></div>
       <button type="button" id="b-dalej" class="nav" title="Następny krok (→, spacja, PageDown)" aria-label="Następny krok">›</button>
-      <button type="button" id="b-auto" class="auto" aria-pressed="false" title="Automatyczna wycieczka: kolejny krok co ok. 25 s">Auto</button>
+      <button type="button" id="b-auto" class="auto" aria-pressed="false" title="Pokaz automatyczny: kolejne kroki zmieniają się same, w tempie czytania. Kliknij ponownie, aby zatrzymać."><span class="auto-pasek" aria-hidden="true"></span><span class="auto-ikona" aria-hidden="true"></span>Auto</button>
     </div>
     <div class="podzialka" id="podzialka" aria-hidden="true"><div class="podzialka-pasek" id="podzialka-pasek"></div><span id="podzialka-tekst"></span></div>
   </footer>
@@ -81,6 +82,13 @@
 
   <dialog id="d-info" class="okno okno-szerokie">
     <form method="dialog"><button class="zamknij" aria-label="Zamknij">×</button></form>
+    <section class="o-nas" aria-label="Lucid Academy">
+      <a class="o-nas-logo" href="https://lucidacademy.pl" target="_blank" rel="noopener" title="Strona Lucid Academy (otwiera się w nowej karcie)"><img src="img/logo-la.webp" alt="Lucid Academy" width="160" height="52"></a>
+      <p class="o-nas-lead">Lucid Academy to fundacja, która uczy korzystania ze sztucznej inteligencji w szkole, w pracy i na co dzień.</p>
+      <p>Przygotowujemy i prowadzimy szkolenia oraz warsztaty dla nauczycieli, uczniów, seniorów i instytucji kultury. Pokazujemy, jak z pomocą AI przygotować materiały na lekcję, opracować dane albo zbudować prostą aplikację. Uczymy też krytycznego podejścia: kiedy AI się myli i jak to sprawdzać. W zespole są edukatorzy oraz osoby z przygotowaniem z psychologii i kognitywistyki.</p>
+      <p>Ta strona jest jednym z naszych przykładów. Pokazuje, co można przygotować z nowych materiałów naukowych w ciągu kilku dni, zanim trafią do podręczników.</p>
+      <p><a class="o-nas-link" href="https://lucidacademy.pl" target="_blank" rel="noopener">lucidacademy.pl →</a></p>
+    </section>
     <h2>O stronie</h2>
     <p>Pokaz przygotowany przez Lucid Academy w kilka dni po publikacji pierwszych obrazów Teleskopu Romana (NASA, 7 grudnia 2026 r.). To przykład, jak z nowych materiałów naukowych szybko zrobić wizualizację pod własną lekcję. Strona nie jest stroną NASA.</p>
     <h3>Obrazy</h3>
@@ -107,7 +115,7 @@
     <p class="maly">Przybliżanie: OpenSeadragon (licencja BSD). Kody QR: qrcode-generator (licencja MIT). Fonty: Bricolage Grotesque, Archivo, JetBrains Mono (SIL Open Font License). Strona działa także otwarta z pliku, bez internetu.</p>
     <h3>Sterowanie</h3>
     <p class="maly">→, spacja, PageDown – dalej · ←, PageUp – wstecz · Home / End – początek / koniec · T – ukryj tekst · B – wygaszenie ekranu · F – pełny ekran · M – dźwięk · Q – udostępnij</p>
-    <p class="maly">© 2026 Lucid Academy · lucidacademy.pl</p>
+    <p class="maly">© 2026 <a href="https://lucidacademy.pl" target="_blank" rel="noopener">Lucid Academy · lucidacademy.pl</a></p>
   </dialog>
 
   <script src="lib/openseadragon.min.js"></script>

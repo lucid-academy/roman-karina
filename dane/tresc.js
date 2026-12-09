@@ -456,20 +456,20 @@ window.TRESC = {
     /* ---------- TRZY TELESKOPY (animacje NASA, Roman do obracania, schemat położeń) ---------- */
     {
       id: "t-hubble", modul: "trzy", scena: "teleskop", widok: "wideo", wideo: "hubble", krotki: "Hubble",
-      tytul: "Hubble", podtytul: "Kosmiczny Teleskop Hubble'a · w kosmosie od 1990 r.",
-      hak: "Hubble okrąża Ziemię w półtorej godziny, czyli 15 razy na dobę.",
-      liczba: ["2,4 m", "średnica głównego lustra"],
+      tytul: "Hubble", podtytul: "Kosmiczny Teleskop Hubble'a · najstarszy z trzech, w kosmosie od 1990 r.",
+      hak: "Weteran: Hubble wystartował w 1990 r. To najstarszy z trzech teleskopów i jedyny, do którego mogli polecieć astronauci.",
+      liczba: ["36 lat", "w kosmosie – dłużej niż Webb i Roman razem"],
       sekcje: [
-        { p: "Dlaczego w kosmosie?", t: "Powietrze faluje i rozmywa obraz gwiazd – dlatego migoczą. Część światła, np. ultrafiolet, w ogóle nie dociera do powierzchni Ziemi. Nad atmosferą obraz jest ostry." },
-        { p: "Gdzie leci?", t: "Niecałe 500 km nad nami, trochę wyżej niż Międzynarodowa Stacja Kosmiczna. Widzi głównie światło widzialne i ultrafiolet." },
-        { p: "Naprawiany w kosmosie", t: "Astronauci odwiedzili go pięć razy, między 1993 a 2009 r. Wymieniali kamery, akumulatory i żyroskopy. Za pierwszym razem założyli mu „okulary”, bo główne lustro miało błąd kształtu mniejszy niż 1/50 grubości kartki papieru." }
+        { p: "Dlaczego wysłano go w kosmos?", t: "Powietrze faluje i rozmywa obraz gwiazd – dlatego migoczą. Część światła, np. ultrafiolet, w ogóle nie dociera do powierzchni Ziemi. Nad atmosferą obraz jest ostry." },
+        { p: "Naprawiany w kosmosie", t: "Astronauci odwiedzili go pięć razy, między 1993 a 2009 r. Wymieniali kamery, akumulatory i żyroskopy. Za pierwszym razem założyli mu „okulary”, bo główne lustro miało błąd kształtu mniejszy niż 1/50 grubości kartki papieru." },
+        { p: "Starzeje się", t: "Od 2009 r. nikt go już nie naprawia. Z sześciu żyroskopów, które pomagają mu celować, działają dwa. Krąży niecałe 500 km nad Ziemią i powoli opada. Wciąż jednak pracuje: astronomowie co roku zgłaszają do niego nowe obserwacje." }
       ],
       pytanie: {
         p: "Po co wysyłać teleskop w kosmos, skoro na Ziemi są większe?",
         odp: ["W kosmosie jest bliżej do gwiazd", "Powietrze rozmywa obraz i zatrzymuje część światła", "W kosmosie teleskop nie potrzebuje prądu"], ok: 1,
         wyj: "Kilkaset kilometrów nic nie znaczy wobec odległości do gwiazd. Przeszkadza powietrze: faluje i pochłania np. ultrafiolet."
       },
-      dociekliwi: "Hubble nie ma własnego silnika. Na jego wysokości powietrze jest bardzo rzadkie, ale wystarcza, żeby teleskop powoli opadał. Według NASA bez podniesienia orbity wejdzie w atmosferę ok. 2033–2034 r. Pod koniec października 2026 r. NASA zapytała firmy, czy mogłyby go serwisować albo podnieść jego orbitę.",
+      dociekliwi: "Hubble nie ma własnego silnika. Na jego wysokości powietrze jest bardzo rzadkie, ale wystarcza, żeby teleskop powoli opadał. Bez podniesienia orbity za kilka lat wejdzie w atmosferę. Pod koniec października 2026 r. NASA zapytała firmy, czy mogłyby go serwisować albo podnieść jego orbitę. Okrąża Ziemię w ok. 95 minut, czyli ok. 15 razy na dobę.",
       uwaga: "Film to animacja NASA, a nie nagranie z kosmosu.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
@@ -509,6 +509,23 @@ window.TRESC = {
       },
       dociekliwi: "Teleskop (lustra z konstrukcją) NASA dostała w 2012 r. od innej agencji rządowej USA, NRO, która miała dwa niewykorzystane teleskopy wielkości Hubble'a. Detektory kamery pracują w temperaturze ok. –178 °C. Roman ma też koronograf: przesłania blask gwiazdy, żeby było widać słabe planety wokół niej.",
       uwaga: "Film to animacja NASA, a nie nagranie z kosmosu.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "t-liczby", modul: "trzy", scena: "teleskop", widok: "liczby", krotki: "W liczbach",
+      tytul: "Hubble i Roman w liczbach",
+      hak: "Lustro tej samej średnicy, 36 lat różnicy. Tak zmieniła się technika.",
+      liczba: ["ok. 470 ×", "więcej danych na dobę wysyła Roman niż Hubble"],
+      sekcje: [
+        { p: "Dlaczego właśnie ta para?", t: "Oba teleskopy mają główne lustro tej samej średnicy, więc widzą równie ostro. Różni je to, ile nieba obejmują naraz i jak szybko pracują. Webb jest innym typem: jego lustro jest prawie trzy razy szersze." },
+        { p: "Co dało 36 lat", t: "Lżejsze lustro, wielkie detektory, szybkie łącze z Ziemią. Dlatego Roman w jeden dzień robi przegląd, na który Hubble potrzebowałby lat." }
+      ],
+      pytanie: {
+        p: "Ile dni pracy Hubble'a mieści się w jednej dobie danych Romana?",
+        odp: ["ok. 5", "ok. 50", "ok. 470"], ok: 2,
+        wyj: "Roman wysyła ok. 1,4 TB na dobę, Hubble ok. 3 GB. 1400 : 3 to ok. 470 – czyli ok. 1,3 roku pracy Hubble'a."
+      },
+      dociekliwi: "Porównanie pola widzenia dotyczy najszerszej kamery Hubble'a (ACS, 202 × 202 sekundy kątowe). Kamera Hubble'a na podczerwień (WFC3/IR) ma pole ok. 200 razy mniejsze niż Roman. Piksele: Roman ma 18 detektorów po ok. 16,8 mln pikseli; największe kamery Hubble'a mają ok. 16,8 mln pikseli w sumie.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {

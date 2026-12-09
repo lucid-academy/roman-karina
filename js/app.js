@@ -44,7 +44,7 @@
   const warstwy = {};          // thumb, roman, webb, hubble -> TiledImage
 
   /* ---------- stan ---------- */
-  let cur = 0, gotowe = false, lot = null, auto = null, ruchUzytkownika = false, dzwiekWlaczony = true, odblokowane = false;
+  let cur = 0, gotowe = false, lot = null, auto = null, ruchUzytkownika = false, dzwiekWlaczony = true, odblokowane = false, ostatniLot = 0;
 
   /* ---------- kamera ---------- */
   function wstawki() {
@@ -95,7 +95,8 @@
     if (natychmiast || malyRuch) { ustaw(cel.cx, cel.cy, cel.w, r1); if (opcje.poKoncu) opcje.poKoncu(); return; }
     const tr = trasa([c0.x, c0.y, w0], [cel.cx, cel.cy, cel.w]);
     // bez podanego czasu: lot zależny od odległości, wolniejszy i łagodny (bez „przeskoku” w połowie drogi)
-    const dur = czas || clamp(tr.S * 1350, 1800, 9000);
+    const dur = czas || clamp(tr.S * 2400, 3600, 14000);
+    ostatniLot = natychmiast ? 0 : dur;
     const fe = opcje.ruch === "sinus" || !czas ? easeSinus : ease;
     const t0 = performance.now() + (opcje.opoznienie || 0);
     lot = { raf: 0, poKoncu: opcje.poKoncu || null };
@@ -474,18 +475,34 @@
   }
   const dalej = () => idz(cur + 1), wstecz = () => idz(cur - 1);
 
-  /* ---------- automatyczna wycieczka (krok co ok. 25 s, dłuższe kroki dostają więcej czasu) ---------- */
-  function zatrzymajAuto() { if (auto) { clearTimeout(auto); auto = null; $("#b-auto").setAttribute("aria-pressed", "false"); } }
-  function planujAuto() {
+  /* ---------- pokaz automatyczny: kolejne kroki same, w tempie czytania ---------- */
+  function czasCzytania(k) {
+    const tekst = [k.hak, k.lead, k.pytanie && k.pytanie.p].concat((k.sekcje || []).map((x) => x.t), (k.os || []).map((x) => x[1]), k.kroki || []).filter(Boolean).join(" ");
+    const slowa = tekst.split(/\s+/).filter(Boolean).length;
+    return clamp(6000 + slowa * 380, 14000, 45000);           // ok. 160 słów na minutę
+  }
+  function pasekAuto(ms) {
+    const p = $("#b-auto .auto-pasek"); if (!p) return;
+    p.style.transition = "none"; p.style.transform = "scaleX(0)";
+    if (ms > 0) { void p.offsetWidth; p.style.transition = `transform ${ms}ms linear`; p.style.transform = "scaleX(1)"; }
+  }
+  function zatrzymajAuto() {
+    if (!auto) return;
+    clearTimeout(auto); auto = null;
+    $("#b-auto").setAttribute("aria-pressed", "false"); pasekAuto(0);
+  }
+  function planujAuto(ms) {
     if (!auto) return;
     clearTimeout(auto);
-    const k = KROKI[cur], czas = Math.max(25000, (k.czas || 0) + (k.opoznienie || 0) + 15000);
+    const k = KROKI[cur];
+    const czas = ms || (k.kino ? (k.czas || 0) + (k.opoznienie || 0) + 12000 : czasCzytania(k) + Math.min(ostatniLot * 0.6, 7000) + (k.widok === "wideo" ? 4000 : 0));
+    pasekAuto(czas);
     auto = setTimeout(() => { if (cur >= KROKI.length - 1) zatrzymajAuto(); else dalej(); }, czas);
   }
   function przelaczAuto() {
     if (auto) { zatrzymajAuto(); return; }
     $("#b-auto").setAttribute("aria-pressed", "true");
-    auto = -1; planujAuto();
+    auto = -1; planujAuto(2500);           // pierwszy krok po chwili, żeby było widać, że pokaz ruszył
   }
 
   /* ---------- udostępnianie ---------- */
