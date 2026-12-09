@@ -16,3 +16,13 @@ Materiał do modułu „Jak to powstało”. Czas lokalny (Warszawa).
 - 22:37–22:38 – wysłanie do GitHuba: ok. 6,5 tys. plików w czterech porcjach.
 - 22:40–22:45 – korekta tekstów (m.in. „jeden z pierwszych obrazów”, nie „pierwszy obraz” – NASA pokazała siedem).
 - 22:44 – strona działa na GitHub Pages. Od zielonego światła do działającej strony: ok. 45 minut (po dniu przygotowań: koncepcja i pobranie materiałów).
+
+## 9 grudnia 2026 (środa)
+- 02:47 – uwagi Piotra do pierwszej wersji: wolniejsze przejście do obrazu Romana, dźwięk tła, teksty zbyt encyklopedyczne dla ósmej klasy, własna wizualizacja o kosmosie.
+- 02:50–03:25 – druga wersja:
+  - „Od Hubble'a do Romana”: wolniejsze przenikanie zdjęć (Webb 3,5 s, Roman 7 s) i odjazd do pełnego obrazu trwający ok. 50 s. Panel z tekstem chowa się na czas odjazdu, a licznik pokazuje szerokość widoku w latach świetlnych (od ok. 25 do ok. 180).
+  - Dźwięk tła generowany na bieżąco w przeglądarce (Web Audio): akordy, pogłos, szum, pojedyncze dźwięki. W czasie odjazdu narasta. Nie jest to nagranie z kosmosu.
+  - Teksty: na początku każdego kroku jedno krótkie zdanie i jedna duża liczba, potem krótkie sekcje i pytanie „Zgadnij” z wyjaśnieniem. Dłuższe opisy z pierwszej wersji przeniesione do „Dla dociekliwych”.
+  - Nowa część „Życie gwiazd”: 8 animowanych etapów (od obłoku do obiegu pierwiastków), rysowanych w przeglądarce (canvas). Każdy etap ma przycisk prowadzący do miejsca na zdjęciu Romana, a punkty spaceru – do etapu życia gwiazdy.
+  - Testy w przeglądarce bez ekranu: 1920 × 1080, 1280 × 720, telefon 390 × 844, tryb ograniczonego ruchu. Poprawki układu nagłówka (pięć zakładek) i napisów w animacjach na wąskich ekranach.
+

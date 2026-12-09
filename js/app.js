@@ -11,6 +11,8 @@
   const malyRuch = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeSinus = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);          // łagodny start i koniec (powolny odjazd)
+  const kino = () => document.body.classList.contains("kino");
 
   /* ---------- przeglądarka obrazu ---------- */
   const dzi = (url, w, h) => ({ Image: { xmlns: "http://schemas.microsoft.com/deepzoom/2008", Url: url, Format: "webp", Overlap: "1", TileSize: "510", Size: { Width: String(w), Height: String(h) } } });
@@ -47,7 +49,7 @@
   /* ---------- kamera ---------- */
   function wstawki() {
     const mobile = window.matchMedia("(max-width: 820px), (max-aspect-ratio: 4/5)").matches;
-    const schowany = document.body.classList.contains("panel-schowany");
+    const schowany = document.body.classList.contains("panel-schowany") || kino();
     const gora = $(".gora").getBoundingClientRect().height, dol = $(".dol").getBoundingClientRect().height;
     const p = $("#panel").getBoundingClientRect();
     if (mobile) return { l: 0, r: 0, t: gora, b: schowany ? dol + 40 : window.innerHeight - p.top };
@@ -84,20 +86,23 @@
     v.panTo(new OSD.Point(cx, cy), true);
   }
   function przerwijLot() { if (lot) { cancelAnimationFrame(lot.raf); lot = null; } }
-  function lec(view, czas, natychmiast) {
+  // opcje: ruch ("sinus" – łagodniejszy), opoznienie (ms przed startem), poKoncu (wywołane po dolocie)
+  function lec(view, czas, natychmiast, opcje = {}) {
     przerwijLot();
     const cel = parametry(view), v = vp();
     const c0 = v.getCenter(true), w0 = 1 / v.getZoom(true), r0 = v.getRotation(true);
     let r1 = cel.rot; while (r1 - r0 > 180) r1 -= 360; while (r1 - r0 < -180) r1 += 360;
-    if (natychmiast || malyRuch) { ustaw(cel.cx, cel.cy, cel.w, r1); return; }
+    if (natychmiast || malyRuch) { ustaw(cel.cx, cel.cy, cel.w, r1); if (opcje.poKoncu) opcje.poKoncu(); return; }
     const tr = trasa([c0.x, c0.y, w0], [cel.cx, cel.cy, cel.w]);
     const dur = czas || clamp(tr.S * 850, 900, 6500);
-    const t0 = performance.now();
-    lot = { raf: 0 };
+    const fe = opcje.ruch === "sinus" ? easeSinus : ease;
+    const t0 = performance.now() + (opcje.opoznienie || 0);
+    lot = { raf: 0, poKoncu: opcje.poKoncu || null };
     const krok = (now) => {
-      const t = clamp((now - t0) / dur, 0, 1), e = ease(t), [x, y, w] = tr.f(e);
+      const t = clamp((now - t0) / dur, 0, 1), e = fe(t), [x, y, w] = tr.f(e);
       ustaw(x, y, w, r0 + (r1 - r0) * e);
-      if (t < 1) lot.raf = requestAnimationFrame(krok); else lot = null;
+      if (t < 1) lot.raf = requestAnimationFrame(krok);
+      else { const cb = lot.poKoncu; lot = null; if (cb) cb(); }
     };
     lot.raf = requestAnimationFrame(krok);
   }
@@ -149,6 +154,7 @@
       }
     }
     podzialka(k);
+    if (document.body.classList.contains("z-licznikiem")) licznikLy(k);
   }
 
   const KOL = { roman: "#C9A6FF", webb: "#3DE3F0", hubble: "#F791CA", jasny: "#F4F0FF", zolty: "#FFD54A", blekit: "#7AA2FF" };
@@ -265,23 +271,59 @@
     $("#podzialka-pasek").style.width = dl.toFixed(0) + "px";
     $("#podzialka-tekst").textContent = tekst;
   }
+  // duży licznik szerokości widoku (w trybie kinowym): rośnie razem z oddalaniem, najwyżej do szerokości obrazu
+  let ostatniLicznik = "";
+  function licznikLy(k) {
+    const ly = Math.min(window.innerWidth / k, FW) * LY_PER_PX;
+    let liczba, n;
+    if (ly >= 100) { n = Math.floor(ly / 10) * 10; liczba = "ok. " + n; }
+    else if (ly >= 20) { n = Math.round(ly); liczba = String(n); }
+    else { n = 1.5; liczba = ly.toFixed(1).replace(".", ","); }
+    const t = `${liczba} ${latSwietlnych(n)}`;
+    if (t !== ostatniLicznik) { $("#ll-wartosc").textContent = t; ostatniLicznik = t; }
+  }
 
   /* ---------- panel ---------- */
   // twarde spacje: po jednoliterowych spójnikach i przyimkach oraz między liczbą a jednostką (bez „sierotek” na końcu wiersza)
   const typo = (s) => String(s).replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g, "$1$2\u00A0").replace(/(\d) (?=[^\s\d])/g, "$1\u00A0").replace(/ (–) /g, "\u00A0$1 ");
   const esc = (s) => typo(String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function nazwaModulu(id) { return (T.moduly.find((m) => m.id === id) || { nazwa: "" }).nazwa; }
+  const krokPoId = (id) => KROKI.findIndex((s) => s.id === id);
   function panel(k) {
     let h = `<p class="modul">${esc(nazwaModulu(k.modul))}${k.nr ? " · punkt " + k.nr : ""}</p><h1>${esc(k.tytul)}</h1>`;
     if (k.podtytul) h += `<p class="podtytul">${esc(k.podtytul)}</p>`;
+    if (k.hak) h += `<p class="hak">${esc(k.hak)}</p>`;
     if (k.lead) h += `<p class="lead">${esc(k.lead)}</p>`;
+    if (k.liczba) h += `<div class="liczba"><b>${esc(k.liczba[0])}</b><span>${esc(k.liczba[1])}</span></div>`;
     if (k.fakty) h += `<div class="fakty">${k.fakty.map((f) => `<div class="fakt"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>`;
     (k.sekcje || []).forEach((s) => { h += `<section class="sekcja"><h2>${esc(s.p)}</h2><p>${esc(s.t)}</p></section>`; });
+    if (k.pytanie) {
+      const q = k.pytanie;
+      h += `<div class="quiz"><span class="quiz-znak">Zgadnij</span><p class="quiz-p">${esc(q.p)}</p><div class="quiz-odp">${q.odp.map((o, i) => `<button type="button" data-odp="${i}">${esc(o)}</button>`).join("")}</div><p class="quiz-wyj" hidden></p></div>`;
+    }
+    const przejscia = [];
+    if (k.zobacz && krokPoId(k.zobacz) >= 0) przejscia.push([k.zobacz, "Zobacz to na zdjęciu Romana"]);
+    if (k.etapZycia && krokPoId(k.etapZycia) >= 0) przejscia.push([k.etapZycia, "Który to etap życia gwiazdy?"]);
+    if (przejscia.length) h += `<div class="przejdz">${przejscia.map(([id, t]) => `<button type="button" data-idz="${id}">${esc(t)} <span class="str">→</span></button>`).join("")}</div>`;
     if (k.dociekliwi) h += `<details class="dociekliwi"><summary>Dla dociekliwych</summary><p>${esc(k.dociekliwi)}</p></details>`;
     if (k.koniec) h += `<div class="qr-panel"><a class="qr" href="${T.adres}" target="_blank" rel="noopener">${qrSvg(T.adres)}</a><p>${esc(T.adres.replace("https://", ""))}</p></div>`;
     if (k.modul === "spacer") h += `<p class="uwaga">Kliknij numer na obrazie, aby przejść do punktu.</p>`;
+    if (k.scena) h += `<p class="uwaga">Animacja jest schematem: rozmiary i czasy nie są w skali.</p>`;
     $("#panel-tresc").innerHTML = h;
     $("#panel-tresc").scrollTop = 0;
+  }
+  function odpowiedz(b) {
+    const q = KROKI[cur].pytanie; if (!q) return;
+    const box = b.closest(".quiz"); if (box.classList.contains("odpowiedziane")) return;
+    const i = Number(b.dataset.odp), dobrze = i === q.ok;
+    box.classList.add("odpowiedziane");
+    box.querySelectorAll(".quiz-odp button").forEach((x) => { x.disabled = true; if (Number(x.dataset.odp) === q.ok) x.classList.add("dobrze"); });
+    if (!dobrze) b.classList.add("zle");
+    const w = box.querySelector(".quiz-wyj");
+    w.innerHTML = `<b>${dobrze ? "Dobrze!" : "Nie tym razem."}</b> ${esc(q.wyj)}`;
+    w.hidden = false;
+    if (w.scrollIntoView) w.scrollIntoView({ block: "nearest", behavior: malyRuch ? "auto" : "smooth" });
+    if (dzw.gra) dzwonek(dobrze ? 1318.51 : 659.25);
   }
 
   /* ---------- nawigacja ---------- */
@@ -289,6 +331,7 @@
     const nav = $("#zakladki");
     nav.innerHTML = "";
     T.moduly.forEach((m) => {
+      if (m.ukryta) return;
       const b = document.createElement("button");
       b.type = "button"; b.className = "zakladka"; b.dataset.modul = m.id;
       b.innerHTML = `<span class="pelna">${esc(m.nazwa)}</span><span class="krotka">${esc(m.krotka || m.nazwa)}</span>`;
@@ -299,11 +342,47 @@
   function odswiezNawigacje() {
     const k = KROKI[cur];
     document.querySelectorAll(".zakladka").forEach((b) => b.classList.toggle("aktywna", b.dataset.modul === k.modul));
+    pokazAktywny($("#zakladki"), $(".zakladka.aktywna"));
     $("#nr").textContent = `${cur + 1} / ${KROKI.length}`;
     $("#b-wstecz").disabled = cur === 0;
     $("#b-dalej").disabled = cur === KROKI.length - 1;
-    $("#b-dzwiek").hidden = k.modul !== "teleskopy";
     const n = $("#napis"); n.textContent = k.etykieta || ""; n.classList.toggle("widoczny", !!k.etykieta);
+  }
+  // na wąskim ekranie pasek przewija się tak, żeby aktywny przycisk był widoczny
+  function pokazAktywny(kont, el) {
+    if (!kont || !el || kont.scrollWidth <= kont.clientWidth + 1) return;
+    const cel = kont.scrollLeft + (el.getBoundingClientRect().left - kont.getBoundingClientRect().left) - (kont.clientWidth - el.offsetWidth) / 2;
+    kont.scrollTo({ left: Math.max(0, cel), behavior: malyRuch ? "auto" : "smooth" });
+  }
+  /* ---------- scena „Życie gwiazd” (animacje w js/zycie.js) ---------- */
+  function scena(k) {
+    const wl = !!k.scena, pasek = $("#cykl-pasek");
+    document.body.classList.toggle("scena", wl);
+    if (wl) {
+      const przewiniecie = pasek.scrollLeft;
+      pasek.innerHTML = KROKI.map((s, i) => (s.scena ? `<button type="button" data-krok="${i}" class="${i === cur ? "aktywny" : ""}"><span class="nr">${esc(s.nrEtapu || String(s.etap + 1))}</span>${esc(s.krotki || s.tytul)}</button>` : "")).join("");
+      pasek.hidden = false;
+      pasek.scrollLeft = przewiniecie;
+      pokazAktywny(pasek, pasek.querySelector(".aktywny"));
+      if (window.ZYCIE) window.ZYCIE.start(k.etap);
+    } else {
+      if (window.ZYCIE) window.ZYCIE.stop();
+      pasek.hidden = true;
+    }
+  }
+  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, teleskopy: 0.6, gwiazdy: 0.55, koniec: 0.4 };
+  const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
+  function koniecKina(i) {
+    if (cur !== i || !kino()) return;
+    document.body.classList.remove("kino");
+    dzwiekNatezenie(natezenieModulu(KROKI[i]), 8);
+    setTimeout(() => { if (cur === i && !ruchUzytkownika) lec(KROKI[i].view, 2600, false, { ruch: "sinus" }); }, 900);
+    setTimeout(() => { if (cur === i) document.body.classList.remove("z-licznikiem"); }, 7000);
+  }
+  function przerwijKino() {
+    if (!kino()) return;
+    document.body.classList.remove("kino");
+    dzwiekNatezenie(natezenieModulu(KROKI[cur]), 4);
   }
   function specjalne(k) {
     const v = vp();
@@ -317,22 +396,36 @@
     const poprzedni = KROKI[cur]; cur = i;
     const k = KROKI[i];
     ruchUzytkownika = false;
+    const kinowy = !!k.kino && !opcje.natychmiast && !malyRuch;
+    document.body.classList.toggle("kino", kinowy);
+    document.body.classList.toggle("z-licznikiem", !!k.licznik);
+    ostatniLicznik = "";
+    scena(k);
     panel(k); odswiezNawigacje(); specjalne(k);
-    const czasPrzenikania = poprzedni && poprzedni.view.rot && k.view.rot ? 2600 : 1800;
+    const czasPrzenikania = k.przenikanie || (poprzedni && poprzedni.view.rot && k.view.rot ? 2600 : 1800);
     ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
     nakladki(k);
-    lec(k.view, k.czas, opcje.natychmiast);
+    lec(k.view, k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
     if (!opcje.bezAdresu) history.replaceState(null, "", "#k=" + k.id);
-    dzwiek(k.modul === "teleskopy" && !k.koniec);
+    dzwiek(true);
+    if (kinowy) dzwiekNatezenie(1, ((k.czas || 30000) + (k.opoznienie || 0)) / 1000 * 0.8);
+    else dzwiekNatezenie(natezenieModulu(k), 4);
+    planujAuto();
   }
   const dalej = () => idz(cur + 1), wstecz = () => idz(cur - 1);
 
-  /* ---------- automatyczna wycieczka ---------- */
-  function zatrzymajAuto() { if (auto) { clearInterval(auto); auto = null; $("#b-auto").setAttribute("aria-pressed", "false"); } }
+  /* ---------- automatyczna wycieczka (krok co ok. 25 s, dłuższe kroki dostają więcej czasu) ---------- */
+  function zatrzymajAuto() { if (auto) { clearTimeout(auto); auto = null; $("#b-auto").setAttribute("aria-pressed", "false"); } }
+  function planujAuto() {
+    if (!auto) return;
+    clearTimeout(auto);
+    const k = KROKI[cur], czas = Math.max(25000, (k.czas || 0) + (k.opoznienie || 0) + 15000);
+    auto = setTimeout(() => { if (cur >= KROKI.length - 1) zatrzymajAuto(); else dalej(); }, czas);
+  }
   function przelaczAuto() {
     if (auto) { zatrzymajAuto(); return; }
     $("#b-auto").setAttribute("aria-pressed", "true");
-    auto = setInterval(() => { if (cur >= KROKI.length - 1) zatrzymajAuto(); else dalej(); }, 25000);
+    auto = -1; planujAuto();
   }
 
   /* ---------- udostępnianie ---------- */
@@ -358,50 +451,132 @@
     else { pole.select(); document.execCommand("copy"); ok(); }
   }
 
-  /* ---------- dźwięk tła (generowany w przeglądarce) ---------- */
-  const dzw = { ctx: null, glosnosc: null, gra: false };
+  /* ---------- dźwięk tła: ambient generowany na żywo w przeglądarce (Web Audio) ----------
+     Warstwy: niski dron, powoli zmieniające się akordy (pad), ciche migotanie wysokich tonów, „wiatr” z filtrowanego
+     szumu, rzadkie miękkie dzwonki. Wszystko przez długi pogłos. Natężenie (0–1) otwiera filtr i podnosi warstwy. */
+  const AKORDY = [
+    [110.00, 164.81, 196.00, 246.94, 329.63],   // A – E – G – H – E  (Am9)
+    [87.31, 130.81, 164.81, 220.00, 261.63],    // F – C – E – A – C  (Fmaj7)
+    [98.00, 146.83, 196.00, 246.94, 293.66],    // G – D – G – H – D  (G)
+    [82.41, 123.47, 164.81, 196.00, 246.94]     // E – H – E – G – H  (Em)
+  ];
+  const DZWONKI = [659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];   // pentatonika a-moll
+  const dzw = { ctx: null, master: null, comp: null, pogl: null, padFiltr: null, padBus: null, blysk: null, dron: null, glosy: [], akord: 0, tAkord: 0, tPing: 0, gra: false, nat: 0.45, odblokowanoO: 0 };
+  try { dzwiekWlaczony = localStorage.getItem("rk-dzwiek") !== "0"; } catch (e) { /* brak dostępu do pamięci przeglądarki */ }
+  $("#b-dzwiek").setAttribute("aria-pressed", String(dzwiekWlaczony));
+
   function zbudujDzwiek() {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    const ctx = new C(), out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
-    const len = ctx.sampleRate * 4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+    let ctx; try { ctx = new C({ latencyHint: "playback" }); } catch (e) { ctx = new C(); }
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3.5; comp.attack.value = 0.08; comp.release.value = 0.6;
+    const master = ctx.createGain(); master.gain.value = 0;
+    comp.connect(master); master.connect(ctx.destination);
+    // pogłos: 7 s ciemnego ogona
+    const n = Math.floor(ctx.sampleRate * 7), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp = lp * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = lp * Math.pow(1 - i / n, 3.2); } }
     const pogl = ctx.createConvolver(); pogl.buffer = ir;
-    const mokry = ctx.createGain(); mokry.gain.value = 0.6; pogl.connect(mokry); mokry.connect(out);
-    const suchy = ctx.createGain(); suchy.gain.value = 0.45; suchy.connect(out);
-    const filtr = ctx.createBiquadFilter(); filtr.type = "lowpass"; filtr.frequency.value = 900; filtr.Q.value = 0.5;
-    filtr.connect(suchy); filtr.connect(pogl);
-    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.05; lfoG.gain.value = 380; lfo.connect(lfoG); lfoG.connect(filtr.frequency); lfo.start();
-    [[110, "sine", 0.26], [164.81, "sine", 0.17], [220, "triangle", 0.07], [329.63, "sine", 0.05], [440, "sine", 0.02]].forEach(([f, typ, g], i) => {
-      const o = ctx.createOscillator(); o.type = typ; o.frequency.value = f; o.detune.value = i % 2 ? 5 : -5;
-      const gn = ctx.createGain(); gn.gain.value = g;
-      const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 0.031 + i * 0.019; lg.gain.value = g * 0.5; l.connect(lg); lg.connect(gn.gain); l.start();
-      o.connect(gn); gn.connect(filtr); o.start();
+    const mokry = ctx.createGain(); mokry.gain.value = 0.9; pogl.connect(mokry); mokry.connect(comp);
+    const lfo = (f, gl, param) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = gl; o.connect(g); g.connect(param); o.start(); };
+    const panner = () => (ctx.createStereoPanner ? ctx.createStereoPanner() : null);
+
+    // 1. dron: A i E w głębokim basie
+    const dron = ctx.createGain(); dron.gain.value = 0.3; dron.connect(comp); dron.connect(pogl);
+    [[55, "sine", 0.5], [82.41, "sine", 0.28], [110, "triangle", 0.12]].forEach(([f, typ, g], i) => {
+      const o = ctx.createOscillator(); o.type = typ; o.frequency.value = f; o.detune.value = i === 1 ? 4 : i === 2 ? -4 : 0;
+      const gn = ctx.createGain(); gn.gain.value = g; o.connect(gn); gn.connect(dron); o.start();
+      lfo(0.021 + i * 0.013, g * 0.35, gn.gain);
     });
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), nd = nb.getChannelData(0);
+    // 2. akordy: pary rozstrojonych fal piłokształtnych przez filtr dolnoprzepustowy
+    const padFiltr = ctx.createBiquadFilter(); padFiltr.type = "lowpass"; padFiltr.frequency.value = 900; padFiltr.Q.value = 0.6;
+    lfo(0.037, 220, padFiltr.frequency);
+    const padBus = ctx.createGain(); padBus.gain.value = 0.7; padFiltr.connect(padBus); padBus.connect(comp);
+    const padMokry = ctx.createGain(); padMokry.gain.value = 0.8; padBus.connect(padMokry); padMokry.connect(pogl);
+    const glosy = AKORDY[0].map((f, i) => {
+      const g = ctx.createGain(); g.gain.value = 0.026;
+      const oscs = [-7, 7].map((dt) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = dt + (i - 2) * 1.5; o.connect(g); o.start(); return o; });
+      const p = panner();
+      if (p) { p.pan.value = (i - 2) * 0.28; g.connect(p); p.connect(padFiltr); lfo(0.017 + i * 0.006, 0.25, p.pan); } else g.connect(padFiltr);
+      lfo(0.045 + i * 0.011, 0.011, g.gain);
+      return { oscs };
+    });
+    // 3. migotanie: wysokie, ciche tony tylko w pogłosie
+    const blysk = ctx.createGain(); blysk.gain.value = 0.004; blysk.connect(pogl);
+    [1760, 2637.02, 3520].forEach((f, i) => { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = 0.5; o.connect(g); g.connect(blysk); o.start(); lfo(0.07 + i * 0.05, 0.5, g.gain); });
+    // 4. „wiatr”: szum przez wolno wędrujący filtr pasmowy
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), nd = nb.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const szum = ctx.createBufferSource(); szum.buffer = nb; szum.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.7;
-    const sg = ctx.createGain(); sg.gain.value = 0.01; szum.connect(bp); bp.connect(sg); sg.connect(pogl); szum.start();
-    dzw.ctx = ctx; dzw.glosnosc = out;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 520; bp.Q.value = 1.1; lfo(0.019, 300, bp.frequency);
+    const wiatr = ctx.createGain(); wiatr.gain.value = 0.018;
+    const wp = panner();
+    szum.connect(bp); bp.connect(wiatr);
+    if (wp) { wiatr.connect(wp); wp.connect(pogl); wp.connect(comp); lfo(0.013, 0.6, wp.pan); } else { wiatr.connect(pogl); wiatr.connect(comp); }
+    szum.start();
+    Object.assign(dzw, { ctx, master, comp, pogl, padFiltr, padBus, blysk, dron, glosy });
+    natezenieTeraz(dzw.nat, 0.1);
+  }
+  function natezenieTeraz(v, tc) {
+    dzw.nat = clamp(v, 0, 1);
+    if (!dzw.ctx) return;
+    const t = dzw.ctx.currentTime, x = dzw.nat;
+    dzw.padFiltr.frequency.setTargetAtTime(380 + 1900 * x, t, tc);
+    dzw.padBus.gain.setTargetAtTime(0.45 + 0.55 * x, t, tc);
+    dzw.blysk.gain.setTargetAtTime(0.002 + 0.012 * x, t, tc);
+    dzw.dron.gain.setTargetAtTime(0.26 + 0.16 * x, t, tc);
+  }
+  // natężenie dochodzi do celu w ok. „sek” sekund
+  function dzwiekNatezenie(v, sek) { natezenieTeraz(v, Math.max(0.05, sek / 3)); }
+  function zmienAkord() {
+    if (!dzw.ctx || !dzw.gra) return;
+    dzw.akord = (dzw.akord + 1) % AKORDY.length;
+    const t = dzw.ctx.currentTime, a = AKORDY[dzw.akord];
+    dzw.glosy.forEach((g, i) => g.oscs.forEach((o) => o.frequency.setTargetAtTime(a[i], t, 2.8)));
+  }
+  function dzwonek(czest) {
+    if (!dzw.ctx || !dzw.gra) return;
+    const ctx = dzw.ctx, t = ctx.currentTime + 0.05, f = czest || DZWONKI[Math.floor(Math.random() * DZWONKI.length)];
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(czest ? 0.06 : 0.03 + Math.random() * 0.025, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5);
+    [[1, 1], [2.76, 0.25], [5.4, 0.08]].forEach(([m, a]) => { const o = ctx.createOscillator(); o.frequency.value = f * m; const ga = ctx.createGain(); ga.gain.value = a; o.connect(ga); ga.connect(g); o.start(t); o.stop(t + 4.8); });
+    const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    const wyj = p || g;
+    if (p) { p.pan.value = czest ? 0 : Math.random() * 1.4 - 0.7; g.connect(p); }
+    wyj.connect(dzw.pogl);
+    const suchy = ctx.createGain(); suchy.gain.value = 0.18; wyj.connect(suchy); suchy.connect(dzw.comp);
+  }
+  function planujDzwonek() {
+    clearTimeout(dzw.tPing);
+    if (!dzw.gra) return;
+    const odstep = (9 - 5.5 * dzw.nat) * (0.6 + Math.random() * 0.8) * 1000;
+    dzw.tPing = setTimeout(() => { dzwonek(); planujDzwonek(); }, odstep);
   }
   function dzwiek(chce) {
     const graj = chce && dzwiekWlaczony && odblokowane;
     if (graj && !dzw.ctx) zbudujDzwiek();
     if (!dzw.ctx) return;
-    const t = dzw.ctx.currentTime, g = dzw.glosnosc.gain;
-    if (graj) { dzw.ctx.resume(); g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.16, t + 3); }
-    else { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 1.5); }
-    dzw.gra = graj;
+    const t = dzw.ctx.currentTime, g = dzw.master.gain;
+    if (graj && !dzw.gra) {
+      dzw.ctx.resume();
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.38, t + 4);
+      dzw.gra = true;
+      clearInterval(dzw.tAkord); dzw.tAkord = setInterval(zmienAkord, 21000);
+      planujDzwonek();
+    } else if (!graj && dzw.gra) {
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 1.5);
+      dzw.gra = false; clearInterval(dzw.tAkord); clearTimeout(dzw.tPing);
+    }
   }
   function przelaczDzwiek() {
     dzwiekWlaczony = !dzwiekWlaczony;
+    try { localStorage.setItem("rk-dzwiek", dzwiekWlaczony ? "1" : "0"); } catch (e) { /* bez zapamiętywania */ }
     $("#b-dzwiek").setAttribute("aria-pressed", String(dzwiekWlaczony));
-    dzwiek(KROKI[cur].modul === "teleskopy" && !KROKI[cur].koniec);
+    dzwiek(true);
   }
   function odblokuj() {
     if (odblokowane) return;
-    odblokowane = true;
-    dzwiek(KROKI[cur].modul === "teleskopy" && !KROKI[cur].koniec);
+    odblokowane = true; dzw.odblokowanoO = performance.now();
+    dzwiek(true);
   }
 
   /* ---------- pozostałe sterowanie ---------- */
@@ -410,7 +585,7 @@
     const schowany = document.body.classList.contains("panel-schowany");
     document.body.classList.toggle("panel-otwarty", !schowany);
     $("#b-zwin").setAttribute("aria-expanded", String(!schowany));
-    if (!ruchUzytkownika) setTimeout(() => lec(KROKI[cur].view, 700), 60);
+    if (!ruchUzytkownika && !kino()) setTimeout(() => lec(KROKI[cur].view, 700), 60);
   }
   function pelnyEkran() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -436,8 +611,10 @@
     if (e.key === "Enter" && e.target && e.target.tagName === "BUTTON") return;   // Enter na przycisku działa jak klik
     e.preventDefault(); e.stopPropagation();
     if (fn !== przelaczPanel && fn !== przelaczDzwiek) zatrzymajAuto();
+    const swiezo = !odblokowane;
     odblokuj();
     if (!zaslona.hidden && fn !== map.b) { zaslona.hidden = true; return; }
+    if (fn === przelaczDzwiek && swiezo && dzwiekWlaczony) return;   // pierwsze M tylko włącza dźwięk
     fn();
   }, true);
   window.addEventListener("pointerdown", odblokuj, { once: false, passive: true });
@@ -449,16 +626,25 @@
   $("#b-kopiuj").addEventListener("click", kopiuj);
   $("#b-info").addEventListener("click", () => $("#d-info").showModal());
   $("#b-ekran").addEventListener("click", pelnyEkran);
-  $("#b-dzwiek").addEventListener("click", przelaczDzwiek);
+  // pierwsze kliknięcie w ♪ odblokowuje dźwięk i go nie wyłącza
+  $("#b-dzwiek").addEventListener("click", () => { if (performance.now() - dzw.odblokowanoO < 800 && dzwiekWlaczony) return; przelaczDzwiek(); });
   $("#zaslona").addEventListener("click", () => { $("#zaslona").hidden = true; });
   document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+  // pytania „Zgadnij” i przyciski przejścia w panelu
+  $("#panel-tresc").addEventListener("click", (e) => {
+    const odp = e.target.closest(".quiz-odp button");
+    if (odp) { odpowiedz(odp); return; }
+    const p = e.target.closest("[data-idz]");
+    if (p) { zatrzymajAuto(); const i = krokPoId(p.dataset.idz); if (i >= 0) idz(i); }
+  });
+  $("#cykl-pasek").addEventListener("click", (e) => { const b = e.target.closest("button[data-krok]"); if (b) { zatrzymajAuto(); idz(Number(b.dataset.krok)); } });
 
-  // ruch użytkownika przerywa lot i wyłącza automat
-  ["canvas-press", "canvas-scroll", "canvas-pinch", "canvas-drag"].forEach((ev) => viewer.addHandler(ev, () => { przerwijLot(); zatrzymajAuto(); ruchUzytkownika = true; }));
+  // ruch użytkownika przerywa lot, tryb kinowy i automat
+  ["canvas-press", "canvas-scroll", "canvas-pinch", "canvas-drag"].forEach((ev) => viewer.addHandler(ev, () => { przerwijLot(); przerwijKino(); zatrzymajAuto(); ruchUzytkownika = true; }));
   viewer.addHandler("canvas-key", (e) => { if (!/Equal|Minus|NumpadAdd|NumpadSubtract/.test(e.originalEvent.code || "")) e.preventDefaultAction = true; });
   viewer.addHandler("update-viewport", rysuj);
   let resizeT = 0;
-  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!ruchUzytkownika) lec(KROKI[cur].view, 0, true); rysuj(); }, 120); });
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!ruchUzytkownika) { przerwijKino(); lec(KROKI[cur].view, 0, true); } rysuj(); }, 120); });
   window.addEventListener("hashchange", () => czytajAdres(false));
 
   /* ---------- adres (#k=krok, opcjonalnie &v=x,y,w[,obrót]) ---------- */

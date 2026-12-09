@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mgławica Karina oczami Teleskopu Romana – Lucid Academy</title>
-  <meta name="description" content="Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman: obrzeża Mgławicy Karina. Spacer po zdjęciu, skala i porównanie z Hubble'em i Webbem.">
+  <meta name="description" content="Interaktywny pokaz jednego z pierwszych obrazów Kosmicznego Teleskopu Nancy Grace Roman: obrzeża Mgławicy Karina. Spacer po zdjęciu, skala, porównanie z Hubble'em i Webbem oraz animowana historia życia gwiazd.">
   <meta name="theme-color" content="#0C0720">
   <link rel="icon" href="img/ikona.png">
   <link rel="stylesheet" href="css/fonty.css">
@@ -12,9 +12,12 @@
 </head>
 <body>
   <div id="osd" aria-label="Obraz Mgławicy Karina z Teleskopu Romana. Przeciągnij, aby przesunąć, przewiń lub rozsuń palce, aby przybliżyć."></div>
+  <canvas id="scena" aria-hidden="true"></canvas>
   <svg id="warstwa" aria-hidden="true"></svg>
   <div id="etykiety" aria-hidden="true"></div>
   <div id="napis" aria-hidden="true"></div>
+  <div id="licznik-ly" class="licznik-ly" aria-hidden="true"><b id="ll-wartosc"></b><span>szerokość widoku</span></div>
+  <nav id="cykl-pasek" class="cykl-pasek" aria-label="Etapy życia gwiazdy" hidden></nav>
 
   <header class="gora">
     <div class="marka">
@@ -23,7 +26,7 @@
     </div>
     <nav class="zakladki" id="zakladki" aria-label="Części pokazu"></nav>
     <div class="przyciski">
-      <button type="button" id="b-dzwiek" class="ikona" hidden aria-pressed="true" title="Dźwięk tła (M)">♪ <span>Dźwięk</span></button>
+      <button type="button" id="b-dzwiek" class="ikona" aria-pressed="true" title="Dźwięk tła (M)">♪ <span>Dźwięk</span></button>
       <button type="button" id="b-udostepnij" class="ikona" title="Link i kod QR do tego widoku (Q)">⤴ <span>Udostępnij</span></button>
       <button type="button" id="b-info" class="ikona" title="O stronie i źródłach">ⓘ <span>O stronie</span></button>
       <button type="button" id="b-ekran" class="ikona" title="Pełny ekran (F)">⛶ <span>Pełny ekran</span></button>
@@ -40,7 +43,7 @@
       <button type="button" id="b-wstecz" class="nav" title="Poprzedni krok (←, PageUp)" aria-label="Poprzedni krok">‹</button>
       <div class="licznik"><span id="nr">1 / 1</span><span class="kropka">·</span><span id="zegar">--:--</span></div>
       <button type="button" id="b-dalej" class="nav" title="Następny krok (→, spacja, PageDown)" aria-label="Następny krok">›</button>
-      <button type="button" id="b-auto" class="auto" aria-pressed="false" title="Automatyczna wycieczka: kolejny krok co 25 s">Auto</button>
+      <button type="button" id="b-auto" class="auto" aria-pressed="false" title="Automatyczna wycieczka: kolejny krok co ok. 25 s">Auto</button>
     </div>
     <div class="podzialka" id="podzialka" aria-hidden="true"><div class="podzialka-pasek" id="podzialka-pasek"></div><span id="podzialka-tekst"></span></div>
   </footer>
@@ -80,7 +83,8 @@
       <li>Rozmiary w latach świetlnych przyjmują odległość ok. 7600 lat świetlnych podaną przez NASA.</li>
       <li>Tarcze Księżyca, Układ Słoneczny w pikselu i ramki pól widzenia to schematy w skali. Pozycje Eta Carinae i środka Mgławicy Karina pochodzą z katalogów i współrzędnych obrazu.</li>
       <li>Liczba gwiazd w kwadracie to wynik automatycznego liczenia, przybliżony.</li>
-      <li>Dźwięk tła jest generowany w przeglądarce.</li>
+      <li>Animacje w części „Życie gwiazd” to schematy, nie obrazy z teleskopu. Rozmiary i czasy nie są w nich zachowane w skali.</li>
+      <li>Dźwięk tła jest generowany w przeglądarce na żywo. To nie są nagrania z kosmosu.</li>
     </ul>
     <h3>Technika</h3>
     <p class="maly">Przybliżanie: OpenSeadragon (licencja BSD). Kody QR: qrcode-generator (licencja MIT). Fonty: Bricolage Grotesque, Archivo, JetBrains Mono (SIL Open Font License). Strona działa także otwarta z pliku, bez internetu.</p>
@@ -93,6 +97,7 @@
   <script src="lib/qrcode.js"></script>
   <script src="dane/geometria.js"></script>
   <script src="dane/tresc.js"></script>
+  <script src="js/zycie.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
