@@ -242,22 +242,29 @@ body.panel-schowany .cykl-pasek { right: 1rem; }
 }
 
 /* nagłówek: przy pięciu zakładkach chowamy podpisy przycisków, a na węższych ekranach skracamy nazwy zakładek */
-@media (min-width: 821px) and (max-width: 2100px) {
+@media (min-width: 821px) and (max-width: 2200px) {
   .przyciemn { display: none; }
   .zakladka { padding: .42rem .62rem; letter-spacing: .05em; }
 }
-@media (min-width: 821px) and (max-width: 1840px) {
+@media (min-width: 821px) and (max-width: 1870px) {
   .ikona span { display: none; }
 }
-@media (min-width: 821px) and (max-width: 1020px) {
+@media (min-width: 1871px) and (max-width: 2200px) {
+  .zakladka { padding: .42rem .5rem; }
+}
+@media (min-width: 821px) and (max-width: 1120px) {
   .zakladka { padding: .38rem .42rem; letter-spacing: .02em; font-size: .72rem; }
 }
 @media (min-width: 821px) {
   .zakladka .pelna { display: none; }
   .zakladka .krotka { display: inline; }
 }
-@media (min-width: 821px) and (max-width: 940px) {
+@media (min-width: 821px) and (max-width: 960px) {
   .zakladka { padding: .34rem .3rem; letter-spacing: 0; font-size: .66rem; }
+}
+@media (min-width: 821px) and (max-width: 880px) {
+  .zakladka { padding: .32rem .2rem; font-size: .62rem; }
+  .ikona { padding: .4rem .42rem; }
 }
 
 /* ---------- scena „Trzy teleskopy” ---------- */
@@ -278,13 +285,13 @@ body.panel-schowany .cykl-pasek { right: 1rem; }
 @media (prefers-reduced-motion: reduce) { .tk-wskazowka { animation: none; } }
 /* „Od początku” w miejscu tytułu: z podpisem na szerszych ekranach, sama ikona na węższych */
 .od-poczatku { flex: none; }
-@media (min-width: 1200px) { .marka .od-poczatku span { display: inline; } }
+@media (min-width: 1280px) { .marka .od-poczatku span { display: inline; } }
 @media (min-width: 821px) and (max-width: 1020px) {
   .marka { gap: .45rem; }
   .marka img { height: 1.9rem; }
   .ikona { padding: .42rem .52rem; }
 }
-@media (min-width: 821px) and (max-width: 940px) { .gora { gap: .7rem; } .marka img { height: 1.7rem; } }
+@media (min-width: 821px) and (max-width: 960px) { .gora { gap: .7rem; } .marka img { height: 1.7rem; } }
 /* obracany Roman: klatki mają czarne tło, więc tło sceny też jest czarne */
 .teleskopy.tk-czarne { background: #000; }
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {

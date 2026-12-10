@@ -12,6 +12,7 @@ window.TRESC = {
     { id: "spacer", nazwa: "Spacer po zdjęciu", krotka: "Spacer" },
     { id: "skala", nazwa: "Skala", krotka: "Skala" },
     { id: "kolory", nazwa: "Filtry i kolory", krotka: "Kolory" },
+    { id: "widmo", nazwa: "Światło i widmo", krotka: "Widmo" },
     { id: "teleskopy", nazwa: "Od Hubble'a do Romana", krotka: "Hubble → Roman" },
     { id: "trzy", nazwa: "Trzy teleskopy", krotka: "Teleskopy" },
     { id: "gwiazdy", nazwa: "Życie gwiazd", krotka: "Gwiazdy" },
@@ -381,24 +382,6 @@ window.TRESC = {
 
     /* ---------- FILTRY I KOLORY (przełącznik kanałów na obrazie) ---------- */
     {
-      id: "k-widmo", modul: "kolory", scena: "widmo", widok: "widmo", krotki: "Widmo",
-      tytul: "Światło, którego nie widzimy",
-      hak: "Oko widzi tylko wąski pasek światła. Roman i Webb patrzą dalej – w podczerwień.",
-      liczba: ["0,38–0,75 µm", "tyle z widma światła widzi ludzkie oko"],
-      sekcje: [
-        { p: "Fala i kolor", t: "Światło to fala. Krótsze fale widzimy jako fiolet i niebieski, dłuższe jako czerwień. Fal dłuższych niż ok. 0,75 µm (podczerwień) ani krótszych niż 0,38 µm (ultrafiolet) oko nie widzi." },
-        { p: "Dlaczego podczerwień?", t: "Podczerwień łatwiej przechodzi przez pył, który w świetle widzialnym zasłania gwiazdy. Dlatego Roman i Webb widzą gwiazdy ukryte w obłokach." },
-        { p: "Kto co widzi", t: "Hubble: od ultrafioletu do ok. 1,7 µm. Roman: od 0,48 do 2,3 µm, przez 7 filtrów. Webb: od 0,6 do ok. 28 µm." },
-        { p: "Spróbuj", t: "Przesuwaj suwak albo przeciągnij po widmie: fala zmienia długość i kolor, a pod spodem widać, kto ją widzi." }
-      ],
-      pytanie: {
-        p: "Dlaczego Roman i Webb widzą gwiazdy ukryte w pyle?",
-        odp: ["Bo mają większe lustra", "Bo podczerwień łatwiej przechodzi przez pył niż światło widzialne", "Bo pył sam świeci na niebiesko"], ok: 1,
-        wyj: "Ziarenka pyłu rozpraszają i pochłaniają głównie krótsze fale. Dłuższe fale – podczerwień – przechodzą przez obłok łatwiej."
-      },
-      view: { x: 22457, y: 20197, w: 9000 }
-    },
-    {
       id: "k-kanaly", modul: "kolory", kanaly: { start: { r: 1, g: 1, b: 1 } }, widmo: "roman",
       tytul: "Skąd biorą się kolory?",
       hak: "Kamera Romana nie widzi kolorów. Każde jej zdjęcie jest czarno-białe.",
@@ -414,25 +397,6 @@ window.TRESC = {
         wyj: "Kolor to wrażenie, które powstaje w oku i mózgu tylko dla fal od ok. 0,4 do 0,7 µm. Podczerwieni nie widzimy, więc na zdjęciach dostaje kolory umowne."
       },
       dociekliwi: "Kanały tego obrazu: niebieski = F062 + F087, zielony = F106 + F129, czerwony = F158 + F184 + F213. NASA nie opublikowała osobnych zdjęć z poszczególnych filtrów, dlatego przełącznik rozdziela gotowy kolorowy obraz na trzy kanały. To przybliżenie surowych danych, a nie same dane.",
-      view: { x: 22457, y: 20197, w: 9000 }
-    },
-    {
-      id: "k-filtry", modul: "kolory", scena: "widmo", widok: "filtry", krotki: "Filtry",
-      tytul: "Po co tyle filtrów?",
-      hak: "Jeden kolorowy obraz to wiele czarno-białych zdjęć zrobionych przez różne filtry.",
-      liczba: ["7 × 3 × 18", "filtry × ujęcia × detektory – to już 378 czarno-białych obrazów"],
-      sekcje: [
-        { p: "Kamera liczy światło, nie kolory", t: "Detektor zlicza fotony, ale nie wie, jakiej były barwy. Dlatego przed kamerą stawia się filtry – każdy przepuszcza jeden zakres fal." },
-        { p: "Trzy to minimum", t: "Do kolorowego obrazu potrzeba co najmniej trzech zdjęć przez różne filtry – tak jak ekran telefonu miesza kolory z czerwonego, zielonego i niebieskiego." },
-        { p: "Więcej filtrów, więcej wiedzy", t: "Każdy zakres fal pokazuje coś innego: gorący gaz, pył, chłodne gwiazdy. Siedem filtrów pozwala te rzeczy od siebie oddzielić." },
-        { p: "A potem mozaika", t: "Roman zrobił trzy ujęcia obok siebie, każde przez 18 detektorów – i tak dla każdego filtra. Z tych kawałków składa się cały obraz." }
-      ],
-      pytanie: {
-        p: "Co zobaczylibyśmy, gdyby kamera Romana nie miała żadnego filtra?",
-        odp: ["Kolorowy obraz", "Czarno-biały obraz całego światła naraz", "Nic"], ok: 1,
-        wyj: "Detektor zarejestrowałby całe światło naraz, ale bez informacji o kolorze. Możesz to sprawdzić w kroku „Skąd biorą się kolory?”, wyłączając wszystkie kanały."
-      },
-      dociekliwi: "Animacja pokazuje trzy kanały wydzielone z gotowego obrazu (każdy łączy 2–3 filtry), bo NASA nie opublikowała osobnych zdjęć z filtrów. Rachunek 7 × 3 × 18 zakłada jedno naświetlenie na filtr i ujęcie – w praktyce zwykle jest ich więcej.",
       view: { x: 22457, y: 20197, w: 9000 }
     },
     {
@@ -487,8 +451,47 @@ window.TRESC = {
       dociekliwi: "Takie ułożenie kolorów (siarka, wodór, tlen jako czerwony, zielony, niebieski) nazywa się paletą Hubble'a. Na zdjęciach Romana i Webba kolory są ułożone według długości fali, więc nie można ich porównywać jeden do jednego z kolorami Hubble'a.",
       view: { x: 21853, y: 19906, w: 3700, h: 1450, rot: 20.0 }
     },
+
+    /* ---------- ŚWIATŁO I WIDMO ---------- */
     {
-      id: "k-oko", modul: "kolory", scena: "widmo", widok: "oko", krotki: "Oko",
+      id: "k-widmo", modul: "widmo", scena: "widmo", widok: "widmo", krotki: "Widmo",
+      tytul: "Światło, którego nie widzimy",
+      hak: "Oko widzi tylko wąski pasek światła. Roman i Webb patrzą dalej – w podczerwień.",
+      liczba: ["0,38–0,75 µm", "tyle z widma światła widzi ludzkie oko"],
+      sekcje: [
+        { p: "Fala i kolor", t: "Światło to fala. Krótsze fale widzimy jako fiolet i niebieski, dłuższe jako czerwień. Fal dłuższych niż ok. 0,75 µm (podczerwień) ani krótszych niż 0,38 µm (ultrafiolet) oko nie widzi." },
+        { p: "Dlaczego podczerwień?", t: "Podczerwień łatwiej przechodzi przez pył, który w świetle widzialnym zasłania gwiazdy. Dlatego Roman i Webb widzą gwiazdy ukryte w obłokach." },
+        { p: "Kto co widzi", t: "Hubble: od ultrafioletu do ok. 1,7 µm. Roman: od 0,48 do 2,3 µm, przez 7 filtrów. Webb: od 0,6 do ok. 28 µm." },
+        { p: "Spróbuj", t: "Przesuwaj suwak albo przeciągnij po widmie: fala zmienia długość i kolor, a pod spodem widać, kto ją widzi." }
+      ],
+      pytanie: {
+        p: "Dlaczego Roman i Webb widzą gwiazdy ukryte w pyle?",
+        odp: ["Bo mają większe lustra", "Bo podczerwień łatwiej przechodzi przez pył niż światło widzialne", "Bo pył sam świeci na niebiesko"], ok: 1,
+        wyj: "Ziarenka pyłu rozpraszają i pochłaniają głównie krótsze fale. Dłuższe fale – podczerwień – przechodzą przez obłok łatwiej."
+      },
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-filtry", modul: "widmo", scena: "widmo", widok: "filtry", krotki: "Filtry",
+      tytul: "Po co tyle filtrów?",
+      hak: "Jeden kolorowy obraz to wiele czarno-białych zdjęć zrobionych przez różne filtry.",
+      liczba: ["7 × 3 × 18", "filtry × ujęcia × detektory – to już 378 czarno-białych obrazów"],
+      sekcje: [
+        { p: "Kamera liczy światło, nie kolory", t: "Detektor zlicza fotony, ale nie wie, jakiej były barwy. Dlatego przed kamerą stawia się filtry – każdy przepuszcza jeden zakres fal." },
+        { p: "Trzy to minimum", t: "Do kolorowego obrazu potrzeba co najmniej trzech zdjęć przez różne filtry – tak jak ekran telefonu miesza kolory z czerwonego, zielonego i niebieskiego." },
+        { p: "Więcej filtrów, więcej wiedzy", t: "Każdy zakres fal pokazuje coś innego: gorący gaz, pył, chłodne gwiazdy. Siedem filtrów pozwala te rzeczy od siebie oddzielić." },
+        { p: "A potem mozaika", t: "Roman zrobił trzy ujęcia obok siebie, każde przez 18 detektorów – i tak dla każdego filtra. Z tych kawałków składa się cały obraz." }
+      ],
+      pytanie: {
+        p: "Co zobaczylibyśmy, gdyby kamera Romana nie miała żadnego filtra?",
+        odp: ["Kolorowy obraz", "Czarno-biały obraz całego światła naraz", "Nic"], ok: 1,
+        wyj: "Detektor zarejestrowałby całe światło naraz, ale bez informacji o kolorze. Możesz to sprawdzić w zakładce „Kolory”, wyłączając wszystkie kanały."
+      },
+      dociekliwi: "Animacja pokazuje trzy kanały wydzielone z gotowego obrazu (każdy łączy 2–3 filtry), bo NASA nie opublikowała osobnych zdjęć z filtrów. Rachunek 7 × 3 × 18 zakłada jedno naświetlenie na filtr i ujęcie – w praktyce zwykle jest ich więcej.",
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-oko", modul: "widmo", scena: "widmo", widok: "oko", krotki: "Oko",
       tytul: "Z bliska byłaby szara",
       hak: "Gdybyśmy polecieli do mgławicy, zobaczylibyśmy raczej szarawą poświatę niż te kolory.",
       liczba: ["ok. 120 mln", "pręcików w oku – widzą słabe światło, ale bez kolorów"],
@@ -507,7 +510,7 @@ window.TRESC = {
       view: { x: 22457, y: 20197, w: 9000 }
     },
     {
-      id: "k-gwiazdy", modul: "kolory", scena: "widmo", widok: "gwiazdy", krotki: "Skład gwiazd",
+      id: "k-gwiazdy", modul: "widmo", scena: "widmo", widok: "gwiazdy", krotki: "Skład gwiazd",
       tytul: "Z czego są gwiazdy?",
       hak: "Światło gwiazdy niesie jej „kod kreskowy”: ciemne linie w widmie zdradzają, z czego jest zbudowana.",
       liczba: ["1868", "w widmie Słońca odkryto hel – 27 lat przed znalezieniem go na Ziemi"],

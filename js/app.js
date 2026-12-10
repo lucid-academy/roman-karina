@@ -556,7 +556,7 @@
     if (window.TELESKOPY) { if (typ === "teleskop" || typ === "makro") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
     if (window.WIDMO) { if (typ === "widmo") window.WIDMO.pokaz(k); else window.WIDMO.schowaj(); }
   }
-  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, kolory: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, jak: 0.4, koniec: 0.4 };
+  const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, kolory: 0.45, widmo: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, jak: 0.4, koniec: 0.4 };
   const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
   function koniecKina(i) {
     if (cur !== i || !kino()) return;
