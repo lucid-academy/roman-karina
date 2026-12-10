@@ -503,6 +503,7 @@
     raf = PLOTNO.has(widok) ? requestAnimationFrame(petla) : 0;
   }
 
+  let wczytaj3d = 0;
   const PLOTNO = new Set(["obrot", "gdzie", "niebo", "galaktyka"]);
   function pokaz(k) {
     const nowy = !aktywny;
@@ -525,7 +526,17 @@
     wskazowka.hidden = widok !== "obrot";
     podpis.textContent = widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
     $("#tk-3d").hidden = widok !== "skala";
-    if (window.SKALA3D) { if (widok === "skala") window.SKALA3D.start($("#tk-3d")); else window.SKALA3D.stop(); }
+    if (window.SKALA3D) {
+      if (widok === "skala") window.SKALA3D.start($("#tk-3d"));
+      else {
+        window.SKALA3D.stop();
+        // modele 3D wczytują się w tle już na wcześniejszych krokach o teleskopach
+        if (k.modul === "trzy" && window.SKALA3D.wczytaj) {
+          clearTimeout(wczytaj3d);
+          wczytaj3d = setTimeout(() => { const f = () => window.SKALA3D.wczytaj($("#tk-3d")); if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 3000 }); else f(); }, 2500);
+        }
+      }
+    }
     if (widok === "obrot") { OB.bezczynny = 2.5; }
     if (!malyRuch && !raf && PLOTNO.has(widok)) { ostatni = 0; raf = requestAnimationFrame(petla); }
     else rysuj();

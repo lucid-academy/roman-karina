@@ -789,21 +789,12 @@ window.TRESC = {
     {
       id: "j-os", modul: "jak",
       tytul: "Od publikacji do lekcji",
-      hak: "Pokaz powstał w trzy dni od publikacji zdjęć Romana – w kilku rundach: pomysł, wersja, uwagi, poprawki.",
-      liczba: ["3 dni", "od publikacji zdjęć przez NASA do pokazu dla nauczycieli"],
-      os: [
-        ["pon. 7 grudnia", "NASA publikuje pierwsze obrazy Romana, wśród nich obrzeża Mgławicy Carina."],
-        ["wt. 8 grudnia", "Pomysł i koncepcja pokazu dla nauczycieli, wybór materiałów, pobranie plików z NASA."],
-        ["wt. 8 grudnia, wieczorem", "Pierwsza wersja: spacer po zdjęciu, skala, porównanie Hubble'a, Webba i Romana."],
-        ["śr. 9 grudnia, w nocy", "Uwagi po obejrzeniu: wolniejsze przejście, krótsze teksty dla 8 klasy, dźwięk, własna wizualizacja. Druga wersja z pytaniami i „Życiem gwiazd”."],
-        ["śr. 9 grudnia, przed południem", "Kolejne uwagi i pomysły: inny dźwięk, teleskopy jako bohaterowie, filtry i kolory. Część o teleskopach z animacjami NASA i modelami 3D."],
-        ["śr. 9 grudnia, po południu", "Pomysły na wstęp jak w filmie, tryb Auto, Hubble i Roman w liczbach, skalę aż do całej Galaktyki. Potem poprawki: nazwa Carina, odjazd do map Gai, ten opis."],
-        ["czw. 10 grudnia", "Pokaz dla nauczycieli."]
-      ],
+      hak: "Przygotowanie obecnej wersji pokazu zajęło 3 dni. Prostszą wersję da się zrobić szybciej.",
+      liczba: ["3 dni", "tyle zajęło przygotowanie tej wersji pokazu"],
       sekcje: [
-        { p: "Co zrobił człowiek", t: "Koncepcja strony i pomysły na jej części (m.in. wstęp jak w filmie, teleskopy jako bohaterowie, skala aż do całej Galaktyki), cel i odbiorcy, wybór materiałów, ocena każdej wersji i korekty – od tempa przejść po długość tekstów dla ósmej klasy." },
+        { p: "Co zrobił człowiek", t: "Koncepcja strony i pomysły na jej części (m.in. wstęp jak w filmie, teleskopy jako bohaterowie, skala od Układu Słonecznego po dalekie galaktyki), cel i odbiorcy, wybór materiałów, ocena każdej wersji i korekty – od tempa przejść po długość tekstów dla ósmej klasy." },
         { p: "Co zrobiła AI", t: "Propozycje rozwiązań, kod strony, pierwsze wersje tekstów, przycięcie filmów i obrazów, sprawdzanie faktów w źródłach i testy na różnych ekranach." },
-        { p: "Ile to trwało", t: "Kilka dni pracy, a nie jedno polecenie: po każdej wersji człowiek oglądał stronę, zgłaszał uwagi i nowe pomysły, a AI wprowadzała poprawki – i tak wiele razy." }
+        { p: "Ile to trwało", t: "Ta wersja powstawała 3 dni, w kilku rundach uwag i poprawek. Prostszą – np. sam spacer po zdjęciu z opisami – można przygotować szybciej." }
       ],
       view: { x: 22840, y: 14203, w: 45680 }
     },
@@ -814,7 +805,7 @@ window.TRESC = {
       liczba: ["5717", "kafelków, z których przeglądarka składa obraz Romana"],
       sekcje: [
         { p: "Materiały", t: "Obraz Romana w pełnej rozdzielczości (39 242 × 27 743 pikseli, 123 MB), zdjęcia Webba (2022) i Hubble'a (2008), plik z wycieczką NASA (położenia punktów), animacje i modele 3D teleskopów, mapy nieba i Drogi Mlecznej z satelity Gaia (ESA)." },
-        { p: "Narzędzia", t: "Claude (Anthropic) – koncepcja, kod, teksty i sprawdzanie faktów. libvips – pocięcie obrazu na kafelki. OpenSeadragon – płynne przybliżanie. three.js – modele 3D. GitHub Pages – publikacja strony." },
+        { p: "Narzędzia", t: "Claude (Anthropic) – propozycje rozwiązań, kod, teksty i sprawdzanie faktów. libvips – pocięcie obrazu na kafelki. OpenSeadragon – płynne przybliżanie. three.js – modele 3D. GitHub Pages – publikacja strony." },
         { p: "Dopasowanie zdjęć", t: "Zdjęcie Webba nałożono na obraz Romana według współrzędnych nieba zapisanych w plikach NASA i dopasowano co do piksela. Zdjęcie Hubble'a dopasowano po ok. 140 gwiazdach." }
       ],
       dociekliwi: "Dźwięk tła nie jest plikiem: przeglądarka składa go na bieżąco z prostych tonów. Animacje „Życia gwiazd” są rysowane w przeglądarce. Strona działa bez instalowania czegokolwiek, także na telefonie, a skopiowana na pendrive – bez internetu (poza modelami 3D).",

@@ -453,6 +453,7 @@
     if (viewer.drawer && viewer.drawer.setImageSmoothingEnabled) viewer.drawer.setImageSmoothingEnabled(!k.piksel);
     if (k.modul === "teleskopy" || k.id === "mozaika") ["webb", "hubble"].forEach((n) => warstwy[n] && warstwy[n].setPreload(true));
   }
+  let timerSceny = 0;
   function idz(i, opcje = {}) {
     if (!gotowe) return;
     i = clamp(i, 0, KROKI.length - 1);
@@ -467,9 +468,17 @@
     scena(k);
     kanalyKrok(k); panel(k); odswiezNawigacje(); specjalne(k);
     const czasPrzenikania = k.przenikanie || (poprzedni && poprzedni.view.rot && k.view.rot ? 2600 : 1800);
-    ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
     nakladki(k);
-    lec(k.view, k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
+    clearTimeout(timerSceny);
+    if (k.scena) {
+      // scena zasłania cały obraz: kamera i warstwy przestawiają się od razu, a obraz pod spodem się nie rysuje
+      const zaScena = () => { if (cur !== i) return; if (lot) { cancelAnimationFrame(lot.raf); lot = null; } ustawWarstwy(k, 1); lec(k.view, 0, true); document.body.classList.add("scena-pelna"); };
+      if (opcje.natychmiast || document.body.classList.contains("scena-pelna")) zaScena(); else timerSceny = setTimeout(zaScena, 750);
+    } else {
+      document.body.classList.remove("scena-pelna");
+      ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
+      lec(k.view, k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
+    }
     if (!opcje.bezAdresu) history.replaceState(null, "", "#k=" + k.id);
     dzwiek(true);
     if (kinowy) dzwiekNatezenie(1, ((k.czas || 30000) + (k.opoznienie || 0)) / 1000 * 0.8);

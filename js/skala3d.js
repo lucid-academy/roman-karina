@@ -110,6 +110,7 @@
       e.el.innerHTML = `<b>${e.m.nazwa}</b><span>${e.m.opis}</span>`;
       kont.appendChild(e.el);
     });
+    try { renderer.compile(scena, kamera); } catch (e) { /* kompilacja shaderów z wyprzedzeniem – nie jest konieczna */ }
     stan = "gotowe";
     komunikat("");
   }
@@ -143,18 +144,27 @@
     raf = requestAnimationFrame(klatka);
   }
 
+  // wczytanie z wyprzedzeniem (wcześniejsze kroki „Trzech teleskopów”), żeby model był gotowy, zanim się go pokaże
+  let ladowanie = null, kameraUstawiona = false;
+  function wczytaj(k) {
+    if (stan !== "nic" || location.protocol === "file:") return ladowanie;
+    kont = k;
+    ladowanie = przygotuj().catch(() => { stan = "blad"; komunikat("Nie udało się wczytać modeli 3D. Sprawdź połączenie z internetem i odśwież stronę."); });
+    return ladowanie;
+  }
   async function start(k) {
     kont = k; aktywny = true;
-    if (stan === "nic") {
-      if (location.protocol === "file:") { stan = "blad"; komunikat("Modele 3D działają na stronie w internecie (GitHub Pages). Przy otwarciu z dysku przeglądarka ich nie wczytuje."); return; }
-      try { await przygotuj(); dopasuj(); ustawKamere(); }
-      catch (e) { stan = "blad"; komunikat("Nie udało się wczytać modeli 3D. Sprawdź połączenie z internetem i odśwież stronę."); return; }
-    } else if (stan === "gotowe") { dopasuj(); }
-    if (stan === "gotowe" && aktywny && !raf) raf = requestAnimationFrame(klatka);
+    if (location.protocol === "file:") { stan = "blad"; komunikat("Modele 3D działają na stronie w internecie (GitHub Pages). Przy otwarciu z dysku przeglądarka ich nie wczytuje."); return; }
+    if (stan === "nic") wczytaj(k);
+    if (ladowanie) await ladowanie;
+    if (stan !== "gotowe" || !aktywny) return;
+    dopasuj();
+    if (!kameraUstawiona) { ustawKamere(); kameraUstawiona = true; }
+    if (!raf) raf = requestAnimationFrame(klatka);
   }
   function stop() { aktywny = false; cancelAnimationFrame(raf); raf = 0; }
   window.addEventListener("resize", () => { if (aktywny) dopasuj(); });
   new MutationObserver(() => { if (aktywny) setTimeout(dopasuj, 480); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-  window.SKALA3D = { start, stop };
+  window.SKALA3D = { start, stop, wczytaj };
 })();
