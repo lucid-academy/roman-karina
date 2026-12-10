@@ -330,6 +330,12 @@
   const gladko = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   const lagodnie = (u) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, u)));
   const gotowy = (im) => im.complete && im.naturalWidth > 0;
+  // tło sceny namalowane na płótnie (jak w CSS), żeby tryb „lighten” chował czarne tło zdjęć
+  function tloSceny() {
+    const w = plotno.width, h = plotno.height, g = ctx.createRadialGradient(w * 0.35, h * 0.45, 0, w * 0.35, h * 0.45, Math.hypot(w * 0.65, h * 0.55));
+    g.addColorStop(0, "#0d0922"); g.addColorStop(0.72, "#020107"); g.addColorStop(1, "#020107");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
   function znacznik(x, y, t, kolor, a = 1) {
     const r = 7 * dpr, puls = malyRuch ? 0.5 : (t * 0.8) % 1;
     ctx.strokeStyle = kolor; ctx.lineWidth = 2 * dpr; ctx.globalAlpha = a * (1 - puls);
@@ -340,13 +346,14 @@
   }
   // zdanie na obrazie (jak napis w filmie); widoczność ustawia pętla animacji
   const zdanie = $("#tk-zdanie");
-  function pokazZdanie(tak) { if (zdanie.classList.contains("widoczne") !== !!tak) zdanie.classList.toggle("widoczne", !!tak); }
+  function pokazZdanie(tak) { if (zdanie.classList.contains("widoczne") !== !!tak) { zdanie.classList.toggle("widoczne", !!tak); kont.classList.toggle("ze-zdaniem", !!tak); } }
 
   // Mapa nieba: odjazd od zdjęcia Romana (ok. 280 razy) do całego nieba z Gai
   function rysujNiebo(t) {
     const w = plotno.width, h = plotno.height, im = obraz(NIEBO.src), mini = obraz(ROMAN.src);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!gotowy(im) || !gotowy(mini)) { t0Mapy = null; return; }
+    tloSceny();
     if (t0Mapy === null) t0Mapy = t;
     const tt = malyRuch ? 99 : t - t0Mapy;
     const iw = im.naturalWidth, ih = im.naturalHeight, uv = (lb) => { const q = hammer(lb[0], lb[1]); return [q[0] * iw, q[1] * ih]; };
@@ -461,7 +468,9 @@
     pokazZdanie(malyRuch || (tt > 3.4 && tt < 14.5));
   }
   // wczytanie map z wyprzedzeniem (wywoływane przy wejściu do części „Skala”)
-  function wczytajMapy() { obraz(NIEBO.src); obraz(GALAKTYKA.src); obraz(ROMAN.src); }
+  const FOTO_ANDROMEDA = "media/gaia/andromeda.jpg", GLEBOKIE_POLE = "media/gaia/webb-glebokie-pole.jpg";
+  function wczytajMapy() { obraz(NIEBO.src); obraz(GALAKTYKA.src); obraz(ROMAN.src); obraz(FOTO_ANDROMEDA); obraz(GLEBOKIE_POLE); }
+  let krokMakro = null;
 
   /* ---------- Poza Drogą Mleczną: Grupa Lokalna w skali (jednostki = piksele mapy Galaktyki, 75 px = 1 kpc) ---------- */
   const JED_LY = 75 / 3261.56;                                    // jednostki na rok świetlny
@@ -469,7 +478,7 @@
   // kierunek na mapie Galaktyki (patrząc z góry): l = 0 do środka (w górę), l = 90° w lewo; odległość rzutowana na płaszczyznę
   const naMapie = (l, b, ly) => { const r = l * RAD, d = ly * Math.cos(b * RAD) * JED_LY; return [SLONCE[0] - Math.sin(r) * d, SLONCE[1] - Math.cos(r) * d]; };
   const GALAKTYKI = {
-    andromeda: { p: naMapie(121.17, -21.57, 2.5e6), r: 75000 * JED_LY, nachyl: 0.32, kat: -0.6, kolor: [255, 232, 200] },
+    andromeda: { p: naMapie(121.17, -21.57, 2.5e6), r: 75000 * JED_LY, nachyl: 0.32, kat: -0.6, kolor: [255, 232, 200], szerZdjecia: 140000 * JED_LY },
     trojkat: { p: naMapie(133.61, -31.33, 2.73e6), r: 30000 * JED_LY, nachyl: 0.62, kat: 0.5, kolor: [200, 215, 255] },
     lmc: { p: naMapie(280.47, -32.89, 163000), r: 7000 * JED_LY, nachyl: 0.8, kat: 0.3, kolor: [220, 225, 255] },
     smc: { p: naMapie(302.8, -44.3, 200000), r: 3500 * JED_LY, nachyl: 0.7, kat: -0.3, kolor: [220, 225, 255] }
@@ -478,8 +487,8 @@
   function kadrGrupy() {
     const A = GALAKTYKI.andromeda, T3 = GALAKTYKI.trojkat;
     const x0 = Math.min(0, A.p[0] - A.r, T3.p[0] - T3.r), x1 = Math.max(3000, A.p[0] + A.r), y0 = Math.min(0, A.p[1] - A.r), y1 = Math.max(3000, A.p[1] + A.r, T3.p[1] + T3.r);
-    const gora = (R.w < 560 ? 64 : 24) * dpr;                     // miejsce na podpis źródła u góry
-    return { C: [(x0 + x1) / 2, (y0 + y1) / 2], s: Math.min(plotno.width / (x1 - x0), (plotno.height - gora) / (y1 - y0)) * 0.8, dy: gora / 2 };
+    const gora = (R.w < 560 ? 64 : 24) * dpr, dol = (R.w < 560 ? 46 : 0) * dpr;   // miejsce na podpis źródła u góry i przycisk panelu u dołu
+    return { C: [(x0 + x1) / 2, (y0 + y1) / 2], s: Math.min(plotno.width / (x1 - x0), (plotno.height - gora - dol) / (y1 - y0)) * 0.8, dy: (gora - dol) / 2 };
   }
   // galaktyka spiralna rysowana w skali (poświata, jądro, pasma pyłu); min. kilka pikseli, żeby była widoczna z daleka
   function galaktykaSpiralna(c, rPx, g, a) {
@@ -497,12 +506,23 @@
   }
   function rysujGrupe(M, s, a, galImg) {
     if (a <= 0) return;
-    ctx.setTransform(...M); ctx.globalAlpha = a; ctx.drawImage(galImg, 0, 0, 3000, 3000);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    ctx.setTransform(...M); ctx.globalAlpha = a; ctx.globalCompositeOperation = "lighten"; ctx.drawImage(galImg, 0, 0, 3000, 3000);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     // poświata, żeby Droga Mleczna nie znikała, gdy jest bardzo mała
     const sDM = przez(M, SRODEK_DM), rDM = 1500 * s;
     if (rDM < 14 * dpr) galaktykaSpiralna(sDM, 7 * dpr, { kolor: [235, 225, 255], nachyl: 1, kat: 0 }, a * gladko(14 * dpr, 4 * dpr, rDM));
-    ["andromeda", "trojkat", "lmc", "smc"].forEach((n) => { const g = GALAKTYKI[n]; galaktykaSpiralna(przez(M, g.p), g.r * s, g, a * (n === "lmc" || n === "smc" ? 0.8 : 1)); });
+    ["andromeda", "trojkat", "lmc", "smc"].forEach((n) => {
+      const g = GALAKTYKI[n], c = przez(M, g.p), foto = n === "andromeda" ? obraz(FOTO_ANDROMEDA) : null;
+      // Andromeda: prawdziwe zdjęcie Hubble'a, gdy jest dość duża; z daleka – poświata tej samej wielkości
+      const szer = g.szerZdjecia ? g.szerZdjecia * s : 0, aFoto = foto && gotowy(foto) ? gladko(10 * dpr, 30 * dpr, szer) : 0;
+      if (aFoto < 1) galaktykaSpiralna(c, g.r * s, g, a * (n === "lmc" || n === "smc" ? 0.8 : 1) * (1 - 0.7 * aFoto));
+      if (aFoto > 0) {
+        const wys = szer * foto.naturalHeight / foto.naturalWidth;
+        ctx.save(); ctx.globalAlpha = a * aFoto; ctx.globalCompositeOperation = "lighten";
+        ctx.translate(c[0], c[1]); ctx.rotate(g.kat * 0.55); ctx.drawImage(foto, -szer / 2, -wys / 2, szer, wys);
+        ctx.restore();
+      }
+    });
   }
   function podzialkaLy(pxNaLy, a) {
     const w = plotno.width, h = plotno.height, wart = [[1e5, "100 000"], [1e6, "1 mln"], [1e7, "10 mln"], [1e8, "100 mln"], [1e9, "1 mld"], [1e10, "10 mld"]];
@@ -518,6 +538,7 @@
     const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src), niebo = obraz(NIEBO.src);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!gotowy(im) || !gotowy(niebo)) { t0Mapy = null; return; }
+    tloSceny();
     if (t0Mapy === null) t0Mapy = t;
     const tt = malyRuch ? 99 : t - t0Mapy, S0 = [w / 2, h / 2];
     const K = kadrGrupy(), sStart = h * 0.85 / 3000;
@@ -591,6 +612,7 @@
     const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!gotowy(im)) { t0Mapy = null; return; }
+    tloSceny();
     if (t0Mapy === null) t0Mapy = t;
     const tt = malyRuch ? 99 : t - t0Mapy, S0 = [w / 2, h / 2], K = kadrGrupy();
     const sKon = Math.min(w, h) * 0.44 / PROMIEN_WSZ;
@@ -620,7 +642,8 @@
       const g = ctx.createRadialGradient(sDM[0], sDM[1], rU * 0.94, sDM[0], sDM[1], rU * 1.06);
       g.addColorStop(0, "rgba(255,150,90,0)"); g.addColorStop(0.5, "rgba(255,150,90,.55)"); g.addColorStop(1, "rgba(255,150,90,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sDM[0], sDM[1], rU * 1.06, 0, TAU); ctx.arc(sDM[0], sDM[1], rU * 0.94, 0, TAU, true); ctx.fill();
-      napis("granica obserwowalnego Wszechświata", sDM[0], sDM[1] - rU - 18 * dpr, { kolor: "#FFB28A", pod: "stąd przychodzi najstarsze światło (ok. 13,8 mld lat)" });
+      if (R.w < 560) napis("granica obserwowalnego Wszechświata", sDM[0], sDM[1] - rU * 0.84, { kolor: "#FFB28A", tlo: true });
+      else napis("granica obserwowalnego Wszechświata", sDM[0], sDM[1] - rU - 18 * dpr, { kolor: "#FFB28A", pod: "stąd przychodzi najstarsze światło (ok. 13,8 mld lat)" });
       ctx.globalAlpha = 1;
     }
     // podpisy skal
@@ -643,7 +666,17 @@
     const aTu = gladko(0.3, 0.45, e);
     if (aTu > 0) { znacznik(sDM[0], sDM[1], t, "#3DE3F0", aTu); ctx.globalAlpha = aTu * gladko(0.85, 1, e); napis("tu jesteśmy", sDM[0], sDM[1] + 30 * dpr, { kolor: "#3DE3F0" }); ctx.globalAlpha = 1; }
     podzialkaLy(s * JED_LY, gladko(0.1, 0.2, e));
-    pokazZdanie(malyRuch || (tt > 2 && tt < 17));
+    // na koniec: prawdziwy daleki Wszechświat – pierwsze głębokie pole Webba
+    const pole = obraz(GLEBOKIE_POLE), aPole = gotowy(pole) ? gladko(17.5, 21, tt) : 0;
+    if (aPole > 0) {
+      const k2 = Math.max(w / pole.naturalWidth, h / pole.naturalHeight) * (1.02 + 0.06 * gladko(17.5, 45, tt));
+      ctx.globalAlpha = aPole; ctx.drawImage(pole, (w - pole.naturalWidth * k2) / 2, (h - pole.naturalHeight * k2) / 2, pole.naturalWidth * k2, pole.naturalHeight * k2); ctx.globalAlpha = 1;
+    }
+    const drugie = aPole > 0.5, tekst = drugie && krokMakro && krokMakro.zdanie2 ? krokMakro.zdanie2 : (krokMakro && krokMakro.zdanie) || "";
+    if (zdanie.textContent !== tekst) zdanie.textContent = tekst;
+    const pp = drugie ? "Zdjęcie: NASA, ESA, CSA, STScI – pierwsze głębokie pole Webba (2022)" : "Wizualizacja: rozmiary w skali, położenia galaktyk poglądowe";
+    if (podpis.textContent !== pp) podpis.textContent = pp;
+    pokazZdanie(malyRuch || (tt > 2 && tt < 15) || (drugie && tt > 21 && tt < 38));
   }
 
   // oś czasu: światło z Mgławicy Carina w drodze do Romana
@@ -708,11 +741,11 @@
     czasOs.hidden = widok !== "czas";
     if (widok === "czas") { zbudujCzas(); animujCzas(); }
     if (["niebo", "galaktyka", "andromeda", "wszechswiat"].includes(widok)) { czas = 0; t0Mapy = null; wczytajMapy(); }
-    zdanie.textContent = k.zdanie || ""; zdanie.classList.remove("widoczne");
+    krokMakro = k; zdanie.textContent = k.zdanie || ""; zdanie.classList.remove("widoczne");
     plotno.classList.toggle("widoczne", PLOTNO.has(widok));
     plotno.classList.toggle("chwytak", widok === "obrot");
     wskazowka.hidden = widok !== "obrot";
-    podpis.textContent = widok === "andromeda" ? "Droga Mleczna: ESA/Gaia/DPAC, S. Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "wszechswiat" ? "Wizualizacja: rozmiary w skali, położenia galaktyk poglądowe" : widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
+    podpis.textContent = widok === "andromeda" ? "Droga Mleczna: ESA/Gaia/DPAC, S. Payne-Wardenaar, CC BY-SA 3.0 IGO · Andromeda: NASA, ESA, B. F. Williams i in." : widok === "wszechswiat" ? "Wizualizacja: rozmiary w skali, położenia galaktyk poglądowe" : widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
     $("#tk-3d").hidden = widok !== "skala";
     if (window.SKALA3D) {
       if (widok === "skala") window.SKALA3D.start($("#tk-3d"));

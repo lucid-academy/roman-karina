@@ -40,6 +40,7 @@ Całość działa także otwarta z dysku lub pendrive'a: wystarczy skopiować fo
 - Punkty wycieczki i kształt pola widzenia: wycieczka NASA/STScI „Expanding Our View of Star-forming Regions”.
 - Animacje teleskopów: NASA's Goddard Space Flight Center Conceptual Image Lab. Modele 3D: NASA (NASA 3D Resources).
 - Mapa całego nieba: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho. Mapa Drogi Mlecznej: ESA/Gaia/DPAC, Stefan Payne-Wardenaar. Obie na licencji CC BY-SA 3.0 IGO (https://creativecommons.org/licenses/by-sa/3.0/igo/); zmniejszone, podpisy nakładane na stronie. Zmienione wersje udostępniamy na tej samej licencji.
+- Andromeda (mozaika PHAT+PHAST, 2025): NASA, ESA, Benjamin F. Williams, Zhuo Chen (University of Washington), L. Clifton Johnson (Northwestern); opracowanie: Joseph DePasquale (STScI). Pierwsze głębokie pole Webba (2022): NASA, ESA, CSA, STScI.
 
 ## Jak to zrobiono (w skrócie)
 

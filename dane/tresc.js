@@ -353,27 +353,31 @@ window.TRESC = {
       sekcje: [
         { p: "Nasza Galaktyka", t: "Droga Mleczna ma ok. 100 000 lat świetlnych średnicy. Słońce leży ok. 26 000 lat świetlnych od jej środka, a Mgławica Carina – 7600 lat świetlnych od nas, w tej samej Galaktyce." },
         { p: "Andromeda", t: "Najbliższa duża galaktyka, podobna do naszej. W ciemną noc widać ją gołym okiem jako mglistą plamkę – to jeden z najdalszych obiektów, jakie można zobaczyć bez teleskopu." },
-        { p: "To wizualizacja w skali", t: "Rozmiary i odległości odpowiadają pomiarom, a kierunki – położeniu galaktyk na niebie (rzutowanym na płaszczyznę Drogi Mlecznej). Drogę Mleczną pokazuje rysunek oparty na danych z Gai – z zewnątrz nikt jej nie sfotografował." }
+        { p: "Zdjęcie Andromedy", t: "To największa mozaika w historii Hubble'a: ok. 600 ujęć zbieranych przez ponad 10 lat. Widać na niej ok. 200 mln gwiazd – i to tylko część wszystkich gwiazd Andromedy." },
+        { p: "To wizualizacja w skali", t: "Rozmiary i odległości odpowiadają pomiarom, a kierunki – położeniu galaktyk na niebie (rzutowanym na płaszczyznę Drogi Mlecznej). Andromedę pokazuje zdjęcie Hubble'a, a Drogę Mleczną – rysunek oparty na danych z Gai, bo z zewnątrz nikt jej nie sfotografował." }
       ],
       pytanie: {
         p: "Ile razy dalej od nas jest Andromeda niż Mgławica Carina?",
         odp: ["ok. 3 razy", "ok. 30 razy", "ok. 330 razy"], ok: 2,
         wyj: "2 500 000 : 7600 ≈ 330. Gdyby mgławica była 1 m od nas, Andromeda byłaby ok. 330 m od nas."
       },
-      uwaga: "Droga Mleczna: ESA/Gaia/DPAC, Stefan Payne-Wardenaar (CC BY-SA 3.0 IGO). Andromeda, Galaktyka Trójkąta i Obłoki Magellana – rysunek w skali.",
+      uwaga: "Droga Mleczna: ESA/Gaia/DPAC, Stefan Payne-Wardenaar (CC BY-SA 3.0 IGO). Andromeda: NASA, ESA, Benjamin F. Williams, Zhuo Chen (University of Washington), L. Clifton Johnson (Northwestern); opracowanie: Joseph DePasquale (STScI). Galaktyka Trójkąta i Obłoki Magellana – rysunek w skali.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {
       id: "m-wszechswiat", modul: "skala", scena: "makro", widok: "wszechswiat", krotki: "Wszechświat",
       zdanie: "Dalej są setki miliardów galaktyk – a najdalsze światło, jakie do nas dociera, leciało prawie 13,8 mld lat.",
+      zdanie2: "Tak wygląda skrawek nieba wielkości ziarenka piasku trzymanego na wyciągnięcie ręki – prawie każdy punkt to galaktyka.",
       tytul: "Cały znany Wszechświat",
       hak: "Mgławica Carina, Droga Mleczna i Andromeda to w tej skali jeden niewidoczny punkt.",
       liczba: ["ok. 93 mld", "lat świetlnych średnicy ma obserwowalny Wszechświat"],
       sekcje: [
         { p: "Kosmiczna sieć", t: "Galaktyki nie są rozrzucone równo. Skupiają się w gromadach i długich nitkach, a między nimi są ogromne pustki. Nasza Grupa Lokalna należy do supergromady Laniakea (ok. 520 mln lat świetlnych średnicy)." },
         { p: "Dlaczego 93, a nie 27,6 mld?", t: "Najstarsze światło leciało do nas ok. 13,8 mld lat, ale Wszechświat w tym czasie się rozszerzał. Miejsca, z których wyruszyło, są dziś znacznie dalej." },
-        { p: "To wizualizacja", t: "Rozmiary są w skali, a położenie punktów jest poglądowe: naśladuje układ galaktyk w kosmicznej sieci." }
+        { p: "To wizualizacja", t: "Rozmiary są w skali, a położenie punktów jest poglądowe: naśladuje układ galaktyk w kosmicznej sieci." },
+        { p: "Na koniec: zdjęcie Webba", t: "Pierwsze głębokie pole Teleskopu Webba (2022) – skrawek nieba wielkości ziarenka piasku trzymanego na wyciągnięcie ręki. Gromadę galaktyk w środku widzimy taką, jaka była ok. 4,6 mld lat temu; światło wielu galaktyk za nią leciało jeszcze dłużej." }
       ],
+      uwaga: "Zdjęcie na końcu: NASA, ESA, CSA, STScI (pierwsze głębokie pole Webba, gromada SMACS 0723).",
       pytanie: {
         p: "Jak daleko w przeszłość widzimy, patrząc na najdalsze galaktyki?",
         odp: ["ok. 13 mln lat", "ok. 13 mld lat", "ok. 13 bln lat"], ok: 1,
