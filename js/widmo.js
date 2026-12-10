@@ -11,7 +11,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const liczba = (x, m) => x.toLocaleString("pl-PL", { minimumFractionDigits: m, maximumFractionDigits: m });
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  let aktywny = false, widok = "", raf = 0, t0 = 0, dpr = 1;
+  let aktywny = false, widok = "", raf = 0, t0 = 0, dpr = 1, sf = 1;   // sf: mniejsze napisy na wąskim płótnie
   const W = {};                               // zbudowane widoki
 
   // kolor światła widzialnego (nm → rgb); poza 380–750 nm brak koloru
@@ -27,11 +27,12 @@
   function plotnoDo(c) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const r = c.getBoundingClientRect(), w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
+    sf = clamp(r.width / 760, 0.72, 1);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     return c.getContext("2d");
   }
   function napis(ctx, txt, x, y, o = {}) {
-    const fs = Math.round((o.fs || 12) * dpr);
+    const fs = Math.round((o.fs || 12) * dpr * sf);
     ctx.font = `${o.waga || 600} ${fs}px ${o.font || '"JetBrains Mono", ui-monospace, monospace'}`;
     ctx.textAlign = o.align || "center"; ctx.textBaseline = o.baza || "middle";
     ctx.fillStyle = o.kolor || "#F4F0FF"; ctx.fillText(txt, x, y);
@@ -95,7 +96,7 @@
       ctx.beginPath();
       for (let px = pad; px <= w - pad; px += 2) { const y = yF + Math.sin((px / okres) * Math.PI * 2 - faza) * A; if (px === pad) ctx.moveTo(px, y); else ctx.lineTo(px, y); }
       ctx.stroke(); ctx.setLineDash([]);
-      napis(ctx, kol ? "fala, którą widzimy jako kolor" : "fala niewidzialna dla oka", w / 2, yF - A - 14 * dpr, { kolor: "#C9A6FF", fs: 12 });
+      napis(ctx, kol ? "fala, którą widzimy jako kolor" : "fala niewidzialna dla oka", w / 2, Math.max(9 * dpr, yF - A - 16 * dpr), { kolor: "#C9A6FF", fs: 14 });
       // pasek widma
       const y0 = h * 0.36, y1 = h * 0.48;
       for (let px = Math.floor(pad); px < w - pad; px++) {
@@ -104,21 +105,21 @@
         ctx.fillRect(px, y0, 1.5, y1 - y0);
       }
       ctx.strokeStyle = "rgba(244,240,255,.35)"; ctx.lineWidth = 1; ctx.strokeRect(pad, y0, w - 2 * pad, y1 - y0);
-      [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].forEach((v2) => { ctx.fillStyle = "rgba(244,240,255,.5)"; ctx.fillRect(x(v2), y1, 1, 5 * dpr); napis(ctx, liczba(v2, v2 < 1 ? 1 : 0), x(v2), y1 + 13 * dpr, { kolor: "#9a90b8", fs: 10, waga: 400 }); });
-      napis(ctx, "µm", w - pad, y1 + 13 * dpr, { kolor: "#9a90b8", fs: 10, align: "right", waga: 400 });
-      napis(ctx, "ultrafiolet", x(0.19), y0 - 10 * dpr, { kolor: "#b9a6ff", fs: 11 });
-      napis(ctx, "widzialne", x(0.53), y0 - 10 * dpr, { kolor: "#F4F0FF", fs: 11 });
-      napis(ctx, "podczerwień", x(3.2), y0 - 10 * dpr, { kolor: "#ff9a8a", fs: 11 });
+      [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].forEach((v2) => { ctx.fillStyle = "rgba(244,240,255,.5)"; ctx.fillRect(x(v2), y1, 1, 5 * dpr); napis(ctx, liczba(v2, v2 < 1 ? 1 : 0), x(v2), y1 + 15 * dpr, { kolor: "#a89fc4", fs: 12, waga: 400 }); });
+      napis(ctx, "µm", w - pad, y1 + 15 * dpr, { kolor: "#a89fc4", fs: 12, align: "right", waga: 400 });
+      napis(ctx, "ultrafiolet", x(0.19), y0 - 12 * dpr, { kolor: "#b9a6ff", fs: 13 });
+      napis(ctx, "widzialne", x(0.53), y0 - 12 * dpr, { kolor: "#F4F0FF", fs: 13 });
+      napis(ctx, "podczerwień", x(3.2), y0 - 12 * dpr, { kolor: "#ff9a8a", fs: 13 });
       // zasięg oka i teleskopów
       const wys = Math.min(22 * dpr, h * 0.075), odst = wys * 1.45, yz = h * 0.6;
       ZASIEG.forEach((z, i) => {
         const yy = yz + i * odst, xa = x(z.od), xb = x(z.do);
         ctx.fillStyle = z.k + "33"; ctx.strokeStyle = z.k; ctx.lineWidth = 1.5 * dpr;
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(xa, yy, xb - xa, wys, wys / 2); else ctx.rect(xa, yy, xb - xa, wys); ctx.fill(); ctx.stroke();
-        napis(ctx, z.n, xa > pad + 90 * dpr ? xa - 8 * dpr : xb + 8 * dpr, yy + wys / 2, { kolor: z.k, fs: 12, align: xa > pad + 90 * dpr ? "right" : "left" });
+        napis(ctx, z.n, xa > pad + 90 * dpr ? xa - 8 * dpr : xb + 8 * dpr, yy + wys / 2, { kolor: z.k, fs: 14, align: xa > pad + 90 * dpr ? "right" : "left" });
         if (z.n === "Roman") FILTRY.forEach(([n, a, b], j) => {
           ctx.fillStyle = "rgba(201,166,255,.55)"; ctx.fillRect(x(a) + 1, yy + 3 * dpr, x(b) - x(a) - 2, wys - 6 * dpr);
-          if (w > 700 * dpr) napis(ctx, n, (x(a) + x(b)) / 2, yy - 7 * dpr + (j % 2) * (wys + 14 * dpr), { kolor: "#d8c8ff", fs: 9, waga: 400 });
+          if (w > 700 * dpr) napis(ctx, n, (x(a) + x(b)) / 2, yy - 8 * dpr + (j % 2) * (wys + 16 * dpr), { kolor: "#d8c8ff", fs: 10, waga: 400 });
         });
       });
       // kursor
@@ -169,15 +170,15 @@
     const v = el("div", "wd-widok wd-filtry");
     const KAN = [["b", "F062 + F087", "najkrótsze fale → niebieski"], ["g", "F106 + F129", "średnie → zielony"], ["r", "F158 + F184 + F213", "najdłuższe → czerwony"]];
     v.innerHTML = `<div class="wd-trzy">${KAN.map(([k, f, o]) => `<figure class="wd-kanal" data-k="${k}"><div class="wd-ramka"><img class="szary" src="${MINI}" alt=""><img class="barwa" src="${MINI}" alt=""></div><figcaption><b>${f}</b><span>${o}</span></figcaption></figure>`).join("")}</div>
-      <div class="wd-wynik"><div class="wd-ramka duza">${KAN.map(([k]) => `<img class="warstwa w-${k}" src="${MINI}" alt="">`).join("")}<span class="wd-plus"></span></div>
+      <div class="wd-wynik"><div class="wd-ramka duza"><img class="bez-filtra" src="${MINI}" alt="">${KAN.map(([k]) => `<img class="warstwa w-${k}" src="${MINI}" alt="">`).join("")}<span class="wd-plus"></span></div>
       <p class="wd-rachunek">7 filtrów × 3 ujęcia × 18 detektorów = <b>378</b> czarno-białych obrazów z detektorów</p></div>`;
     const st = { v, etap: -1 };
-    const ETAPY = ["czarno-białe zdjęcia przez filtry", "każdy kanał dostaje kolor", "niebieski", "+ zielony", "+ czerwony = obraz kolorowy"];
+    const ETAPY = ["u góry: zdjęcia przez trzy zestawy filtrów · tu: bez filtrów, sama jasność", "każdy kanał dostaje umowny kolor", "niebieski", "+ zielony", "+ czerwony = obraz kolorowy"];
     st.rysuj = (t) => {
       const e = malyRuch ? 4 : Math.min(4, Math.floor(((t - 0.5) % 13) / 1.7));
       if (e === st.etap) return;
       st.etap = e; v.dataset.etap = String(Math.max(0, e));
-      $(".wd-plus", v).textContent = ETAPY[Math.max(0, e)];
+      $(".wd-plus", v).textContent = e <= 0 && kont.classList.contains("wd-waski") ? "bez filtrów: sama jasność, bez kolorów" : ETAPY[Math.max(0, e)];
     };
     return st;
   }
@@ -219,9 +220,10 @@
     st.rysuj = () => {
       const ctx = plotnoDo(st.c), w = st.c.width, h = st.c.height, g = GWIAZDY[st.gw];
       ctx.clearRect(0, 0, w, h);
-      const pad = 0.05 * w, xs0 = Math.max(pad, w * 0.3), xs1 = w - pad, ys0 = h * 0.42, ys1 = h * 0.7;
+      const zwarty = w / dpr < 520, pad = 0.05 * w, xs0 = zwarty ? pad + 34 * dpr : Math.max(pad, w * 0.3), xs1 = w - pad, ys0 = h * (zwarty ? 0.36 : 0.42), ys1 = h * (zwarty ? 0.72 : 0.7);
       const x = (nm) => xs0 + (nm - 380) / 370 * (xs1 - xs0);
-      // gwiazda, promień światła i pryzmat
+      // gwiazda, promień światła i pryzmat (na wąskim ekranie pomijane)
+      if (!zwarty) {
       const gx = pad + 8 * dpr, gy = h * 0.3, px = Math.min(xs0 - 50 * dpr, w * 0.2), py = h * 0.3, r = Math.min(h * 0.14, 38 * dpr);
       const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 16 * dpr);
       gr.addColorStop(0, g.T > 10000 ? "#e6f0ff" : "#fff3d0"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -235,24 +237,25 @@
       ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(wyj[0], wyj[1]); ctx.lineTo(xs1, ys0); ctx.lineTo(xs0, ys0); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "rgba(200,220,255,.12)"; ctx.strokeStyle = "rgba(220,235,255,.8)"; ctx.lineWidth = 1.5 * dpr;
       ctx.beginPath(); wierzch.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
-      napis(ctx, "pryzmat", px, py + r * 0.6 + 14 * dpr, { kolor: "#9a90b8", fs: 10, waga: 400 });
-      napis(ctx, g.n === "Słońce" ? "Słońce" : "gorąca gwiazda", gx, gy - 24 * dpr, { kolor: "#F4F0FF", fs: 11, align: "left" });
+      napis(ctx, "pryzmat", px, py + r * 0.6 + 16 * dpr, { kolor: "#a89fc4", fs: 12, waga: 400 });
+      napis(ctx, g.n === "Słońce" ? "Słońce" : "gorąca gwiazda", gx, gy - 26 * dpr, { kolor: "#F4F0FF", fs: 13, align: "left" });
+      }
       // widmo ciągłe (jasność wg prawa Plancka) z ciemnymi liniami
       let mx = 0; for (let nm = 380; nm <= 750; nm += 5) mx = Math.max(mx, planck(nm, g.T));
       for (let xx = Math.floor(xs0); xx < xs1; xx++) {
-        const nm = 380 + (xx - xs0) / (xs1 - xs0) * 370, c = kolorFali(nm), f = 0.35 + 0.65 * planck(nm, g.T) / mx;
+        const nm = clamp(380 + (xx - xs0) / (xs1 - xs0) * 370, 380, 750), c = kolorFali(nm), f = 0.35 + 0.65 * planck(nm, g.T) / mx;
         ctx.fillStyle = `rgb(${c.map((v2) => Math.round(v2 * f))})`; ctx.fillRect(xx, ys0, 1.5, ys1 - ys0);
       }
       Object.entries(g.jest).forEach(([id, sila]) => PIERW[id].l.forEach((nm) => {
         ctx.fillStyle = `rgba(0,0,0,${(0.4 + 0.55 * sila).toFixed(2)})`; const sz = (1.2 + 2.6 * sila) * dpr; ctx.fillRect(x(nm) - sz / 2, ys0, sz, ys1 - ys0);
       }));
       ctx.strokeStyle = "rgba(244,240,255,.3)"; ctx.lineWidth = 1; ctx.strokeRect(xs0, ys0, xs1 - xs0, ys1 - ys0);
-      [400, 500, 600, 700].forEach((nm) => napis(ctx, `${nm} nm`, x(nm), ys1 + 12 * dpr, { kolor: "#9a90b8", fs: 10, waga: 400 }));
+      [400, 500, 600, 700].forEach((nm) => napis(ctx, `${nm} nm`, x(nm), ys1 + 16 * dpr, { kolor: "#a89fc4", fs: 12, waga: 400 }));
       // linie z laboratorium dla włączonych pierwiastków
       [...st.wl].forEach((id, i) => {
         const p = PIERW[id], yy = ys0 - (10 + i * 12) * dpr;
-        p.l.forEach((nm) => { ctx.fillStyle = p.k; ctx.fillRect(x(nm) - 1 * dpr, yy - 4 * dpr, 2 * dpr, 8 * dpr); ctx.globalAlpha = 0.35; ctx.fillRect(x(nm) - 0.5 * dpr, yy, 1 * dpr, ys1 - yy); ctx.globalAlpha = 1; });
-        napis(ctx, id, xs0 - 6 * dpr, yy, { kolor: p.k, fs: 11, align: "right" });
+        p.l.forEach((nm) => { ctx.fillStyle = p.k; ctx.fillRect(x(nm) - 1.5 * dpr, yy - 5 * dpr, 3 * dpr, 10 * dpr); ctx.globalAlpha = 0.6; ctx.fillRect(x(nm) - 0.75 * dpr, yy, 1.5 * dpr, ys1 - yy + 6 * dpr); ctx.globalAlpha = 1; });
+        napis(ctx, zwarty ? id : `${id} ${p.n}`, xs0 - 8 * dpr, yy, { kolor: p.k, fs: 12, align: "right" });
       });
     };
     odswiez();

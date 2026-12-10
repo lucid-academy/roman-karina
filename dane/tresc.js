@@ -401,6 +401,24 @@ window.TRESC = {
 
     /* ---------- FILTRY I KOLORY (przełącznik kanałów na obrazie) ---------- */
     {
+      id: "k-widmo", modul: "kolory", scena: "widmo", widok: "widmo", krotki: "Widmo",
+      tytul: "Światło, którego nie widzimy",
+      hak: "Oko widzi tylko wąski pasek światła. Roman i Webb patrzą dalej – w podczerwień.",
+      liczba: ["0,38–0,75 µm", "tyle z widma światła widzi ludzkie oko"],
+      sekcje: [
+        { p: "Fala i kolor", t: "Światło to fala. Krótsze fale widzimy jako fiolet i niebieski, dłuższe jako czerwień. Fal dłuższych niż ok. 0,75 µm (podczerwień) ani krótszych niż 0,38 µm (ultrafiolet) oko nie widzi." },
+        { p: "Dlaczego podczerwień?", t: "Podczerwień łatwiej przechodzi przez pył, który w świetle widzialnym zasłania gwiazdy. Dlatego Roman i Webb widzą gwiazdy ukryte w obłokach." },
+        { p: "Kto co widzi", t: "Hubble: od ultrafioletu do ok. 1,7 µm. Roman: od 0,48 do 2,3 µm, przez 7 filtrów. Webb: od 0,6 do ok. 28 µm." },
+        { p: "Spróbuj", t: "Przesuwaj suwak albo przeciągnij po widmie: fala zmienia długość i kolor, a pod spodem widać, kto ją widzi." }
+      ],
+      pytanie: {
+        p: "Dlaczego Roman i Webb widzą gwiazdy ukryte w pyle?",
+        odp: ["Bo mają większe lustra", "Bo podczerwień łatwiej przechodzi przez pył niż światło widzialne", "Bo pył sam świeci na niebiesko"], ok: 1,
+        wyj: "Ziarenka pyłu rozpraszają i pochłaniają głównie krótsze fale. Dłuższe fale – podczerwień – przechodzą przez obłok łatwiej."
+      },
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
       id: "k-kanaly", modul: "kolory", kanaly: { start: { r: 1, g: 1, b: 1 } }, widmo: "roman",
       tytul: "Skąd biorą się kolory?",
       hak: "Kamera Romana nie widzi kolorów. Każde jej zdjęcie jest czarno-białe.",
@@ -408,7 +426,7 @@ window.TRESC = {
       sekcje: [
         { p: "Filtr", t: "Przed kamerą obraca się koło z filtrami. Każdy przepuszcza tylko jeden zakres fal. Liczba w nazwie to długość fali w setnych częściach mikrometra: F062 to 0,62 µm, F213 to 2,13 µm." },
         { p: "Kolory umowne", t: "Zdjęcia z siedmiu filtrów połączono w trzy kanały: najkrótsze fale zabarwiono na niebiesko, średnie na zielono, najdłuższe na czerwono. Kolejność jest jak w tęczy, tylko przesunięta w podczerwień." },
-        { p: "Spróbuj", t: "Włączaj i wyłączaj kanały przyciskami powyżej. Przycisk „czarno-biało” pokazuje kanał tak, jak widzi go kamera." }
+        { p: "Spróbuj", t: "Włączaj i wyłączaj kanały przyciskami powyżej – także wszystkie naraz. Przycisk „czarno-biało” pokazuje kanał tak, jak widzi go kamera." }
       ],
       pytanie: {
         p: "Jakiego koloru jest podczerwień?",
@@ -416,6 +434,25 @@ window.TRESC = {
         wyj: "Kolor to wrażenie, które powstaje w oku i mózgu tylko dla fal od ok. 0,4 do 0,7 µm. Podczerwieni nie widzimy, więc na zdjęciach dostaje kolory umowne."
       },
       dociekliwi: "Kanały tego obrazu: niebieski = F062 + F087, zielony = F106 + F129, czerwony = F158 + F184 + F213. NASA nie opublikowała osobnych zdjęć z poszczególnych filtrów, dlatego przełącznik rozdziela gotowy kolorowy obraz na trzy kanały. To przybliżenie surowych danych, a nie same dane.",
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-filtry", modul: "kolory", scena: "widmo", widok: "filtry", krotki: "Filtry",
+      tytul: "Po co tyle filtrów?",
+      hak: "Jeden kolorowy obraz to wiele czarno-białych zdjęć zrobionych przez różne filtry.",
+      liczba: ["7 × 3 × 18", "filtry × ujęcia × detektory – to już 378 czarno-białych obrazów"],
+      sekcje: [
+        { p: "Kamera liczy światło, nie kolory", t: "Detektor zlicza fotony, ale nie wie, jakiej były barwy. Dlatego przed kamerą stawia się filtry – każdy przepuszcza jeden zakres fal." },
+        { p: "Trzy to minimum", t: "Do kolorowego obrazu potrzeba co najmniej trzech zdjęć przez różne filtry – tak jak ekran telefonu miesza kolory z czerwonego, zielonego i niebieskiego." },
+        { p: "Więcej filtrów, więcej wiedzy", t: "Każdy zakres fal pokazuje coś innego: gorący gaz, pył, chłodne gwiazdy. Siedem filtrów pozwala te rzeczy od siebie oddzielić." },
+        { p: "A potem mozaika", t: "Roman zrobił trzy ujęcia obok siebie, każde przez 18 detektorów – i tak dla każdego filtra. Z tych kawałków składa się cały obraz." }
+      ],
+      pytanie: {
+        p: "Co zobaczylibyśmy, gdyby kamera Romana nie miała żadnego filtra?",
+        odp: ["Kolorowy obraz", "Czarno-biały obraz całego światła naraz", "Nic"], ok: 1,
+        wyj: "Detektor zarejestrowałby całe światło naraz, ale bez informacji o kolorze. Możesz to sprawdzić w kroku „Skąd biorą się kolory?”, wyłączając wszystkie kanały."
+      },
+      dociekliwi: "Animacja pokazuje trzy kanały wydzielone z gotowego obrazu (każdy łączy 2–3 filtry), bo NASA nie opublikowała osobnych zdjęć z filtrów. Rachunek 7 × 3 × 18 zakłada jedno naświetlenie na filtr i ujęcie – w praktyce zwykle jest ich więcej.",
       view: { x: 22457, y: 20197, w: 9000 }
     },
     {
@@ -469,6 +506,43 @@ window.TRESC = {
       },
       dociekliwi: "Takie ułożenie kolorów (siarka, wodór, tlen jako czerwony, zielony, niebieski) nazywa się paletą Hubble'a. Na zdjęciach Romana i Webba kolory są ułożone według długości fali, więc nie można ich porównywać jeden do jednego z kolorami Hubble'a.",
       view: { x: 21853, y: 19906, w: 3700, h: 1450, rot: 20.0 }
+    },
+    {
+      id: "k-oko", modul: "kolory", scena: "widmo", widok: "oko", krotki: "Oko",
+      tytul: "Z bliska byłaby szara",
+      hak: "Gdybyśmy polecieli do mgławicy, zobaczylibyśmy raczej szarawą poświatę niż te kolory.",
+      liczba: ["ok. 120 mln", "pręcików w oku – widzą słabe światło, ale bez kolorów"],
+      sekcje: [
+        { p: "Nie jaśniej, tylko większa", t: "Im bliżej mgławicy, tym więcej nieba zajmuje, ale każdy jej kawałek świeci tak samo słabo. Jasność powierzchni nie zależy od odległości." },
+        { p: "Oko w ciemności", t: "Kolory widzą czopki, ale potrzebują dużo światła. W ciemności pracują pręciki – bardzo czułe, ale ślepe na barwy. Dlatego nocą wszystko wydaje się szare." },
+        { p: "Podczerwień", t: "Roman łapie głównie podczerwień, której oko w ogóle nie widzi. Kolory na zdjęciu to tłumaczenie tych fal na barwy, które znamy." },
+        { p: "Skąd tak jasne zdjęcie?", t: "Teleskop zbiera światło przez długie minuty lustrem o średnicy 2,4 m. Oko – przez ułamek sekundy przez źrenicę szeroką na kilka milimetrów." }
+      ],
+      pytanie: {
+        p: "Co się stanie, gdy zbliżymy się do mgławicy?",
+        odp: ["Będzie jaśniejsza i bardziej kolorowa", "Będzie większa, ale każdy jej kawałek tak samo słabo świecący", "Zniknie"], ok: 1,
+        wyj: "Z bliska mgławica zajmuje więcej nieba, ale jasność każdego jej fragmentu się nie zmienia. Dla oka to wciąż za mało światła, żeby zobaczyć kolory."
+      },
+      dociekliwi: "Suwak to symulacja: zdjęcie jest przyciemniane i odbarwiane, a w słabym świetle dostaje lekko niebieskawy odcień, bo pręciki są najczulsze na niebiesko-zielone światło.",
+      view: { x: 22457, y: 20197, w: 9000 }
+    },
+    {
+      id: "k-gwiazdy", modul: "kolory", scena: "widmo", widok: "gwiazdy", krotki: "Skład gwiazd",
+      tytul: "Z czego są gwiazdy?",
+      hak: "Światło gwiazdy niesie jej „kod kreskowy”: ciemne linie w widmie zdradzają, z czego jest zbudowana.",
+      liczba: ["1868", "w widmie Słońca odkryto hel – 27 lat przed znalezieniem go na Ziemi"],
+      sekcje: [
+        { p: "Jak to działa", t: "Pryzmat rozszczepia światło gwiazdy na tęczę. Gazy w atmosferze gwiazdy pochłaniają fale o ściśle określonych długościach – w widmie zostają ciemne linie. Każdy pierwiastek ma własny zestaw linii, zmierzony w laboratorium." },
+        { p: "Spróbuj", t: "Wybierz gwiazdę i klikaj pierwiastki. Jeśli ich linie z laboratorium trafiają w ciemne linie widma, ten pierwiastek jest w gwieździe." },
+        { p: "Roman też to potrafi", t: "Kamera Romana ma pryzmat i siatkę dyfrakcyjną. Rozszczepia nimi światło tysięcy galaktyk i gwiazd naraz – tak mierzy się ich skład, ruch i odległość." }
+      ],
+      pytanie: {
+        p: "Dlaczego w widmie gorącej gwiazdy widać linie helu, a w widmie Słońca nie?",
+        odp: ["Bo w Słońcu nie ma helu", "Bo linie helu pojawiają się dopiero w bardzo gorących gwiazdach", "Bo hel jest tylko w mgławicach"], ok: 1,
+        wyj: "Hel stanowi ok. jednej czwartej masy Słońca, ale jego powierzchnia jest za chłodna, żeby hel zostawił wyraźne linie w świetle widzialnym. W gwiazdach gorętszych niż ok. 10 000–20 000 °C linie helu są dobrze widoczne."
+      },
+      dociekliwi: "Widma są uproszczone: pokazujemy najsilniejsze linie wodoru, helu, sodu, wapnia, żelaza i magnezu. Długości fal pochodzą z pomiarów laboratoryjnych, a jasność tła z prawa promieniowania ciała doskonale czarnego dla danej temperatury.",
+      view: { x: 22457, y: 20197, w: 9000 }
     },
 
     /* ---------- OD HUBBLE'A DO ROMANA ---------- */

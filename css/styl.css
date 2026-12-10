@@ -538,3 +538,75 @@ body.wstep .licznik-ly { z-index: 31; top: calc(7vh + .6rem); bottom: auto; }
 @media (prefers-reduced-motion: reduce) { .tk-zdanie { transition: none; filter: none; transform: translate(-50%, 0); } }
 /* gdy pełnoekranowa scena zasłania obraz, przeglądarka nie musi go składać */
 body.scena-pelna #osd { visibility: hidden; }
+/* ---------- Światło i widmo: nakładka w części „Kolory” ---------- */
+.kanaly-uwaga { margin: .5rem 0 0; font: 400 .82rem/1.4 var(--body); color: var(--cyan); }
+.wd-widok { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.1rem 1.4rem 2.2rem; gap: .8rem; }
+.wd-widok[hidden] { display: none; }
+.wd-plotno { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: crosshair; }
+.wd-dol { display: flex; flex-direction: column; gap: .45rem; }
+.wd-odczyt { margin: 0; font: 400 .95rem/1.4 var(--body); color: var(--ink); min-height: 2.8em; }
+.wd-odczyt b { font: 800 1.35rem/1 var(--display); color: var(--cyan); margin-right: .6rem; }
+.wd-suwak, .wd-suwak-oko input { width: 100%; accent-color: #3DE3F0; cursor: pointer; }
+/* oko */
+.wd-oko { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(13rem, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 1rem 1.4rem; }
+.wd-obraz { position: relative; overflow: hidden; border-radius: 10px; min-height: 0; background: #000; }
+.wd-obraz img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .2s linear; }
+.wd-zmierzch { position: absolute; inset: 0; background: #2b3f86; mix-blend-mode: color; opacity: 0; pointer-events: none; }
+.wd-pod-obrazem { position: absolute; left: .8rem; right: .8rem; bottom: .6rem; margin: 0; font: 600 .8rem/1.3 var(--mono); color: var(--ink); text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.wd-boczny { display: flex; flex-direction: column; gap: .9rem; justify-content: center; min-height: 0; }
+.wd-miernik b { display: block; font: 800 1.05rem/1.2 var(--display); color: var(--ink); }
+.wd-miernik small { display: block; font: 400 .78rem/1.3 var(--body); color: var(--muted); margin: .15rem 0 .4rem; }
+.wd-miernik i { display: block; height: .6rem; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.wd-miernik span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .2s linear; }
+.wd-miernik[data-m="czopki"] span { background: linear-gradient(90deg, #5fa8ff, #7cf0a8, #ffd27a, #ff6b8a); }
+.wd-miernik[data-m="preciki"] span { background: linear-gradient(90deg, #8a8a9a, #e8e8f0); }
+.wd-etapy { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .5rem; font: 400 .86rem/1.38 var(--body); color: var(--muted); }
+.wd-etapy li { transition: color .4s; }
+.wd-etapy li.wl { color: var(--ink); }
+.wd-etapy li.wl::marker { color: #3DE3F0; }
+.wd-suwak-oko { grid-column: 1 / -1; display: flex; align-items: center; gap: .8rem; font: 600 .78rem/1.2 var(--mono); color: var(--muted); }
+.wd-suwak-oko input { flex: 1; }
+/* filtry */
+.wd-filtry { gap: 1rem; }
+.wd-trzy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; flex: 0 0 auto; }
+.wd-kanal { margin: 0; }
+.wd-ramka { position: relative; overflow: hidden; border-radius: 8px; background: #000; aspect-ratio: 16 / 9; }
+.wd-ramka img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .9s ease; }
+.wd-kanal[data-k="r"] .szary { filter: url(#f-szary-r); }
+.wd-kanal[data-k="g"] .szary { filter: url(#f-szary-g); }
+.wd-kanal[data-k="b"] .szary { filter: url(#f-szary-b); }
+.wd-kanal[data-k="r"] .barwa, .w-r { filter: url(#f-kolor-r); }
+.wd-kanal[data-k="g"] .barwa, .w-g { filter: url(#f-kolor-g); }
+.wd-kanal[data-k="b"] .barwa, .w-b { filter: url(#f-kolor-b); }
+.wd-kanal .barwa { opacity: 0; }
+.wd-filtry:not([data-etap="0"]) .wd-kanal .barwa { opacity: 1; }
+.wd-kanal figcaption { margin-top: .4rem; font: 400 .75rem/1.3 var(--body); color: var(--muted); }
+.wd-kanal figcaption b { display: block; font: 700 .78rem/1.25 var(--mono); color: var(--ink); }
+.wd-wynik { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }
+.wd-ramka.duza { flex: 1; min-height: 0; aspect-ratio: auto; }
+.wd-ramka.duza .warstwa { mix-blend-mode: screen; opacity: 0; }
+.wd-ramka.duza .bez-filtra { filter: grayscale(1); opacity: .9; }
+.wd-filtry[data-etap="2"] .bez-filtra, .wd-filtry[data-etap="3"] .bez-filtra, .wd-filtry[data-etap="4"] .bez-filtra { opacity: 0; }
+.wd-filtry[data-etap="2"] .w-b, .wd-filtry[data-etap="3"] .w-b, .wd-filtry[data-etap="3"] .w-g, .wd-filtry[data-etap="4"] .warstwa { opacity: 1; }
+.wd-plus { position: absolute; left: .8rem; top: .6rem; font: 700 .9rem/1.2 var(--mono); color: var(--ink); text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.wd-rachunek { margin: 0; font: 400 .92rem/1.35 var(--body); color: var(--muted); }
+.wd-rachunek b { font: 800 1.25rem/1 var(--display); color: var(--cyan); }
+/* gwiazdy */
+.wd-gwiazdy .wd-plotno { cursor: default; touch-action: auto; }
+.wd-sterowanie { display: flex; flex-direction: column; gap: .55rem; }
+.wd-wybor, .wd-pierw { display: flex; flex-wrap: wrap; gap: .4rem; }
+.wd-wybor button, .wd-pierw button { border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--muted); border-radius: 99px; padding: .42rem .85rem; font: 600 .8rem/1.1 var(--mono); cursor: pointer; }
+.wd-wybor button[aria-pressed="true"] { color: var(--ink); background: rgba(124, 58, 237, .35); border-color: var(--violet-jasny); }
+.wd-pierw button b { color: var(--k); margin-right: .35rem; }
+.wd-pierw button[aria-pressed="true"] { color: var(--ink); border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k); }
+.wd-werdykt { margin: 0; min-height: 2.7em; font: 400 .9rem/1.38 var(--body); color: var(--ink); }
+/* wąska nakładka (telefon) */
+.wd-waski .wd-widok { padding: .6rem .8rem 1rem; gap: .45rem; }
+.wd-waski .wd-oko { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: .5rem; }
+.wd-waski .wd-boczny, .wd-waski .wd-trzy { display: none; }
+.wd-waski .wd-odczyt { font-size: .78rem; min-height: 3.3em; }
+.wd-waski .wd-odczyt b { font-size: 1.05rem; }
+.wd-waski .wd-pierw button, .wd-waski .wd-wybor button { padding: .28rem .5rem; font-size: .66rem; }
+.wd-waski .wd-werdykt { font-size: .74rem; min-height: 2.2em; }
+.wd-waski .wd-rachunek { font-size: .76rem; }
+.wd-waski .wd-suwak-oko span { display: none; }
