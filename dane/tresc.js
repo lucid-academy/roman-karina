@@ -266,23 +266,6 @@ window.TRESC = {
       view: { x: 22840, y: 14203, w: 52000 }
     },
     {
-      id: "piksel", modul: "skala", piksel: [21800, 17000],
-      tytul: "Jeden piksel",
-      hak: "Cały Układ Słoneczny, aż po Neptuna, zmieściłby się w ćwierci jednego piksela tego obrazu.",
-      liczba: ["ok. 250 j.a.", "szerokość jednego piksela w odległości mgławicy"],
-      sekcje: [
-        { p: "Co to j.a.?", t: "Jednostka astronomiczna: średnia odległość Ziemi od Słońca, ok. 150 mln km." },
-        { p: "Voyager 1", t: "Najdalszy obiekt wysłany przez ludzi leci od 1977 r. 18 listopada 2026 r. oddalił się od Ziemi na jedną dobę świetlną (ok. 173 j.a.). To wciąż mniej niż szerokość jednego piksela." }
-      ],
-      pytanie: {
-        p: "Ile czasu leciałby Voyager 1 przez cały ten obraz?",
-        odp: ["ok. 50 lat", "ok. 3 tysiące lat", "ok. 3 miliony lat"], ok: 2,
-        wyj: "Ok. 3 milionów lat – choć pędzi z prędkością ok. 17 km/s, czyli ponad 60 tys. km/h."
-      },
-      dociekliwi: "Rachunek: jeden piksel to na niebie 0,11 sekundy kątowej, czyli 0,11 / 206 265 radiana. Po pomnożeniu przez 7600 lat świetlnych i 63 241 j.a. w roku świetlnym wychodzi ok. 256 j.a. Rysunek Układu Słonecznego w pikselu jest schematem w skali, a nie zdjęciem.",
-      view: { x: 21800.5, y: 17000.5, w: 2.4 }
-    },
-    {
       id: "pola", modul: "skala",
       tytul: "Pola widzenia teleskopów",
       hak: "Jedno ujęcie Romana obejmuje ok. 100 razy więcej nieba niż jedno ujęcie kamery Webba.",
@@ -321,6 +304,25 @@ window.TRESC = {
       dociekliwi: "Roman to teleskop przeglądowy: ma szybko fotografować duże obszary nieba. Ciekawe miejsca mogą potem dokładnie zbadać inne teleskopy, np. Hubble i Webb. W przeglądzie płaszczyzny Galaktyki (Galactic Plane Survey) Roman ma wrócić także do Mgławicy Carina.",
       view: { x: 22840, y: 14203, w: 49000 }
     },
+    {
+      id: "uklad", modul: "skala", uklad: [21800, 17000], kino: true, licznik: true,
+      odWidoku: { x: 21800.15, y: 17000.5, w: 0.62 }, czas: 24000, opoznienie: 5000, ruch: "sinus",
+      tytul: "Od Układu Słonecznego do mgławicy",
+      hak: "Gdyby cały Układ Słoneczny, aż po Neptuna, umieścić w Mgławicy Carina, zmieściłby się w ćwierci jednego piksela tego zdjęcia.",
+      liczba: ["ok. 250 j.a.", "szerokość jednego piksela w odległości mgławicy"],
+      sekcje: [
+        { p: "Co to j.a.?", t: "Jednostka astronomiczna: średnia odległość Ziemi od Słońca, ok. 150 mln km." },
+        { p: "Voyager 1", t: "Najdalszy obiekt wysłany przez ludzi leci od 1977 r. 18 listopada 2026 r. oddalił się od Ziemi na jedną dobę świetlną (ok. 173 j.a.). To wciąż mniej niż szerokość jednego piksela." },
+        { p: "Co pokazuje odjazd", t: "Zaczynamy od Układu Słonecznego narysowanego w skali zdjęcia i oddalamy się aż do całego obrazu Romana. Kółko pokazuje, gdzie zmieściłby się Układ Słoneczny." }
+      ],
+      pytanie: {
+        p: "Ile czasu leciałby Voyager 1 przez cały ten obraz?",
+        odp: ["ok. 50 lat", "ok. 3 tysiące lat", "ok. 3 miliony lat"], ok: 2,
+        wyj: "Ok. 3 milionów lat – choć pędzi z prędkością ok. 17 km/s, czyli ponad 60 tys. km/h."
+      },
+      dociekliwi: "Rachunek: jeden piksel to na niebie 0,11 sekundy kątowej, czyli 0,11 / 206 265 radiana. Po pomnożeniu przez 7600 lat świetlnych i 63 241 j.a. w roku świetlnym wychodzi ok. 256 j.a. Orbity planet są w skali, same planety i Słońce są powiększone, żeby było je widać.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
 
     /* ---------- SKALA MAKRO: niebo, Galaktyka, czas (mapy z satelity Gaia) ---------- */
     {
@@ -343,22 +345,40 @@ window.TRESC = {
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {
-      id: "m-galaktyka", modul: "skala", scena: "makro", widok: "galaktyka", krotki: "W Galaktyce",
-      zdanie: "Wznosimy się ponad Drogę Mleczną – to rysunek oparty na danych z Gai, bo z zewnątrz nikt jej nie sfotografował.",
-      tytul: "Gdzie to jest w Drodze Mlecznej?",
-      hak: "Mgławica Carina leży w sąsiednim ramieniu Galaktyki, bliżej jej środka niż my.",
-      liczba: ["ok. 100 000", "lat świetlnych średnicy ma Droga Mleczna"],
+      id: "m-andromeda", modul: "skala", scena: "makro", widok: "andromeda", krotki: "Andromeda",
+      zdanie: "Opuszczamy Drogę Mleczną – najbliższa duża galaktyka, Andromeda, jest 2,5 mln lat świetlnych stąd.",
+      tytul: "Poza Drogą Mleczną",
+      hak: "Światło Andromedy leciało do nas 2,5 mln lat – dłużej, niż istnieje nasz gatunek.",
+      liczba: ["2,5 mln", "lat świetlnych do najbliższej dużej galaktyki"],
       sekcje: [
-        { p: "Gdzie jesteśmy", t: "Słońce leży ok. 26 000 lat świetlnych od środka Galaktyki, w niewielkim ramieniu Oriona." },
-        { p: "Gdzie jest mgławica", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Strzelca (ang. Carina–Sagittarius Arm). Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
-        { p: "To nie jest zdjęcie", t: "Nikt nie sfotografował Galaktyki z zewnątrz – żaden statek nie wyleciał tak daleko. To rysunek artysty oparty na danych z satelity Gaia, który zbadał prawie 2 mld gwiazd naszej Galaktyki." }
+        { p: "Nasza Galaktyka", t: "Droga Mleczna ma ok. 100 000 lat świetlnych średnicy. Słońce leży ok. 26 000 lat świetlnych od jej środka, a Mgławica Carina – 7600 lat świetlnych od nas, w tej samej Galaktyce." },
+        { p: "Andromeda", t: "Najbliższa duża galaktyka, podobna do naszej. W ciemną noc widać ją gołym okiem jako mglistą plamkę – to jeden z najdalszych obiektów, jakie można zobaczyć bez teleskopu." },
+        { p: "To wizualizacja w skali", t: "Rozmiary i odległości odpowiadają pomiarom, a kierunki – położeniu galaktyk na niebie (rzutowanym na płaszczyznę Drogi Mlecznej). Drogę Mleczną pokazuje rysunek oparty na danych z Gai – z zewnątrz nikt jej nie sfotografował." }
       ],
       pytanie: {
-        p: "Ile czasu leciało do nas światło z Mgławicy Carina?",
-        odp: ["ok. 8 minut", "ok. 7600 lat", "ok. 100 000 lat"], ok: 1,
-        wyj: "Rok świetlny to odległość, którą światło pokonuje w rok. Mgławica jest ok. 7600 lat świetlnych od nas, więc jej światło leciało ok. 7600 lat. Przez 8 minut leci do nas światło Słońca."
+        p: "Ile razy dalej od nas jest Andromeda niż Mgławica Carina?",
+        odp: ["ok. 3 razy", "ok. 30 razy", "ok. 330 razy"], ok: 2,
+        wyj: "2 500 000 : 7600 ≈ 330. Gdyby mgławica była 1 m od nas, Andromeda byłaby ok. 330 m od nas."
       },
-      uwaga: "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, licencja CC BY-SA 3.0 IGO. Położenie mgławicy wyliczone z jej współrzędnych na niebie i odległości.",
+      uwaga: "Droga Mleczna: ESA/Gaia/DPAC, Stefan Payne-Wardenaar (CC BY-SA 3.0 IGO). Andromeda, Galaktyka Trójkąta i Obłoki Magellana – rysunek w skali.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-wszechswiat", modul: "skala", scena: "makro", widok: "wszechswiat", krotki: "Wszechświat",
+      zdanie: "Dalej są setki miliardów galaktyk – a najdalsze światło, jakie do nas dociera, leciało prawie 13,8 mld lat.",
+      tytul: "Cały znany Wszechświat",
+      hak: "Mgławica Carina, Droga Mleczna i Andromeda to w tej skali jeden niewidoczny punkt.",
+      liczba: ["ok. 93 mld", "lat świetlnych średnicy ma obserwowalny Wszechświat"],
+      sekcje: [
+        { p: "Kosmiczna sieć", t: "Galaktyki nie są rozrzucone równo. Skupiają się w gromadach i długich nitkach, a między nimi są ogromne pustki. Nasza Grupa Lokalna należy do supergromady Laniakea (ok. 520 mln lat świetlnych średnicy)." },
+        { p: "Dlaczego 93, a nie 27,6 mld?", t: "Najstarsze światło leciało do nas ok. 13,8 mld lat, ale Wszechświat w tym czasie się rozszerzał. Miejsca, z których wyruszyło, są dziś znacznie dalej." },
+        { p: "To wizualizacja", t: "Rozmiary są w skali, a położenie punktów jest poglądowe: naśladuje układ galaktyk w kosmicznej sieci." }
+      ],
+      pytanie: {
+        p: "Jak daleko w przeszłość widzimy, patrząc na najdalsze galaktyki?",
+        odp: ["ok. 13 mln lat", "ok. 13 mld lat", "ok. 13 bln lat"], ok: 1,
+        wyj: "Światło najdalszych galaktyk wyruszyło ponad 13 mld lat temu, niedługo po powstaniu Wszechświata (ok. 13,8 mld lat temu)."
+      },
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {

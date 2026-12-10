@@ -278,12 +278,133 @@
   let ostatniLicznik = "";
   function licznikLy(k) {
     const ly = Math.min(window.innerWidth / k, FW) * LY_PER_PX;
+    if (ly < 0.05) {                                       // Układ Słoneczny: szerokość w jednostkach astronomicznych
+      const au = ly * AU_PER_LY, t = (au >= 100 ? "ok. " + Math.round(au / 10) * 10 : String(Math.round(au))).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0") + " j.a.";
+      if (t !== ostatniLicznik) { $("#ll-wartosc").textContent = t; ostatniLicznik = t; }
+      return;
+    }
     let liczba, n;
     if (ly >= 100) { n = Math.floor(ly / 10) * 10; liczba = "ok. " + n; }
     else if (ly >= 20) { n = Math.round(ly); liczba = String(n); }
     else { n = 1.5; liczba = ly.toFixed(1).replace(".", ","); }
     const t = `${liczba} ${latSwietlnych(n)}`;
     if (t !== ostatniLicznik) { $("#ll-wartosc").textContent = t; ostatniLicznik = t; }
+  }
+
+  /* ---------- Układ Słoneczny w pikselu: rysunek przyklejony do obrazu, widoczny przez cały odjazd ---------- */
+  const uklad = $("#uklad"), uctx = uklad.getContext("2d");
+  // nazwa, półoś [j.a.], kolor, promień rysunku [px], okres [dni], kąt startowy
+  const PLANETY = [["Merkury", 0.387, "#b8b0a3", 2, 88, 2.1], ["Wenus", 0.723, "#f0d6a0", 2.8, 225, 4.0], ["Ziemia", 1, "#5fa8ff", 3, 365, 2.6], ["Mars", 1.524, "#e2734a", 2.4, 687, 5.0],
+    ["Jowisz", 5.203, "#e8bf8c", 6, 4333, 0.75], ["Saturn", 9.537, "#f0dba0", 5, 10759, 2.0], ["Uran", 19.19, "#9fe3ee", 3.8, 30687, 3.5], ["Neptun", 30.07, "#6585ff", 3.8, 60190, 5.8]];
+  let ukladKrok = null, ukladRaf = 0, ukladT0 = 0, ukladGladkie = null;
+  const PAS_KUIPERA = (() => { let z = 7; const los = () => (z = (z * 16807) % 2147483647) / 2147483647; return Array.from({ length: 700 }, () => [31 + 19 * Math.pow(los(), 0.8), los() * Math.PI * 2]); })();
+  function unapis(txt, x, y, o = {}) {
+    const fs = o.fs || 13;
+    uctx.font = `${o.duzy ? "800" : "600"} ${fs}px ${o.duzy ? '"Bricolage Grotesque", "Archivo", system-ui, sans-serif' : '"JetBrains Mono", ui-monospace, monospace'}`;
+    uctx.textAlign = o.align || "center"; uctx.textBaseline = "middle";
+    if (o.tlo) {
+      const w1 = uctx.measureText(txt).width; let w2 = 0;
+      if (o.pod) { const f = uctx.font; uctx.font = `400 ${Math.round(fs * 0.86)}px "JetBrains Mono", ui-monospace, monospace`; w2 = uctx.measureText(o.pod).width; uctx.font = f; }
+      const sz = Math.max(w1, w2) + 16, wys = (o.pod ? fs * 2.3 : fs * 1.1) + 10;
+      uctx.fillStyle = "rgba(8,5,22,.72)"; uctx.beginPath();
+      if (uctx.roundRect) uctx.roundRect(x - sz / 2, y - fs * 0.55 - 5, sz, wys, 7); else uctx.rect(x - sz / 2, y - fs * 0.55 - 5, sz, wys);
+      uctx.fill();
+    }
+    uctx.shadowColor = "rgba(0,0,0,.95)"; uctx.shadowBlur = 6;
+    uctx.fillStyle = o.kolor || "#F4F0FF"; uctx.fillText(txt, x, y);
+    if (o.pod) { uctx.font = `400 ${Math.round(fs * 0.86)}px "JetBrains Mono", ui-monospace, monospace`; uctx.fillStyle = "#C9A6FF"; uctx.fillText(o.pod, x, y + fs * 1.3); }
+    uctx.shadowBlur = 0;
+  }
+  function rysujUklad() {
+    const W = window.innerWidth, H = window.innerHeight, d = window.devicePixelRatio || 1;
+    if (uklad.width !== Math.round(W * d) || uklad.height !== Math.round(H * d)) { uklad.width = Math.round(W * d); uklad.height = Math.round(H * d); }
+    uctx.setTransform(d, 0, 0, d, 0, 0); uctx.clearRect(0, 0, W, H);
+    const kr = ukladKrok;
+    if (!kr || !gotowe) return;
+    const k = skalaEkranu();                                         // piksele ekranu na piksel obrazu
+    const gl = k < 4;                                                // wygładzanie obrazu dopiero po oddaleniu
+    if (gl !== ukladGladkie && viewer.drawer && viewer.drawer.setImageSmoothingEnabled) { viewer.drawer.setImageSmoothingEnabled(gl); ukladGladkie = gl; }
+    const [x, y] = kr.uklad, au = G.arcsecPerPx / 206264.806 * G.distanceLy * AU_PER_LY;   // j.a. na piksel obrazu (ok. 256)
+    const sun = [x + 0.15, y + 0.5], S = scr(sun[0], sun[1]), pxAU = k / au;
+    const lg = Math.log, t = (performance.now() - ukladT0) / 1000;
+    // na początku czarne tło kosmosu zamiast jednolitego koloru piksela
+    const kw = k / W;                                                 // ile szerokości ekranu ma jeden piksel obrazu
+    const welon = clamp((lg(kw) - lg(0.12)) / (lg(0.75) - lg(0.12)), 0, 1);
+    if (welon > 0) { uctx.fillStyle = `rgba(2,1,8,${(0.97 * welon).toFixed(3)})`; uctx.fillRect(0, 0, W, H); }
+    // piksel obrazu i jego sąsiedzi
+    const aPiks = clamp((0.8 - kw) / 0.25, 0, 1) * clamp((k - 14) / 30, 0, 1);
+    if (aPiks > 0) {
+      uctx.globalAlpha = aPiks;
+      const a0 = scr(x, y), a1 = scr(x + 1, y + 1);
+      uctx.strokeStyle = "rgba(244,240,255,.28)"; uctx.lineWidth = 1;
+      uctx.beginPath();
+      for (let i = -6; i <= 7; i++) {
+        const p = scr(x + i, y - 6), q = scr(x + i, y + 7), r = scr(x - 6, y + i), s2 = scr(x + 7, y + i);
+        uctx.moveTo(p[0], p[1]); uctx.lineTo(q[0], q[1]); uctx.moveTo(r[0], r[1]); uctx.lineTo(s2[0], s2[1]);
+      }
+      uctx.stroke();
+      uctx.strokeStyle = "#3DE3F0"; uctx.lineWidth = 2.5; uctx.strokeRect(a0[0], a0[1], a1[0] - a0[0], a1[1] - a0[1]);
+      if (k > 70) unapis(`1 piksel tego zdjęcia ≈ ${Math.round(au)} j.a.`, clamp((a0[0] + a1[0]) / 2, 130, W - 130), Math.max(a0[1] - 16, 40), { kolor: "#3DE3F0", fs: 14, tlo: true });
+      uctx.globalAlpha = 1;
+    }
+    // Układ Słoneczny
+    const rNep = 30.07 * pxAU, rDuzy = Math.min(W, H) * 0.3, skala = Math.min(1, rNep / rDuzy), aU = clamp((rNep - 4) / 26, 0, 1);
+    if (aU > 0) {
+      uctx.globalAlpha = aU;
+      // Pas Kuipera
+      if (rNep > 40) {
+        uctx.fillStyle = "rgba(201,186,255,.5)";
+        for (const [r0, k0] of PAS_KUIPERA) { const r = r0 * pxAU, kk = k0 + (malyRuch ? 0 : t * 0.004); uctx.fillRect(S[0] + Math.cos(kk) * r, S[1] + Math.sin(kk) * r, 1.2, 1.2); }
+      }
+      PLANETY.forEach(([nazwa, a, kol, r, okres, k0]) => {
+        const ro = a * pxAU;
+        if (ro < 1.2) return;
+        uctx.strokeStyle = "rgba(122,162,255,.38)"; uctx.lineWidth = 1; uctx.beginPath(); uctx.arc(S[0], S[1], ro, 0, Math.PI * 2); uctx.stroke();
+        const kat = k0 + (malyRuch ? 0 : t * 2 * Math.PI * 18 / okres), px = S[0] + Math.cos(kat) * ro, py = S[1] + Math.sin(kat) * ro;
+        const rp = Math.max(0.9, r * skala);
+        uctx.fillStyle = kol; uctx.beginPath(); uctx.arc(px, py, rp, 0, Math.PI * 2); uctx.fill();
+        if (nazwa === "Saturn" && rp > 2.5) { uctx.strokeStyle = "rgba(240,219,160,.8)"; uctx.lineWidth = 1; uctx.beginPath(); uctx.ellipse(px, py, rp * 2, rp * 0.7, -0.4, 0, Math.PI * 2); uctx.stroke(); }
+        if (rNep > rDuzy * 0.6 && ["Ziemia", "Jowisz", "Saturn", "Uran", "Neptun"].includes(nazwa)) unapis(nazwa, px, py + rp + 12, { fs: 13, kolor: "#dfe6ff" });
+      });
+      // Słońce
+      const rs = Math.max(2.2, 5 * skala), g = uctx.createRadialGradient(S[0], S[1], 0, S[0], S[1], rs * 5);
+      g.addColorStop(0, "rgba(255,236,170,1)"); g.addColorStop(0.25, "rgba(255,200,90,.55)"); g.addColorStop(1, "rgba(255,170,60,0)");
+      uctx.fillStyle = g; uctx.beginPath(); uctx.arc(S[0], S[1], rs * 5, 0, Math.PI * 2); uctx.fill();
+      uctx.fillStyle = "#fff6d8"; uctx.beginPath(); uctx.arc(S[0], S[1], rs, 0, Math.PI * 2); uctx.fill();
+      if (rNep > rDuzy * 0.6) unapis("Słońce", S[0], S[1] - rs * 5 - 6, { fs: 12, kolor: "#FFD27A" });
+      if (rNep > rDuzy * 0.42) unapis("orbita Neptuna", S[0], S[1] - rNep - 12, { fs: 12, kolor: "#9db6ff" });
+      // Voyager 1: najdalszy wysłany przez ludzi obiekt (ok. 173 j.a., doba świetlna)
+      const rv = 173.1 * pxAU;
+      if (rv < W * 1.5 && rv > 30) {
+        const vx = S[0] + rv * Math.cos(-0.35), vy = S[1] + rv * Math.sin(-0.35);
+        uctx.setLineDash([5, 5]); uctx.strokeStyle = "rgba(244,240,255,.55)"; uctx.beginPath(); uctx.moveTo(S[0], S[1]); uctx.lineTo(vx, vy); uctx.stroke(); uctx.setLineDash([]);
+        uctx.fillStyle = "#F4F0FF"; uctx.beginPath(); uctx.arc(vx, vy, 2.2, 0, Math.PI * 2); uctx.fill();
+        if (rv > 70) unapis("Voyager 1", vx, vy - 14, { fs: 12, pod: "1 doba świetlna od Ziemi" });
+      }
+      uctx.globalAlpha = 1;
+    }
+    // stały znacznik: Układ Słoneczny jest za mały, żeby go zobaczyć, ale wiadomo, gdzie jest
+    const aZn = clamp((48 - rNep) / 30, 0, 1);
+    if (aZn > 0) {
+      uctx.globalAlpha = aZn;
+      const r = Math.max(13, rNep * 1.35), puls = malyRuch ? 0.5 : (t * 0.7) % 1;
+      uctx.strokeStyle = "rgba(0,0,0,.6)"; uctx.lineWidth = 5;
+      uctx.beginPath(); uctx.arc(S[0], S[1], r, 0, Math.PI * 2); uctx.stroke();
+      uctx.strokeStyle = "#3DE3F0"; uctx.lineWidth = 2.5;
+      uctx.beginPath(); uctx.arc(S[0], S[1], r, 0, Math.PI * 2); uctx.stroke();
+      uctx.globalAlpha = aZn * (1 - puls); uctx.beginPath(); uctx.arc(S[0], S[1], r + puls * 22, 0, Math.PI * 2); uctx.stroke();
+      uctx.globalAlpha = aZn;
+      uctx.fillStyle = "#FFD27A"; uctx.beginPath(); uctx.arc(S[0], S[1], 2, 0, Math.PI * 2); uctx.fill();
+      const podSpodem = aPiks > 0.05;                                 // gdy widać obrys piksela, podpis idzie pod kółko
+      unapis("Układ Słoneczny", S[0], podSpodem ? S[1] + r + 22 : S[1] - r - 34, { fs: 15, kolor: "#3DE3F0", pod: k > 0.6 ? "do orbity Neptuna" : "tu zmieściłby się cały", tlo: true });
+      uctx.globalAlpha = 1;
+    }
+  }
+  function petlaUkladu() { rysujUklad(); ukladRaf = ukladKrok ? requestAnimationFrame(petlaUkladu) : 0; }
+  function ustawUklad(k) {
+    ukladKrok = k.uklad ? k : null; ukladGladkie = null;
+    if (ukladKrok) { ukladT0 = performance.now(); if (!ukladRaf) ukladRaf = requestAnimationFrame(petlaUkladu); }
+    else { cancelAnimationFrame(ukladRaf); ukladRaf = 0; rysujUklad(); }
   }
 
   /* ---------- panel ---------- */
@@ -299,8 +420,8 @@
     const osd = $("#osd"), pelny = kan.r && kan.g && kan.b && !kan.szary;
     document.body.classList.toggle("filtr-kanalow", kan.aktywne && !pelny);
     if (!kan.aktywne || pelny) { osd.style.filter = ""; return; }
-    const c = ["r", "g", "b"], ile = c.filter((x) => kan[x]).length || 1;
-    const wiersze = kan.szary
+    const c = ["r", "g", "b"], ile = c.filter((x) => kan[x]).length || 1, zaden = !c.some((x) => kan[x]);
+    const wiersze = zaden ? [0, 1, 2].map(() => "0.3333 0.3333 0.3333 0 0") : kan.szary
       ? [0, 1, 2].map(() => c.map((x) => (kan[x] ? (1 / ile).toFixed(4) : "0")).concat(["0", "0"]).join(" "))
       : c.map((x, i) => [0, 1, 2].map((j) => (j === i && kan[x] ? "1" : "0")).concat(["0", "0"]).join(" "));
     $("#kanaly-m").setAttribute("values", wiersze.concat(["0 0 0 1 0"]).join("  "));
@@ -314,11 +435,12 @@
   }
   function przelacznikKanalow(k) {
     const E = k.kanaly.etykiety || KANALY_ROMAN;
-    return `<div class="kanaly" role="group" aria-label="Kanały kolorów">${["r", "g", "b"].map((c) => `<button type="button" class="kanal kanal-${c}" data-kanal="${c}" aria-pressed="${kan[c]}"><b>${esc(E[c][0])}</b><small>${esc(E[c][1])}</small></button>`).join("")}<button type="button" class="kanal-szary" data-szary aria-pressed="${kan.szary}">czarno-biało, jak surowe zdjęcie</button></div>`;
+    return `<div class="kanaly" role="group" aria-label="Kanały kolorów">${["r", "g", "b"].map((c) => `<button type="button" class="kanal kanal-${c}" data-kanal="${c}" aria-pressed="${kan[c]}"><b>${esc(E[c][0])}</b><small>${esc(E[c][1])}</small></button>`).join("")}<button type="button" class="kanal-szary" data-szary aria-pressed="${kan.szary}">czarno-biało, jak surowe zdjęcie</button><p class="kanaly-uwaga" hidden>Bez filtrów detektor rejestruje całe światło naraz i nie wie, jakiego było koloru – obraz jest czarno-biały.</p></div>`;
   }
   function odswiezPrzelacznik() {
     document.querySelectorAll("#panel-tresc [data-kanal]").forEach((b) => b.setAttribute("aria-pressed", String(kan[b.dataset.kanal])));
     const sz = $("#panel-tresc [data-szary]"); if (sz) sz.setAttribute("aria-pressed", String(kan.szary));
+    const uw = $("#panel-tresc .kanaly-uwaga"); if (uw) uw.hidden = ["r", "g", "b"].some((x) => kan[x]);
   }
   // pasek widma: zakres widzialny i pasma filtrów (µm)
   const PASMA = {
@@ -420,11 +542,11 @@
     const typ = k.scena || "", pasek = $("#cykl-pasek");
     document.body.classList.toggle("scena", !!typ);
     document.body.classList.toggle("scena-cykl", typ === "cykl");
-    document.body.classList.toggle("scena-teleskop", typ === "teleskop" || typ === "makro");
+    document.body.classList.toggle("scena-teleskop", typ === "teleskop" || typ === "makro" || typ === "widmo");
     if (typ) {
       const przewiniecie = pasek.dataset.typ === typ ? pasek.scrollLeft : 0;
       pasek.dataset.typ = typ;
-      pasek.setAttribute("aria-label", typ === "cykl" ? "Etapy życia gwiazdy" : typ === "makro" ? "Skala makro" : "Trzy teleskopy");
+      pasek.setAttribute("aria-label", typ === "cykl" ? "Etapy życia gwiazdy" : typ === "makro" ? "Skala makro" : typ === "widmo" ? "Światło i widmo" : "Trzy teleskopy");
       pasek.innerHTML = KROKI.map((s, i) => (s.scena === typ ? `<button type="button" data-krok="${i}" class="${i === cur ? "aktywny" : ""}">${s.nrEtapu || Number.isFinite(s.etap) ? `<span class="nr">${esc(s.nrEtapu || String(s.etap + 1))}</span>` : ""}${esc(s.krotki || s.tytul)}</button>` : "")).join("");
       pasek.hidden = false;
       pasek.scrollLeft = przewiniecie;
@@ -432,6 +554,7 @@
     } else pasek.hidden = true;
     if (window.ZYCIE) { if (typ === "cykl") window.ZYCIE.start(k.etap); else window.ZYCIE.stop(); }
     if (window.TELESKOPY) { if (typ === "teleskop" || typ === "makro") window.TELESKOPY.pokaz(k); else window.TELESKOPY.schowaj(); }
+    if (window.WIDMO) { if (typ === "widmo") window.WIDMO.pokaz(k); else window.WIDMO.schowaj(); }
   }
   const NATEZENIE = { start: 0.4, spacer: 0.45, skala: 0.45, kolory: 0.45, teleskopy: 0.6, trzy: 0.5, gwiazdy: 0.55, jak: 0.4, koniec: 0.4 };
   const natezenieModulu = (k) => NATEZENIE[k.modul] || 0.45;
@@ -449,8 +572,9 @@
   }
   function specjalne(k) {
     const v = vp();
-    v.maxZoomPixelRatio = k.piksel ? 4000 : 6;
-    if (viewer.drawer && viewer.drawer.setImageSmoothingEnabled) viewer.drawer.setImageSmoothingEnabled(!k.piksel);
+    const duzePrzyblizenie = k.piksel || k.uklad;
+    v.maxZoomPixelRatio = duzePrzyblizenie ? 5000 : 6;
+    if (viewer.drawer && viewer.drawer.setImageSmoothingEnabled) viewer.drawer.setImageSmoothingEnabled(!duzePrzyblizenie);
     if (k.modul === "teleskopy" || k.id === "mozaika") ["webb", "hubble"].forEach((n) => warstwy[n] && warstwy[n].setPreload(true));
   }
   let timerSceny = 0;
@@ -477,8 +601,13 @@
     } else {
       document.body.classList.remove("scena-pelna");
       ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
+      if (k.odWidoku && !opcje.natychmiast && !malyRuch) {                         // ujęcie startowe (np. Układ Słoneczny), potem odjazd
+        const pion = window.innerHeight > window.innerWidth * 1.2;
+        lec(Object.assign({}, k.odWidoku, { w: k.odWidoku.w * (pion ? 0.55 : 1) }), 0, true);
+      }
       lec(k.view, k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
     }
+    ustawUklad(k);
     if (!opcje.bezAdresu) history.replaceState(null, "", "#k=" + k.id);
     dzwiek(true);
     if (kinowy) dzwiekNatezenie(1, ((k.czas || 30000) + (k.opoznienie || 0)) / 1000 * 0.8);
@@ -752,8 +881,8 @@
     if (e.target.closest("[data-wstep]")) { grajWstep(); return; }
     const kb = e.target.closest("[data-kanal]");
     if (kb) {
-      const c = kb.dataset.kanal, wl = ["r", "g", "b"].filter((x) => kan[x]).length;
-      if (!(kan[c] && wl === 1)) kan[c] = !kan[c];          // ostatni kanał zostaje włączony
+      const c = kb.dataset.kanal;
+      kan[c] = !kan[c];                                     // wszystkie wyłączone = obraz bez filtrów (czarno-biały)
       ustawKanaly(); odswiezPrzelacznik(); zatrzymajAuto(); return;
     }
     if (e.target.closest("[data-szary]")) { kan.szary = !kan.szary; ustawKanaly(); odswiezPrzelacznik(); zatrzymajAuto(); return; }
