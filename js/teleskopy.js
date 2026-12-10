@@ -420,6 +420,7 @@
     const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src), niebo = obraz(NIEBO.src);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!gotowy(im) || !gotowy(niebo)) { t0Mapy = null; return; }
+    tloSceny();
     if (t0Mapy === null) t0Mapy = t;
     const tt = malyRuch ? 99 : t - t0Mapy;
     const G = GALAKTYKA, iw = im.naturalWidth, sk = iw / G.n, P = (p) => [p[0] * sk, p[1] * sk];
@@ -430,7 +431,7 @@
     const sStart = kF.s * 4, s = sStart * Math.pow(kF.s / sStart, e);
     const M = kamera(Sl, [S0[0] + (S1[0] - S0[0]) * e, S0[1] + (S1[1] - S0[1]) * e], s, 0), naE = (p) => przez(M, p);
     const aG = gladko(1.0, 2.8, tt);
-    if (aG > 0) { ctx.setTransform(...M); ctx.globalAlpha = aG; ctx.drawImage(im, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+    if (aG > 0) { ctx.setTransform(...M); ctx.globalAlpha = aG; ctx.globalCompositeOperation = "lighten"; ctx.drawImage(im, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
     // mapa nieba z poprzedniego kroku: całe to niebo widać z jednego miejsca – stąd, gdzie jest Słońce
     const fN = lagodnie((tt - 0.4) / 2.6);
     if (fN < 1) {
