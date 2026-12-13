@@ -486,6 +486,7 @@
     if (k.zobacz && krokPoId(k.zobacz) >= 0) przejscia.push([k.zobacz, "Zobacz to na zdjęciu Romana"]);
     if (k.etapZycia && krokPoId(k.etapZycia) >= 0) przejscia.push([k.etapZycia, "Który to etap życia gwiazdy?"]);
     if (przejscia.length) h += `<div class="przejdz">${przejscia.map(([id, t]) => `<button type="button" data-idz="${id}">${esc(t)} <span class="str">→</span></button>`).join("")}</div>`;
+    if (k.linki) h += `<div class="przejdz">${k.linki.map(([u, t]) => `<a class="link-zewn" href="${u}" target="_blank" rel="noopener">${esc(t)} <span class="str">↗</span></a>`).join("")}</div>`;
     if (k.dociekliwi) h += `<details class="dociekliwi"><summary>Dla dociekliwych</summary><p>${esc(k.dociekliwi)}</p></details>`;
     if (k.id === "start") h += `<p class="przejdz"><button type="button" data-wstep>▶ Obejrzyj wstęp jeszcze raz</button></p>`;
     if (k.koniec) h += `<div class="qr-panel"><a class="qr" href="${T.adres}" target="_blank" rel="noopener">${qrSvg(T.adres)}</a><p>${esc(T.adres.replace("https://", ""))}</p></div>`;

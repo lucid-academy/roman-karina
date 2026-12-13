@@ -646,3 +646,6 @@ body.scena-pelna #osd { visibility: hidden; }
 .wd-waski .wd-werdykt { font-size: .74rem; min-height: 2.2em; }
 .wd-waski .wd-rachunek { font-size: .76rem; }
 .wd-waski .wd-suwak-oko span { display: none; }
+.przejdz a.link-zewn { display: inline-flex; gap: .35rem; align-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .55rem .95rem; font: 600 .78rem/1.2 var(--mono); letter-spacing: .04em; text-decoration: none; }
+.przejdz a.link-zewn:hover { background: rgba(124, 58, 237, .45); border-color: var(--violet); }
+.przejdz a.link-zewn .str { color: var(--cyan); }

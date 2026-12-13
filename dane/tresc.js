@@ -351,7 +351,7 @@ window.TRESC = {
       sekcje: [
         { p: "Gdzie jest mgławica", t: "W jasnym pasie Drogi Mlecznej, na niebie południowym. Pulsujące kółko pokazuje miejsce zdjęcia Romana – całe zdjęcie to na tej mapie maleńki prostokąt." },
         { p: "Siedem pierwszych zdjęć", t: "Małe kółka pokazują miejsca wszystkich siedmiu zdjęć, które NASA opublikowała 7 grudnia 2026 r. Z Polski dobrze widać tylko Mgławicę Oriona. Środek Drogi Mlecznej wschodzi latem bardzo nisko, a pozostałe cele leżą na niebie południowym." },
-        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Carina widać dopiero z południa, np. z Australii, Chile albo RPA." },
+        { p: "Z Polski jej nie zobaczysz", t: "Mgławica Carina leży daleko na południowym niebie i nad Polską nigdy nie wschodzi. Widać ją dopiero z południa, np. z Australii, Chile albo RPA." },
         { p: "Dlaczego owal?", t: "Mapa świata pokazuje całą kulę ziemską, a ta mapa – całą sferę nieba wokół nas. Dlatego ma kształt owalu." }
       ],
       pytanie: {
@@ -359,7 +359,7 @@ window.TRESC = {
         odp: ["Bo Galaktyka jest płaska jak dysk, a my jesteśmy w jej środku", "Bo gwiazdy przypadkiem ułożyły się w linię", "Bo to smuga chmur w atmosferze"], ok: 0,
         wyj: "Patrzymy na płaski dysk od środka. W kierunku dysku widać mnóstwo gwiazd, które zlewają się w jasny pas."
       },
-      uwaga: "Mapa: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho, licencja CC BY-SA 3.0 IGO. Zaciemnienie: niebo poniżej –38° deklinacji, którego nie widać z 52° szerokości północnej (środek Polski). Kółka: współrzędne obiektów z pierwszych zdjęć Romana.",
+      uwaga: "Mapa: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho, licencja CC BY-SA 3.0 IGO. Kółka: współrzędne obiektów z pierwszych zdjęć Romana.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {
@@ -1026,8 +1026,10 @@ window.TRESC = {
       hak: "Obraz Romana NASA pokazała 7 grudnia 2026 r. Ta strona powstała w ciągu dwóch dni od tej publikacji.",
       sekcje: [
         { p: "Samodzielnie", t: "Stronę można przejść samodzielnie na komputerze lub telefonie. Przycisk „Udostępnij” daje link i kod QR do dowolnego widoku." },
+        { p: "Drugi pokaz", t: "Mgławica Oriona oczami Teleskopu Romana – ten sam szablon, inne zdjęcie: mgławica, którą widać z Polski gołym okiem. Do tego lot nad zdjęciem z prawdziwymi odległościami i autopilotem." },
         { p: "Źródła", t: "Obrazy: Roman – NASA, STScI, Caltech/IPAC; Webb – NASA, ESA, CSA, STScI; Hubble – NASA, ESA i The Hubble Heritage Team (STScI/AURA). Pełne podpisy są w „O stronie”." }
       ],
+      linki: [["https://lucid-academy.github.io/roman-orion/", "Pokaz o Mgławicy Oriona"]],
       view: { x: 22840, y: 14203, w: 45680 }
     }
   ]

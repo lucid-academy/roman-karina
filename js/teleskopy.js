@@ -421,17 +421,10 @@
       ctx.beginPath(); r.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    // na końcu: niebo niewidoczne z Polski, podpisy, znacznik
+    // na końcu: podpisy i znacznik
     const aEt = gladko(0.82, 1, e);
     if (aEt > 0) {
       ctx.globalAlpha = aEt;
-      ctx.beginPath();
-      for (let ra = 0; ra <= 360; ra += 2) { const p = naE(uv(galaktyczne(ra, -38))); if (ra === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
-      ctx.closePath();
-      ctx.fillStyle = "rgba(2,1,8,.5)"; ctx.fill();
-      ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = "rgba(244,240,255,.6)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke(); ctx.setLineDash([]);
-      const cien = naE(uv(waski ? [338, -62] : [345, -62]));
-      napis("tej części nieba", cien[0], cien[1], { kolor: "#C9A6FF", pod: "nigdy nie widać z Polski" });
       const punkt = (p) => { ctx.fillStyle = "rgba(244,240,255,.9)"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * dpr, 0, TAU); ctx.fill(); };
       const sr = naE(uv([0, 0])); punkt(sr);
       napis(waski ? "środek Galaktyki" : "środek Drogi Mlecznej", sr[0], sr[1] + 16 * dpr);
