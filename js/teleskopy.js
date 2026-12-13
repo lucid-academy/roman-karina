@@ -307,6 +307,10 @@
   const ROMAN = { src: "kafle/miniatura.jpg", aff: [1.30236e-06, -3.50007e-06, 1.57329e-06, 2.88894e-06, 0.721214, 0.50219], ramka: [142.11, 12.22, 1718.13, 1214.96] };
   // mapa Galaktyki (3000 × 3000 px): Słońce, środek i Carina; 75 px = 1 kpc (3262 lata świetlne)
   const GALAKTYKA = { src: "media/gaia/galaktyka.jpg", n: 3000, slonce: [1500, 2112], srodek: [1500, 1501], karina: [1666.6, 2059.2], kpc: 75 };
+  // siedem pierwszych zdjęć Romana (7 grudnia 2026): współrzędne galaktyczne obiektów (Carina – z WCS zdjęcia)
+  const CELE_ROMANA = { orion: [209.01, -19.38], srodek: [359.94, -0.05], lmc: [280.16, -33.38], betacar: [285.98, -14.41], fornax: [240.16, -56.69], abell: [264.63, -51.06] };
+  // prawdziwe zdjęcia pokazywane w kółkach (wczytywane z wyprzedzeniem; gdy pliku brak, zostaje sam znacznik)
+  const FOTO = { srodek: "media/skala/roman-srodek.jpg", lmc: "media/skala/roman-lmc.jpg", fornax: "media/skala/roman-fornax.jpg", abell: "media/skala/roman-abell.jpg", desi: "media/skala/desi.jpg", planck: "media/skala/planck.jpg" };
   let t0Mapy = null;            // chwila, od której obrazy są wczytane (od niej liczy się animacja)
   // widok mapy (skala i przesunięcie), dociągnięty do krawędzi tak, żeby nie było pustych pasów
   function widokMapy(im, cel, skala) {
@@ -319,7 +323,7 @@
   function koniecNieba(im) {
     const iw = im.naturalWidth, ih = im.naturalHeight;
     const pelny = iw * Math.min(plotno.width / iw, plotno.height / ih) * 0.96 / dpr >= 1000;
-    return { pelny, k: widokMapy(im, [0.72 * iw, 0.53 * ih], pelny ? 1 : 1.8) };
+    return { pelny, k: widokMapy(im, [0.72 * iw, (pelny ? 0.53 : 0.62) * ih], pelny ? 1 : 1.8) };
   }
   // kamera: punkt mapy C trafia na ekranie w S, skala s, obrót th (radiany)
   function kamera(C, S, s, th) {
@@ -343,6 +347,36 @@
     ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
     ctx.fillStyle = kolor; ctx.beginPath(); ctx.arc(x, y, 2.2 * dpr, 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
+  }
+  // małe kółko: miejsce jednego z pierwszych zdjęć Romana
+  function pierscien(x, y, a, kolor = "#3DE3F0") {
+    ctx.globalAlpha = a; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 4 * dpr;
+    ctx.beginPath(); ctx.arc(x, y, 6 * dpr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = kolor; ctx.lineWidth = 1.8 * dpr; ctx.beginPath(); ctx.arc(x, y, 6 * dpr, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // prawdziwe zdjęcie w kółku, połączone linią z miejscem obiektu na mapie; kier – kierunek odsunięcia kółka
+  // fokus – który punkt zdjęcia (części szerokości i wysokości) trafia w środek kółka
+  function wstawka(src, kotwica, kier, opis, pod, a, powieksz = 1.25, fokus = [0.5, 0.5]) {
+    const im = obraz(src);
+    if (!gotowy(im) || a <= 0.01) return false;
+    const w = plotno.width, h = plotno.height, waski = R.w < 560;
+    const r = Math.max(Math.min(w, h) * (waski ? 0.1 : 0.105), (waski ? 32 : 44) * dpr);
+    const dl0 = Math.hypot(kier[0], kier[1]) || 1, odl = r * 1.85;
+    const m = r + 10 * dpr, gora = (waski ? 72 : 34) * dpr, dol = (waski ? 70 : 52) * dpr;
+    const cx = Math.min(w - m, Math.max(m, kotwica[0] + kier[0] / dl0 * odl)), cy = Math.min(h - m - dol - (pod ? 34 : 18) * dpr, Math.max(m + gora, kotwica[1] + kier[1] / dl0 * odl));
+    const dx = cx - kotwica[0], dy = cy - kotwica[1], dl = Math.hypot(dx, dy) || 1;
+    ctx.save(); ctx.globalAlpha = a;
+    if (dl > r) { ctx.strokeStyle = "rgba(61,227,240,.75)"; ctx.lineWidth = 1.3 * dpr; ctx.beginPath(); ctx.moveTo(kotwica[0], kotwica[1]); ctx.lineTo(cx - dx / dl * r, cy - dy / dl * r); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip();
+    ctx.fillStyle = "#020107"; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    const k = Math.max(2 * r / im.naturalWidth, 2 * r / im.naturalHeight) * powieksz, W = im.naturalWidth * k, H = im.naturalHeight * k;
+    const x0 = Math.min(cx - r, Math.max(cx + r - W, cx - fokus[0] * W)), y0 = Math.min(cy - r, Math.max(cy + r - H, cy - fokus[1] * H));
+    ctx.drawImage(im, x0, y0, W, H);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = "#3DE3F0"; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); ctx.restore();
+    ctx.globalAlpha = a; napis(opis, cx, cy + r + 17 * dpr, pod ? { kolor: "#3DE3F0", pod, tlo: true } : { kolor: "#3DE3F0", tlo: true }); ctx.globalAlpha = 1;
+    return true;
   }
   // zdanie na obrazie (jak napis w filmie); widoczność ustawia pętla animacji
   const zdanie = $("#tk-zdanie");
@@ -396,23 +430,35 @@
       ctx.closePath();
       ctx.fillStyle = "rgba(2,1,8,.5)"; ctx.fill();
       ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = "rgba(244,240,255,.6)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke(); ctx.setLineDash([]);
-      const cien = naE(uv(waski ? [318, -58] : pelny ? [303, -62] : [303, -57]));
+      const cien = naE(uv(waski ? [338, -62] : [345, -62]));
       napis("tej części nieba", cien[0], cien[1], { kolor: "#C9A6FF", pod: "nigdy nie widać z Polski" });
       const punkt = (p) => { ctx.fillStyle = "rgba(244,240,255,.9)"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * dpr, 0, TAU); ctx.fill(); };
       const sr = naE(uv([0, 0])); punkt(sr);
       napis(waski ? "środek Galaktyki" : "środek Drogi Mlecznej", sr[0], sr[1] + 16 * dpr);
       const lmc = naE(uv([280.47, -32.89])), smc = naE(uv([302.8, -44.3])); punkt(lmc); punkt(smc);
-      if (waski) napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.min(lmc[1], smc[1]) - 14 * dpr);
-      else napis("Obłoki Magellana", (lmc[0] + smc[0]) / 2, Math.max(lmc[1], smc[1]) + 16 * dpr, { pod: "sąsiednie galaktyki" });
+      napis("Obłoki Magellana", smc[0] - 12 * dpr, smc[1] - (waski ? 0 : 6) * dpr, waski ? { align: "right" } : { align: "right", pod: "sąsiednie galaktyki" });
       const ori = naE(uv([209.01, -19.38])); punkt(ori);
       napis("Mgławica Oriona", ori[0], ori[1] + 16 * dpr, { pod: "widać ją z Polski" });
+      // pozostałe pierwsze zdjęcia Romana
+      const cel = (n) => naE(uv(CELE_ROMANA[n]));
+      Object.keys(CELE_ROMANA).forEach((n) => { const q = cel(n); pierscien(q[0], q[1], aEt); });
+      ctx.globalAlpha = aEt;
+      const bc = cel("betacar"), fx = cel("fornax"), ab = cel("abell");
+      napis("Beta Carinae", bc[0] + 12 * dpr, bc[1], { align: "left" });
+      napis("Fornax A", fx[0], fx[1] + 18 * dpr);
+      napis("Abell 3128", ab[0] + 12 * dpr, ab[1], { align: "left" });
+      if (!waski) {
+        const legY = 30 * dpr, legX = 24 * dpr;
+        napis("miejsca 7 pierwszych zdjęć Romana", legX + 18 * dpr, legY, { align: "left", kolor: "#3DE3F0", tlo: true });
+        pierscien(legX + 6 * dpr, legY, aEt); ctx.globalAlpha = aEt;
+      }
       const kp = naE(C);
       znacznik(kp[0], kp[1], t, "#3DE3F0", aEt);
       ctx.globalAlpha = aEt;
       napis("Mgławica Carina", kp[0], kp[1] - 26 * dpr, { kolor: "#3DE3F0", duzy: true });
       ctx.globalAlpha = 1;
     }
-    pokazZdanie(malyRuch || (tt > 5.5 && tt < 17));
+    pokazZdanie(malyRuch || (tt > 5.5 && tt < (waski || pelny ? 17 : 10.5)));   // na średnim ekranie napis znika, zanim pojawią się podpisy u dołu mapy
   }
 
   // Mapa Galaktyki: mapa nieba kurczy się do punktu, w którym jest Słońce, potem odjazd do całej Drogi Mlecznej
@@ -458,7 +504,13 @@
     if (aE > 0) {
       ctx.globalAlpha = aE;
       napis("Mgławica Carina", ka[0], ka[1] - 24 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "7600 lat świetlnych od nas", nad: true, tlo: true });
-      napis("środek Galaktyki", sr[0], sr[1] + (waski ? -40 : 40) * dpr, { pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
+      napis("środek Galaktyki", sr[0] + 14 * dpr, sr[1] - 30 * dpr, { align: "left", pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
+      const or = naE(P(naMapie(209.01, -19.38, 1400)));
+      ctx.fillStyle = "#F4F0FF"; ctx.beginPath(); ctx.arc(or[0], or[1], 2.6 * dpr, 0, TAU); ctx.fill();
+      napis("Mgławica Oriona", or[0] + 10 * dpr, or[1] + 18 * dpr, { align: "left", pod: "1400 lat świetlnych", tlo: true });
+      ctx.globalAlpha = 1;
+      if (!waski) wstawka(FOTO.srodek, sr, [-1, -0.6], "zdjęcie Romana", "ok. 300 mln gwiazd", aE, 1.2, [0.45, 0.62]);
+      ctx.globalAlpha = aE;
       // podziałka: 10 000 lat świetlnych
       const dl = 10000 / 3261.56 * G.kpc * sk * s, x1 = w - 18 * dpr, x0 = x1 - dl, y0 = h - 22 * dpr;
       ctx.strokeStyle = "rgba(244,240,255,.85)"; ctx.lineWidth = 2 * dpr;
@@ -470,7 +522,7 @@
   }
   // wczytanie map z wyprzedzeniem (wywoływane przy wejściu do części „Skala”)
   const FOTO_ANDROMEDA = "media/gaia/andromeda.jpg", GLEBOKIE_POLE = "media/gaia/webb-glebokie-pole.jpg";
-  function wczytajMapy() { obraz(NIEBO.src); obraz(GALAKTYKA.src); obraz(ROMAN.src); obraz(FOTO_ANDROMEDA); obraz(GLEBOKIE_POLE); }
+  function wczytajMapy() { obraz(NIEBO.src); obraz(GALAKTYKA.src); obraz(ROMAN.src); obraz(FOTO_ANDROMEDA); obraz(GLEBOKIE_POLE); Object.values(FOTO).forEach(obraz); }
   let krokMakro = null;
 
   /* ---------- Poza Drogą Mleczną: Grupa Lokalna w skali (jednostki = piksele mapy Galaktyki, 75 px = 1 kpc) ---------- */
@@ -478,11 +530,13 @@
   const SLONCE = [1500, 2112], SRODEK_DM = [1500, 1501];
   // kierunek na mapie Galaktyki (patrząc z góry): l = 0 do środka (w górę), l = 90° w lewo; odległość rzutowana na płaszczyznę
   const naMapie = (l, b, ly) => { const r = l * RAD, d = ly * Math.cos(b * RAD) * JED_LY; return [SLONCE[0] - Math.sin(r) * d, SLONCE[1] - Math.cos(r) * d]; };
+  // poza Galaktyką: kierunek z długości galaktycznej, a odległość prawdziwa (żeby zgadzała się z podziałką i podpisami)
+  const naMapieR = (l, ly) => { const r = l * RAD, d = ly * JED_LY; return [SLONCE[0] - Math.sin(r) * d, SLONCE[1] - Math.cos(r) * d]; };
   const GALAKTYKI = {
-    andromeda: { p: naMapie(121.17, -21.57, 2.5e6), r: 75000 * JED_LY, nachyl: 0.32, kat: -0.6, kolor: [255, 232, 200], szerZdjecia: 140000 * JED_LY },
-    trojkat: { p: naMapie(133.61, -31.33, 2.73e6), r: 30000 * JED_LY, nachyl: 0.62, kat: 0.5, kolor: [200, 215, 255] },
-    lmc: { p: naMapie(280.47, -32.89, 163000), r: 7000 * JED_LY, nachyl: 0.8, kat: 0.3, kolor: [220, 225, 255] },
-    smc: { p: naMapie(302.8, -44.3, 200000), r: 3500 * JED_LY, nachyl: 0.7, kat: -0.3, kolor: [220, 225, 255] }
+    andromeda: { p: naMapieR(121.17, 2.5e6), r: 75000 * JED_LY, nachyl: 0.32, kat: -0.6, kolor: [255, 232, 200], szerZdjecia: 140000 * JED_LY },
+    trojkat: { p: naMapieR(133.61, 2.73e6), r: 30000 * JED_LY, nachyl: 0.62, kat: 0.5, kolor: [200, 215, 255] },
+    lmc: { p: naMapieR(280.47, 163000), r: 7000 * JED_LY, nachyl: 0.8, kat: 0.3, kolor: [220, 225, 255] },
+    smc: { p: naMapieR(302.8, 200000), r: 3500 * JED_LY, nachyl: 0.7, kat: -0.3, kolor: [220, 225, 255] }
   };
   // kadr końcowy: Droga Mleczna, Andromeda i Galaktyka Trójkąta
   function kadrGrupy() {
@@ -542,22 +596,17 @@
     tloSceny();
     if (t0Mapy === null) t0Mapy = t;
     const tt = malyRuch ? 99 : t - t0Mapy, S0 = [w / 2, h / 2];
-    const K = kadrGrupy(), sStart = h * 0.85 / 3000;
-    const e = lagodnie((tt - 2.6) / 10.5);
-    const s = sStart * Math.pow(K.s / sStart, e);
+    // start: cała Galaktyka, tak jak na końcu poprzedniego kroku
+    const kG = widokMapy(im, [im.naturalWidth / 2, im.naturalHeight / 2], 1), s0 = kG.s * im.naturalWidth / 3000;
+    const Sp = [kG.x + SLONCE[0] * s0, kG.y + SLONCE[1] * s0];
+    const K = kadrGrupy();
+    const e = lagodnie((tt - 1.6) / 11);
+    const s = s0 * Math.pow(K.s / s0, e);
     const S1 = [S0[0] + (SLONCE[0] - K.C[0]) * K.s, S0[1] + K.dy + (SLONCE[1] - K.C[1]) * K.s];   // gdzie Słońce jest w kadrze końcowym
-    const M = kamera(SLONCE, [S0[0] + (S1[0] - S0[0]) * e, S0[1] + (S1[1] - S0[1]) * e], s, 0), naE = (p) => przez(M, p);
-    rysujGrupe(M, s, gladko(1.0, 2.8, tt), im);
-    // mapa nieba z poprzedniego kroku kurczy się do punktu, w którym jest Słońce
-    const fN = lagodnie((tt - 0.4) / 2.6);
-    if (fN < 1) {
-      const kN = koniecNieba(niebo).k, q = Math.pow(0.004, fN);
-      ctx.setTransform(kN.s * q, 0, 0, kN.s * q, S0[0] + (kN.x - S0[0]) * q, S0[1] + (kN.y - S0[1]) * q);
-      ctx.globalAlpha = 1 - gladko(0.5, 1, fN); ctx.drawImage(niebo, 0, 0);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-    }
+    const M = kamera(SLONCE, [Sp[0] + (S1[0] - Sp[0]) * e, Sp[1] + (S1[1] - Sp[1]) * e], s, 0), naE = (p) => przez(M, p);
+    rysujGrupe(M, s, 1, im);
     // Słońce na początku
-    const aS = gladko(2.2, 3.2, tt) * (1 - gladko(0.25, 0.5, e));
+    const aS = gladko(0, 0.8, tt) * (1 - gladko(0.25, 0.5, e));
     if (aS > 0) {
       const sl = naE(SLONCE); ctx.globalAlpha = aS; ctx.fillStyle = "#FFD27A"; ctx.beginPath(); ctx.arc(sl[0], sl[1], 4.5 * dpr, 0, TAU); ctx.fill();
       napis("Słońce – tu jesteśmy", sl[0] - 12 * dpr, sl[1], { kolor: "#FFD27A", align: "right", tlo: true }); ctx.globalAlpha = 1;
@@ -576,128 +625,199 @@
       napis("Galaktyka Andromedy", sA[0], sA[1] + Math.max(rA * A.nachyl, 8 * dpr) + 22 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "2,5 mln lat świetlnych od nas", tlo: true });
       napis("Galaktyka Trójkąta", sT[0], sT[1] + 22 * dpr, { pod: "2,7 mln lat świetlnych", tlo: true });
       const sm = naE(GALAKTYKI.lmc.p);
-      napis("Obłoki Magellana", sm[0] + 14 * dpr, sm[1] + 12 * dpr, { align: "left" });
       podzialkaLy(s * JED_LY, aE);
       ctx.globalAlpha = 1;
+      if (!wstawka(FOTO.lmc, sm, R.w < 560 ? [-1, 0.3] : [0.9, 0.8], "Wielki Obłok Magellana", "zdjęcie Romana · 163 000 lat świetlnych", aE, 1.35, [0.56, 0.6])) {
+        ctx.globalAlpha = aE; napis("Obłoki Magellana", sm[0] + 14 * dpr, sm[1] + 12 * dpr, { align: "left" }); ctx.globalAlpha = 1;
+      }
     }
-    pokazZdanie(malyRuch || (tt > 3.2 && tt < 15));
+    pokazZdanie(malyRuch || (tt > 2.4 && tt < 14));
   }
 
-  /* ---------- Cały Wszechświat: kosmiczna sieć w kilku skalach (położenia poglądowe, rozmiary w skali) ---------- */
-  const PROMIEN_WSZ = 46.5e9 * JED_LY;                          // promień obserwowalnego Wszechświata
-  let WARSTWY = null;
-  function siec(ziarno, nOsr, nPkt, grub, kolo) {
-    let z = ziarno; const los = () => (z = (z * 16807) % 2147483647) / 2147483647;
-    const osr = Array.from({ length: nOsr }, () => [los() * 2 - 1, los() * 2 - 1]), pts = [];
-    for (let proba = 0; pts.length < nPkt && proba < nPkt * 60; proba++) {
-      const x = los() * 2 - 1, y = los() * 2 - 1;
-      if (kolo && x * x + y * y > 1) continue;
-      let d1 = 9, d2 = 9, d3 = 9;
-      for (const o of osr) { const d = Math.hypot(x - o[0], y - o[1]); if (d < d1) { d3 = d2; d2 = d1; d1 = d; } else if (d < d2) { d3 = d2; d2 = d; } else if (d < d3) d3 = d; }
-      if (d2 - d1 < grub * (0.35 + los()) || d3 - d1 < grub * 2.4 * los()) pts.push([x, y, 0.35 + 0.65 * los()]);
-    }
-    return pts;
+  /* ---------- Dalej: gromady galaktyk (kierunek z długości galaktycznej, odległości prawdziwe) ---------- */
+  const PROMIEN_WSZ = 46.5e9 * JED_LY;                          // promień obserwowalnego Wszechświata (dzisiejsza odległość)
+  const DALEJ = { virgo: naMapieR(283.78, 54e6), fornax: naMapieR(240.16, 65e6), abell: naMapieR(264.63, 800e6) };
+  // Laniakea: przybliżony zasięg (Tully i in. 2014) – ok. 520 mln lat świetlnych, środek w stronę Wielkiego Atraktora
+  const LANIAKEA = { c: naMapieR(307, 250e6), r: 260e6 * JED_LY };
+  const marginesy = () => { const wa = R.w < 560; return { gora: (wa ? 72 : 32) * dpr, dol: (wa ? 64 : 34) * dpr }; };
+  function kadrDalej() {
+    const L = LANIAKEA, A = DALEJ.abell, m = marginesy();
+    const x0 = Math.min(SLONCE[0], L.c[0] - L.r), x1 = Math.max(A[0], L.c[0] + L.r), y0 = Math.min(A[1], L.c[1] - L.r), y1 = Math.max(A[1], L.c[1] + L.r, SLONCE[1]);
+    return { C: [(x0 + x1) / 2, (y0 + y1) / 2], s: Math.min(plotno.width / (x1 - x0), (plotno.height - m.gora - m.dol) / (y1 - y0)) * 0.8, dy: (m.gora - m.dol) / 2 };
   }
-  function warstwy() {
-    if (WARSTWY) return WARSTWY;
-    const virgo = siec(77, 3, 160, 0.4).map((p) => [0.5 + p[0] * 0.06, -0.52 + p[1] * 0.06, p[2]]);   // Gromada w Pannie, ok. 54 mln lat świetlnych
-    WARSTWY = [
-      { L: 150e6 * JED_LY, pts: siec(11, 14, 900, 0.045).concat(virgo), od: [0.25, 0.7], do: [5, 10], r: 1.5 },
-      { L: 1.5e9 * JED_LY, pts: siec(23, 40, 2200, 0.03), od: [0.25, 0.7], do: [5, 10], r: 1.3 },
-      { L: 15e9 * JED_LY, pts: siec(37, 60, 2600, 0.025), od: [0.25, 0.7], do: [5, 10], r: 1.2 },
-      { L: 2 * PROMIEN_WSZ, pts: siec(51, 150, 8000, 0.018, true), od: [0.08, 0.35], do: null, r: 1.1 }
-    ];
-    return WARSTWY;
+  const naEkranie = (K, p) => [plotno.width / 2 + (p[0] - K.C[0]) * K.s, plotno.height / 2 + K.dy + (p[1] - K.C[1]) * K.s];
+  function punktMapy(p, a, kolor = "#F4F0FF", r = 2.8) { if (a <= 0) return; ctx.globalAlpha = a; ctx.fillStyle = kolor; ctx.beginPath(); ctx.arc(p[0], p[1], r * dpr, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+  function laniakea(c, r, a) {
+    if (a <= 0) return;
+    ctx.globalAlpha = a; ctx.setLineDash([6 * dpr, 7 * dpr]); ctx.strokeStyle = "rgba(201,166,255,.8)"; ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    if (R.w < 560) napis("Laniakea", c[0], Math.max(c[1] - r + 14 * dpr, marginesy().gora + 10 * dpr), { kolor: "#C9A6FF", tlo: true });
+    else napis("Supergromada Laniakea", c[0], Math.max(c[1] - r - 16 * dpr, marginesy().gora + 10 * dpr), { kolor: "#C9A6FF", pod: "ok. 520 mln lat świetlnych (zasięg przybliżony)", tlo: true });
+    ctx.globalAlpha = 1;
   }
-  function rysujWszechswiat(t) {
+  function rysujDalej(t) {
     const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!gotowy(im)) { t0Mapy = null; return; }
     tloSceny();
     if (t0Mapy === null) t0Mapy = t;
-    const tt = malyRuch ? 99 : t - t0Mapy, S0 = [w / 2, h / 2], K = kadrGrupy();
-    const sKon = Math.min(w, h) * 0.44 / PROMIEN_WSZ;
-    const e = lagodnie((tt - 0.8) / 14);
-    const s = K.s * Math.pow(sKon / K.s, e);
-    const Sa = [S0[0] + (SRODEK_DM[0] - K.C[0]) * K.s, S0[1] + K.dy + (SRODEK_DM[1] - K.C[1]) * K.s];   // Droga Mleczna na początku (kadr Grupy Lokalnej)
-    const M = kamera(SRODEK_DM, [Sa[0] + (S0[0] - Sa[0]) * e, Sa[1] + (S0[1] - Sa[1]) * e], s, 0), naE = (p) => przez(M, p), V = w / s;
-    // Grupa Lokalna znika, gdy robi się mniejsza od piksela
-    rysujGrupe(M, s, 1 - gladko(0.08, 0.3, e), im);
-    // kosmiczna sieć
-    warstwy().forEach((L) => {
-      const q = L.L / V;
-      const a = gladko(L.od[0], L.od[1], q) * (L.do ? 1 - gladko(L.do[0], L.do[1], q) : 1);
-      if (a <= 0.01) return;
-      const pol = L.L / 2, c = naE(SRODEK_DM), k = pol * s, rp = L.r * 1.6 * dpr;
-      for (const p of L.pts) {
-        const x = c[0] + p[0] * k, y = c[1] + p[1] * k;
-        if (x < -3 || y < -3 || x > w + 3 || y > h + 3) continue;
-        ctx.fillStyle = `rgba(210,222,255,${Math.min(1, a * (0.25 + p[2])).toFixed(3)})`; ctx.fillRect(x - rp / 2, y - rp / 2, rp, rp);
-      }
-    });
-    // granica obserwowalnego Wszechświata
-    const sDM = naE(SRODEK_DM), rU = PROMIEN_WSZ * s;
-    const aKr = gladko(0.75, 0.95, e);
-    if (aKr > 0) {
-      ctx.globalAlpha = aKr;
-      const g = ctx.createRadialGradient(sDM[0], sDM[1], rU * 0.94, sDM[0], sDM[1], rU * 1.06);
-      g.addColorStop(0, "rgba(255,150,90,0)"); g.addColorStop(0.5, "rgba(255,150,90,.55)"); g.addColorStop(1, "rgba(255,150,90,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sDM[0], sDM[1], rU * 1.06, 0, TAU); ctx.arc(sDM[0], sDM[1], rU * 0.94, 0, TAU, true); ctx.fill();
-      if (R.w < 560) napis("granica obserwowalnego Wszechświata", sDM[0], sDM[1] - rU * 0.84, { kolor: "#FFB28A", tlo: true });
-      else napis("granica obserwowalnego Wszechświata", sDM[0], sDM[1] - rU - 18 * dpr, { kolor: "#FFB28A", pod: "stąd przychodzi najstarsze światło (ok. 13,8 mld lat)" });
-      ctx.globalAlpha = 1;
+    const tt = malyRuch ? 99 : t - t0Mapy, waski = R.w < 560;
+    const K1 = kadrGrupy(), K2 = kadrDalej();
+    const e = lagodnie((tt - 1.2) / 12);
+    const s = K1.s * Math.pow(K2.s / K1.s, e);
+    const A1 = naEkranie(K1, SRODEK_DM), A2 = naEkranie(K2, SRODEK_DM);
+    const M = kamera(SRODEK_DM, [A1[0] + (A2[0] - A1[0]) * e, A1[1] + (A2[1] - A1[1]) * e], s, 0), naE = (p) => przez(M, p);
+    rysujGrupe(M, s, 1 - gladko(0.12, 0.35, e), im);
+    const my = naE(SRODEK_DM), vi = naE(DALEJ.virgo), fx = naE(DALEJ.fornax), ab = naE(DALEJ.abell);
+    laniakea(naE(LANIAKEA.c), LANIAKEA.r * s, gladko(0.55, 0.8, e));
+    const aV = gladko(0.35, 0.6, e);
+    punktMapy(vi, aV); punktMapy(fx, gladko(0.3, 0.55, e)); punktMapy(ab, gladko(0.7, 0.9, e));
+    if (aV > 0 && !waski) { ctx.globalAlpha = aV; napis("Gromada w Pannie", vi[0] - 10 * dpr, vi[1] - 26 * dpr, { align: "right", pod: "ok. 54 mln lat świetlnych", tlo: true }); ctx.globalAlpha = 1; }
+    const aMy = gladko(0.2, 0.4, e);
+    if (aMy > 0) { znacznik(my[0], my[1], t, "#3DE3F0", aMy); ctx.globalAlpha = aMy; napis("tu jesteśmy", my[0] - (waski ? 0 : 12) * dpr, my[1] + (waski ? 26 : 24) * dpr, waski ? { kolor: "#3DE3F0", align: "center", tlo: true } : { kolor: "#3DE3F0", align: "right", pod: "Droga Mleczna i Grupa Lokalna", tlo: true }); ctx.globalAlpha = 1; }
+    const aE = gladko(0.8, 1, e);
+    if (!wstawka(FOTO.fornax, fx, waski ? [0.6, -1] : [1, -0.4], "Fornax A", waski ? null : "zdjęcie Romana · ok. 65 mln lat świetlnych", aE, 1.5, [0.52, 0.45])) {
+      const aF = gladko(0.3, 0.55, e); if (aF > 0) { ctx.globalAlpha = aF; napis("Fornax A", fx[0], fx[1] + 18 * dpr, { pod: "ok. 65 mln lat świetlnych", tlo: true }); ctx.globalAlpha = 1; }
     }
-    // podpisy skal
-    const pxLy = s / JED_LY * JED_LY;   // px na jednostkę
-    const etk = (txt, pod, a, dy) => { if (a > 0.02) { ctx.globalAlpha = a; napis(txt, sDM[0], sDM[1] + dy, { pod, tlo: true }); ctx.globalAlpha = 1; } };
-    const ly = (x) => x * JED_LY * s;   // długość w px
-    etk("Grupa Lokalna", "Droga Mleczna, Andromeda i ok. 80 mniejszych galaktyk", gladko(0.06, 0.12, e) * (1 - gladko(0.22, 0.3, e)), 30 * dpr);
-    const vir = [sDM[0] + 0.5 * 75e6 * JED_LY * s, sDM[1] - 0.52 * 75e6 * JED_LY * s];
-    const aV = gladko(0.2, 0.28, e) * (1 - gladko(0.42, 0.5, e));
-    if (aV > 0.02) { ctx.globalAlpha = aV; napis("Gromada w Pannie", vir[0], vir[1] - 22 * dpr, { pod: "ok. 54 mln lat świetlnych", tlo: true }); ctx.globalAlpha = 1; }
-    const aLan = gladko(0.42, 0.5, e) * (1 - gladko(0.66, 0.74, e));
-    if (aLan > 0.02) {
-      const rL = ly(260e6);
-      ctx.globalAlpha = aLan; ctx.setLineDash([6 * dpr, 7 * dpr]); ctx.strokeStyle = "rgba(201,166,255,.8)"; ctx.lineWidth = 1.5 * dpr;
-      ctx.beginPath(); ctx.ellipse(sDM[0], sDM[1], rL * 1.1, rL * 0.85, 0.4, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      napis("Supergromada Laniakea", sDM[0], sDM[1] - rL * 0.95 - 20 * dpr, { kolor: "#C9A6FF", pod: "ok. 520 mln lat świetlnych", tlo: true });
-      ctx.globalAlpha = 1;
+    if (!wstawka(FOTO.abell, ab, waski ? [-0.3, -1] : [-0.3, -1], "Abell 3128", waski ? null : "zdjęcie Romana · ok. 800 mln lat świetlnych", aE, 1.7, [0.5, 0.42])) {
+      const aA = gladko(0.7, 0.9, e); if (aA > 0) { ctx.globalAlpha = aA; napis("Abell 3128", ab[0], ab[1] - 18 * dpr, { pod: "ok. 800 mln lat świetlnych", tlo: true }); ctx.globalAlpha = 1; }
     }
-    // tu jesteśmy
-    const aTu = gladko(0.3, 0.45, e);
-    if (aTu > 0) { znacznik(sDM[0], sDM[1], t, "#3DE3F0", aTu); ctx.globalAlpha = aTu * gladko(0.85, 1, e); napis("tu jesteśmy", sDM[0], sDM[1] + 30 * dpr, { kolor: "#3DE3F0" }); ctx.globalAlpha = 1; }
-    podzialkaLy(s * JED_LY, gladko(0.1, 0.2, e));
-    // na koniec: prawdziwy daleki Wszechświat – pierwsze głębokie pole Webba
-    const pole = obraz(GLEBOKIE_POLE), aPole = gotowy(pole) ? gladko(17.5, 21, tt) : 0;
-    if (aPole > 0) {
-      const k2 = Math.max(w / pole.naturalWidth, h / pole.naturalHeight) * (1.02 + 0.06 * gladko(17.5, 45, tt));
-      ctx.globalAlpha = aPole; ctx.drawImage(pole, (w - pole.naturalWidth * k2) / 2, (h - pole.naturalHeight * k2) / 2, pole.naturalWidth * k2, pole.naturalHeight * k2); ctx.globalAlpha = 1;
-    }
-    const drugie = aPole > 0.5, tekst = drugie && krokMakro && krokMakro.zdanie2 ? krokMakro.zdanie2 : (krokMakro && krokMakro.zdanie) || "";
-    if (zdanie.textContent !== tekst) zdanie.textContent = tekst;
-    const pp = drugie ? "Zdjęcie: NASA, ESA, CSA, STScI – pierwsze głębokie pole Webba (2022)" : "Wizualizacja: rozmiary w skali, położenia galaktyk poglądowe";
-    if (podpis.textContent !== pp) podpis.textContent = pp;
-    pokazZdanie(malyRuch || (tt > 2 && tt < 15) || (drugie && tt > 21 && tt < 38));
+    podzialkaLy(s * JED_LY, gladko(0.1, 0.25, e));
+    pokazZdanie(malyRuch || (tt > 2.2 && tt < 13.5));
   }
 
-  // oś czasu: światło z Mgławicy Carina w drodze do Romana
+  /* ---------- Kosmiczna sieć: prawdziwa mapa z przeglądu DESI (Ziemia w środku) ---------- */
+  // c – środek mapy (Ziemia) jako część wymiarów obrazu, rPx – promień najdalszych punktów jako część szerokości obrazu,
+  // rLy – ich dzisiejsza odległość (światło leciało ok. 11 mld lat, czyli przesunięcie ku czerwieni ok. 2,4)
+  const DESI = { c: [345.5 / 1024, 338 / 668], rPx: 320 / 1024, rLy: 19e9 };
+  const miejsceNapisu = () => (R.w < 560 ? 0 : 96 * dpr);                // na komputerze napis (zdanie) jest u dołu
+  const skalaSieci = () => { const m = marginesy(); return Math.min(plotno.width, plotno.height - m.gora - m.dol - miejsceNapisu()) * 0.47 / (DESI.rLy * JED_LY); };
+  const srodekKoncowy = () => { const m = marginesy(); return [plotno.width / 2, plotno.height / 2 + (m.gora - m.dol - miejsceNapisu()) / 2]; };
+  function rysujDesi(M, s, a) {
+    const im = obraz(FOTO.desi);
+    if (!gotowy(im) || a <= 0.01) return;
+    const iw = im.naturalWidth, ih = im.naturalHeight, sc = s * DESI.rLy * JED_LY / (DESI.rPx * iw), c = przez(M, SRODEK_DM);
+    ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = "lighten";
+    ctx.drawImage(im, c[0] - DESI.c[0] * iw * sc, c[1] - DESI.c[1] * ih * sc, iw * sc, ih * sc);
+    ctx.restore();
+  }
+  function rysujSiec(t) {
+    const w = plotno.width, h = plotno.height, im = obraz(GALAKTYKA.src);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    if (!gotowy(im)) { t0Mapy = null; return; }
+    tloSceny();
+    if (t0Mapy === null) t0Mapy = t;
+    const tt = malyRuch ? 99 : t - t0Mapy, m = marginesy();
+    const K1 = kadrDalej(), sK = skalaSieci();
+    const e = lagodnie((tt - 1) / 12.5);
+    const s = K1.s * Math.pow(sK / K1.s, e);
+    const A1 = naEkranie(K1, SRODEK_DM), A2 = srodekKoncowy();
+    const M = kamera(SRODEK_DM, [A1[0] + (A2[0] - A1[0]) * e, A1[1] + (A2[1] - A1[1]) * e], s, 0), naE = (p) => przez(M, p);
+    // mapa DESI pojawia się, gdy jej piksele robią się małe na ekranie
+    const di = obraz(FOTO.desi), pxDesi = gotowy(di) ? s * DESI.rLy * JED_LY / (DESI.rPx * di.naturalWidth) : 99;
+    rysujDesi(M, s, gladko(2.6, 1.15, pxDesi));
+    // obiekty z poprzedniego kroku maleją i znikają
+    const a0 = 1 - gladko(0.06, 0.25, e);
+    laniakea(naE(LANIAKEA.c), LANIAKEA.r * s, a0);
+    const ab = naE(DALEJ.abell); punktMapy(ab, a0);
+    if (a0 > 0.02) { ctx.globalAlpha = a0; napis("Abell 3128", ab[0], ab[1] - 18 * dpr, { pod: "ok. 800 mln lat świetlnych", tlo: true }); ctx.globalAlpha = 1; }
+    const my = naE(SRODEK_DM), aTu = gladko(0.15, 0.35, e);
+    if (aTu > 0) { znacznik(my[0], my[1], t, "#3DE3F0", aTu); ctx.globalAlpha = aTu * gladko(0.85, 1, e); napis("tu jesteśmy", my[0], my[1] + 28 * dpr, { kolor: "#3DE3F0", tlo: true }); ctx.globalAlpha = 1; }
+    const aE = gladko(0.85, 1, e);
+    if (aE > 0 && gotowy(di)) {
+      const rK = DESI.rLy * JED_LY * s;
+      ctx.globalAlpha = aE; napis("najdalsze punkty: światło leciało ok. 11 mld lat", my[0], Math.max(my[1] - rK - 18 * dpr, m.gora + 10 * dpr), { tlo: true }); ctx.globalAlpha = 1;
+    }
+    podzialkaLy(s * JED_LY, gladko(0.1, 0.25, e));
+    pokazZdanie(malyRuch || (tt > 2.4 && tt < 14));
+  }
+
+  /* ---------- Granica widzialnego Wszechświata: głębokie pole Webba i promieniowanie tła z Plancka ---------- */
+  function rysujKrawedz(t) {
+    const w = plotno.width, h = plotno.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    tloSceny();
+    if (t0Mapy === null) t0Mapy = t;
+    const tt = malyRuch ? 14 : t - t0Mapy, m = marginesy(), waski = R.w < 560;
+    const sS = skalaSieci(), sK = Math.min(w, h - m.gora - m.dol - miejsceNapisu()) * 0.42 / PROMIEN_WSZ;
+    const e = lagodnie((tt - 0.8) / 9.5);
+    const s = sS * Math.pow(sK / sS, e);
+    const C = srodekKoncowy();
+    const M = kamera(SRODEK_DM, C, s, 0), naE = (p) => przez(M, p);
+    const pl = obraz(FOTO.planck), aPl = gotowy(pl) && !malyRuch ? gladko(15, 18.5, tt) : 0;
+    rysujDesi(M, s, (1 - 0.6 * e) * (1 - aPl));
+    // granica: pierścień wypełniony mapą promieniowania tła
+    const c = naE(SRODEK_DM), rU = PROMIEN_WSZ * s, aKr = gladko(0.55, 0.85, e) * (1 - aPl);
+    if (aKr > 0) {
+      if (gotowy(pl)) {
+        ctx.save(); ctx.beginPath(); ctx.arc(c[0], c[1], rU * 1.05, 0, TAU); ctx.arc(c[0], c[1], rU * 0.95, 0, TAU, true); ctx.clip("evenodd");
+        const hh = rU * 2.25, ww = hh * pl.naturalWidth / pl.naturalHeight;
+        ctx.globalAlpha = aKr; ctx.drawImage(pl, c[0] - ww / 2, c[1] - hh / 2, ww, hh); ctx.restore();
+      } else {
+        const g = ctx.createRadialGradient(c[0], c[1], rU * 0.94, c[0], c[1], rU * 1.06);
+        g.addColorStop(0, "rgba(255,150,90,0)"); g.addColorStop(0.5, "rgba(255,150,90,.55)"); g.addColorStop(1, "rgba(255,150,90,0)");
+        ctx.globalAlpha = aKr; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c[0], c[1], rU * 1.06, 0, TAU); ctx.arc(c[0], c[1], rU * 0.94, 0, TAU, true); ctx.fill("evenodd");
+      }
+      ctx.globalAlpha = aKr; ctx.strokeStyle = "rgba(255,190,140,.55)"; ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.arc(c[0], c[1], rU * 1.05, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(c[0], c[1], rU * 0.95, 0, TAU); ctx.stroke();
+      if (waski) napis("granica obserwowalnego Wszechświata", c[0], c[1] - rU * 0.8, { kolor: "#FFB28A", tlo: true });
+      else napis("granica obserwowalnego Wszechświata", c[0], Math.max(c[1] - rU * 1.05 - 18 * dpr, m.gora + 10 * dpr), { kolor: "#FFB28A", pod: "stąd przychodzi najstarsze światło (promieniowanie tła)", tlo: true });
+      ctx.globalAlpha = 1;
+    }
+    // najdalsze galaktyki: głębokie pole Webba (ok. 30 mld lat świetlnych dziś, w kierunku gromady SMACS 0723)
+    const wp = naE(naMapieR(284.99, 30e9)), aW = gladko(0.4, 0.65, e) * (1 - aPl);
+    punktMapy(wp, aW, "#FFD27A", 3);
+    if (waski || !wstawka(GLEBOKIE_POLE, wp, [-0.6, 0.8], "najdalsze galaktyki", "Webb · 13 mld lat temu", aW, 1)) {
+      if (aW > 0.02) { ctx.globalAlpha = aW; napis("najdalsze galaktyki", wp[0], wp[1] - 16 * dpr, waski ? { tlo: true } : { pod: "światło sprzed ponad 13 mld lat", tlo: true }); ctx.globalAlpha = 1; }
+    }
+    const aTu = 1 - aPl;
+    znacznik(c[0], c[1], t, "#3DE3F0", aTu); ctx.globalAlpha = aTu * gladko(0.85, 1, e); napis("tu jesteśmy", c[0], c[1] + (waski ? 28 : -26) * dpr, { kolor: "#3DE3F0", tlo: !waski }); ctx.globalAlpha = 1;
+    podzialkaLy(s * JED_LY, 1 - aPl);
+    // na koniec: cała mapa promieniowania tła z satelity Planck
+    if (aPl > 0) {
+      const k = Math.min(w * 0.94 / pl.naturalWidth, (h - m.gora - m.dol) * 0.9 / pl.naturalHeight);
+      ctx.globalAlpha = aPl; ctx.drawImage(pl, (w - pl.naturalWidth * k) / 2, C[1] - pl.naturalHeight * k / 2, pl.naturalWidth * k, pl.naturalHeight * k); ctx.globalAlpha = 1;
+    }
+    const drugie = aPl > 0.5, tekst = drugie && krokMakro && krokMakro.zdanie2 ? krokMakro.zdanie2 : (krokMakro && krokMakro.zdanie) || "";
+    if (zdanie.textContent !== tekst) zdanie.textContent = tekst;
+    const pp = drugie ? "Mapa promieniowania tła: ESA/Planck Collaboration (2018)" : "Wizualizacja w skali · głębokie pole: NASA, ESA, CSA, STScI · mapa DESI: DESI/NOIRLab, C. Lamman";
+    if (podpis.textContent !== pp) podpis.textContent = pp;
+    pokazZdanie(malyRuch || (tt > 2 && tt < 13.5) || (drugie && tt > 18.5 && tt < 36));
+  }
+
+  // oś czasu (skala logarytmiczna): jak długo leciało światło z obiektów tej podróży i co wtedy działo się na Ziemi
   const czasOs = $("#tk-czas");
   let czasGotowy = false;
+  // poz: "g" – podpis nad osią, "d" – pod osią; prawo: podpis wyrównany do prawej (koniec osi)
   const ZDARZENIA = [
-    { r: -5600, t: "Światło wyrusza z Mgławicy Carina", gl: 1 },
-    { r: -5500, t: "Pierwsi rolnicy w Europie Środkowej", dol: 1 },
-    { r: -3200, t: "Pierwsze pismo, w Mezopotamii" },
-    { r: -2560, t: "Wielka Piramida w Gizie", dol: 1 },
-    { r: 0, t: "Początek naszej ery" },
-    { r: 1609, t: "Galileusz patrzy w niebo przez lunetę", dol: 1 },
-    { r: 2026, t: "Światło dociera do Romana", gl: 1 }
+    { lat: 1.38e10, o: "promieniowanie tła", t: "Wszechświat ma ok. 380 000 lat", gl: 1 },
+    { lat: 8e8, o: "Abell 3128", t: "na Ziemi żyją głównie organizmy jednokomórkowe", dol: 1 },
+    { lat: 6.5e7, o: "Fornax A", t: "tuż po wyginięciu dinozaurów" },
+    { lat: 2.5e6, o: "Andromeda", t: "pierwsi przedstawiciele rodzaju Homo", dol: 1 },
+    { lat: 1.63e5, o: "Wielki Obłok Magellana", t: "Homo sapiens żyje tylko w Afryce" },
+    { lat: 2.6e4, o: "środek Galaktyki", t: "szczyt ostatniego zlodowacenia", dol: 1 },
+    { lat: 7600, o: "Mgławica Carina", t: "pierwsze wioski rolników w Europie Środkowej", gl: 1 },
+    { lat: 1400, o: "Mgławica Oriona", t: "wczesne średniowiecze", dol: 1 },
+    { lat: 113, o: "Beta Carinae", t: "tuż przed I wojną światową", prawo: 1 }
   ];
-  const rokTxt = (r) => (r < 0 ? `ok. ${(-r).toLocaleString("pl-PL")} p.n.e.` : r === 0 ? "rok 1" : String(r));
+  const OS_MAX = Math.log10(1.4e10), OS_MIN = 2;          // od 14 mld do 100 lat temu
+  const pozOsi = (lat) => (OS_MAX - Math.log10(lat)) / (OS_MAX - OS_MIN) * 100;
+  const latTxt = (n) => n >= 1e9 ? `${String(+(n / 1e9).toFixed(1)).replace(".", ",")} mld lat` : n >= 1e6 ? `${String(+(n / 1e6).toFixed(1)).replace(".", ",")} mln lat` : n >= 1e4 ? `${Math.round(n / 1e3)} tys. lat` : `${n.toLocaleString("pl-PL")} lat`;
   function zbudujCzas() {
     if (czasGotowy) return;
     czasGotowy = true;
-    const poz = (r) => ((r + 5600) / 7626) * 100;
-    czasOs.innerHTML = `<div class="cz-os"><div class="cz-linia"><i class="cz-swiatlo"></i></div>${ZDARZENIA.map((z, i) => `<div class="cz-zd${z.dol ? " cz-dol" : ""}${z.gl ? " cz-gl" : ""}${z.r === 2026 ? " cz-koniec" : ""}" style="--p:${poz(z.r).toFixed(2)}%; --d:${(poz(z.r) / 100 * 9).toFixed(2)}s; --i:${i}"><i></i><b>${rokTxt(z.r)}</b><span>${z.t}</span></div>`).join("")}</div><p class="cz-podpis"><span class="cz-szeroki">Skala czasu jest liniowa: cała linia to ok. 7600 lat.</span><span class="cz-waski">Odstępy między wydarzeniami nie są tu w skali.</span></p>`;
+    const KRESKI = [[1e10, "10 mld lat"], [1e9, "1 mld"], [1e8, "100 mln"], [1e7, "10 mln"], [1e6, "1 mln"], [1e5, "100 tys."], [1e4, "10 tys."], [1e3, "1000"], [1e2, "100 lat"]];
+    const zd = ZDARZENIA.map((z, i) => `<div class="cz-zd${z.dol ? " cz-dol" : ""}${z.gl ? " cz-gl" : ""}${z.prawo ? " cz-prawo" : ""}" style="--p:${pozOsi(z.lat).toFixed(2)}%; --d:${(pozOsi(z.lat) / 100 * 9).toFixed(2)}s; --i:${i}"><i></i><b>${latTxt(z.lat)} temu</b><span><em class="cz-obiekt">${z.o}</em> ${z.t}</span></div>`).join("");
+    const koniec = `<div class="cz-zd cz-koniec cz-dol" style="--p:100%; --d:9s; --i:${ZDARZENIA.length}"><i></i><b>dziś</b></div>`;
+    const kreski = KRESKI.map(([v, n]) => `<em class="cz-kreska" style="--p:${pozOsi(v).toFixed(2)}%"><s>${n}</s></em>`).join("");
+    czasOs.innerHTML = `<div class="cz-os"><div class="cz-linia"><i class="cz-swiatlo"></i></div>${zd}${koniec}${kreski}</div><p class="cz-podpis"><span class="cz-szeroki">Skala logarytmiczna: każda kreska to 10 razy dalej w przeszłość. Dla dalekich galaktyk liczy się czas lotu światła.</span><span class="cz-waski">Odstępy między wydarzeniami nie są tu w skali.</span></p>`;
+  }
+  // za wąska oś (np. laptop z otwartym panelem): pionowa lista zamiast osi w skali
+  function ukladCzasu() {
+    if (czasOs.hidden) return;
+    const pad = Math.min(72, Math.max(24, window.innerWidth * 0.05));      // boczne marginesy osi (jak w CSS)
+    const telefon = window.matchMedia("(max-width: 820px), (max-aspect-ratio: 4/5)").matches;
+    czasOs.classList.toggle("cz-lista", !telefon && czasOs.clientWidth - 2 * pad < 1000);
   }
   function animujCzas() { czasOs.classList.remove("animuj"); void czasOs.offsetWidth; czasOs.classList.add("animuj"); }
 
@@ -709,7 +829,9 @@
     else if (widok === "niebo") rysujNiebo(malyRuch ? 99 : czas);
     else if (widok === "galaktyka") rysujGalaktyke(malyRuch ? 99 : czas);
     else if (widok === "andromeda") rysujAndromede(malyRuch ? 99 : czas);
-    else if (widok === "wszechswiat") rysujWszechswiat(malyRuch ? 99 : czas);
+    else if (widok === "dalej") rysujDalej(malyRuch ? 99 : czas);
+    else if (widok === "siec") rysujSiec(malyRuch ? 99 : czas);
+    else if (widok === "krawedz") rysujKrawedz(malyRuch ? 99 : czas);
     else ctx.clearRect(0, 0, plotno.width, plotno.height);
   }
   function petla(now) {
@@ -721,12 +843,14 @@
     else if (widok === "niebo") rysujNiebo(czas);
     else if (widok === "galaktyka") rysujGalaktyke(czas);
     else if (widok === "andromeda") rysujAndromede(czas);
-    else if (widok === "wszechswiat") rysujWszechswiat(czas);
+    else if (widok === "dalej") rysujDalej(czas);
+    else if (widok === "siec") rysujSiec(czas);
+    else if (widok === "krawedz") rysujKrawedz(czas);
     raf = PLOTNO.has(widok) ? requestAnimationFrame(petla) : 0;
   }
 
   let wczytaj3d = 0;
-  const PLOTNO = new Set(["obrot", "gdzie", "niebo", "galaktyka", "andromeda", "wszechswiat"]);
+  const PLOTNO = new Set(["obrot", "gdzie", "niebo", "galaktyka", "andromeda", "dalej", "siec", "krawedz"]);
   function pokaz(k) {
     const nowy = !aktywny;
     aktywny = true; kont.hidden = false;
@@ -740,13 +864,13 @@
     liczby.hidden = widok !== "liczby";
     if (widok === "liczby") { zbudujLiczby(); animujLiczby(); }
     czasOs.hidden = widok !== "czas";
-    if (widok === "czas") { zbudujCzas(); animujCzas(); }
-    if (["niebo", "galaktyka", "andromeda", "wszechswiat"].includes(widok)) { czas = 0; t0Mapy = null; wczytajMapy(); }
+    if (widok === "czas") { zbudujCzas(); ukladCzasu(); animujCzas(); }
+    if (["niebo", "galaktyka", "andromeda", "dalej", "siec", "krawedz"].includes(widok)) { czas = 0; t0Mapy = null; wczytajMapy(); }
     krokMakro = k; zdanie.textContent = k.zdanie || ""; zdanie.classList.remove("widoczne");
     plotno.classList.toggle("widoczne", PLOTNO.has(widok));
     plotno.classList.toggle("chwytak", widok === "obrot");
     wskazowka.hidden = widok !== "obrot";
-    podpis.textContent = widok === "andromeda" ? "Droga Mleczna: ESA/Gaia/DPAC, S. Payne-Wardenaar, CC BY-SA 3.0 IGO · Andromeda: NASA, ESA, B. F. Williams i in." : widok === "wszechswiat" ? "Wizualizacja: rozmiary w skali, położenia galaktyk poglądowe" : widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
+    podpis.textContent = widok === "andromeda" ? "Droga Mleczna: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO · Andromeda: NASA, ESA · Obłok Magellana: NASA, STScI, Caltech/IPAC" : widok === "dalej" ? "Wizualizacja w skali · zdjęcia: NASA, STScI, Caltech/IPAC (Roman)" : widok === "siec" ? "Mapa: DESI Collaboration/NOIRLab, C. Lamman, CC BY 4.0" : widok === "krawedz" ? "Wizualizacja w skali · głębokie pole: NASA, ESA, CSA, STScI" : widok === "niebo" ? "Mapa nieba: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO" : widok === "galaktyka" ? "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, CC BY-SA 3.0 IGO · środek Galaktyki: NASA, STScI, Caltech/IPAC" : widok === "czas" ? "" : widok === "liczby" ? "Dane: NASA, STScI" : widok === "skala" ? "Modele 3D: NASA" : widok === "wideo" || widok === "obrot" ? "Animacja: NASA, Goddard Space Flight Center" : widok === "gdzie" ? "Ruch przyspieszony: 1 s = 1 doba" : "";
     $("#tk-3d").hidden = widok !== "skala";
     if (window.SKALA3D) {
       if (widok === "skala") window.SKALA3D.start($("#tk-3d"));
@@ -774,9 +898,9 @@
     setTimeout(() => { if (!aktywny) kont.hidden = true; }, 700);
   }
 
-  window.addEventListener("resize", () => { if (aktywny) uloz(); });
+  window.addEventListener("resize", () => { if (aktywny) { uloz(); if (widok === "czas") ukladCzasu(); } });
   // panel chowany i pokazywany zmienia wolną część ekranu
-  new MutationObserver(() => { if (aktywny) setTimeout(uloz, 470); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { if (aktywny) setTimeout(() => { uloz(); if (widok === "czas") ukladCzasu(); }, 470); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", () => {
     if (!aktywny || widok !== "wideo") return;
     const f = filmy[przod]; if (document.hidden) f.pause(); else if (!malyRuch) f.play().catch(() => {});

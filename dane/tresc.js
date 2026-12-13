@@ -267,23 +267,6 @@ window.TRESC = {
       view: { x: 22840, y: 14203, w: 52000 }
     },
     {
-      id: "piksel", modul: "skala", piksel: [21800, 17000],
-      tytul: "Jeden piksel",
-      hak: "Cały Układ Słoneczny, aż po Neptuna, zmieściłby się w ćwierci jednego piksela tego obrazu.",
-      liczba: ["ok. 250 j.a.", "szerokość jednego piksela w odległości mgławicy"],
-      sekcje: [
-        { p: "Co to j.a.?", t: "Jednostka astronomiczna: średnia odległość Ziemi od Słońca, ok. 150 mln km." },
-        { p: "Voyager 1", t: "Najdalszy obiekt wysłany przez ludzi leci od 1977 r. 18 listopada 2026 r. oddalił się od Ziemi na jedną dobę świetlną (ok. 173 j.a.). To wciąż mniej niż szerokość jednego piksela." }
-      ],
-      pytanie: {
-        p: "Ile czasu leciałby Voyager 1 przez cały ten obraz?",
-        odp: ["ok. 50 lat", "ok. 3 tysiące lat", "ok. 3 miliony lat"], ok: 2,
-        wyj: "Ok. 3 milionów lat – choć pędzi z prędkością ok. 17 km/s, czyli ponad 60 tys. km/h."
-      },
-      dociekliwi: "Rachunek: jeden piksel to na niebie 0,11 sekundy kątowej, czyli 0,11 / 206 265 radiana. Po pomnożeniu przez 7600 lat świetlnych i 63 241 j.a. w roku świetlnym wychodzi ok. 256 j.a. Rysunek Układu Słonecznego w pikselu jest schematem w skali, a nie zdjęciem.",
-      view: { x: 21800.5, y: 17000.5, w: 2.4 }
-    },
-    {
       id: "pola", modul: "skala",
       tytul: "Pola widzenia teleskopów",
       hak: "Jedno ujęcie Romana obejmuje ok. 100 razy więcej nieba niż jedno ujęcie kamery Webba.",
@@ -322,17 +305,53 @@ window.TRESC = {
       dociekliwi: "Roman to teleskop przeglądowy: ma szybko fotografować duże obszary nieba. Ciekawe miejsca mogą potem dokładnie zbadać inne teleskopy, np. Hubble i Webb. W przeglądzie płaszczyzny Galaktyki (Galactic Plane Survey) Roman ma wrócić także do Mgławicy Carina.",
       view: { x: 22840, y: 14203, w: 49000 }
     },
+    {
+      id: "piksel", modul: "skala", uklad: [21800, 17000], kino: true, licznik: true, czas: 16000, ruch: "sinus", pion: { w: 0.34 },
+      tytul: "Jeden piksel",
+      hak: "Cały Układ Słoneczny, aż po Neptuna, zmieściłby się w ćwierci jednego piksela tego obrazu.",
+      liczba: ["ok. 250 j.a.", "szerokość jednego piksela w odległości mgławicy"],
+      sekcje: [
+        { p: "Co to j.a.?", t: "Jednostka astronomiczna: średnia odległość Ziemi od Słońca, ok. 150 mln km." },
+        { p: "Voyager 1", t: "Najdalszy obiekt wysłany przez ludzi leci od 1977 r. 18 listopada 2026 r. oddalił się od Ziemi na jedną dobę świetlną (ok. 173 j.a.). To wciąż mniej niż szerokość jednego piksela." }
+      ],
+      pytanie: {
+        p: "Ile czasu leciałby Voyager 1 przez cały ten obraz?",
+        odp: ["ok. 50 lat", "ok. 3 tysiące lat", "ok. 3 miliony lat"], ok: 2,
+        wyj: "Ok. 3 milionów lat – choć pędzi z prędkością ok. 17 km/s, czyli ponad 60 tys. km/h."
+      },
+      dociekliwi: "Rachunek: jeden piksel to na niebie 0,11 sekundy kątowej, czyli 0,11 / 206 265 radiana. Po pomnożeniu przez 7600 lat świetlnych i 63 241 j.a. w roku świetlnym wychodzi ok. 256 j.a. Orbity planet są w skali, a same planety i Słońce są powiększone, żeby było je widać. To rysunek, nie zdjęcie.",
+      view: { x: 21800.15, y: 17000.5, w: 0.62 }
+    },
+    {
+      id: "odjazd", modul: "skala", uklad: [21800, 17000], kino: true, licznik: true,
+      odWidoku: { x: 21800.15, y: 17000.5, w: 0.62 }, czas: 22000, opoznienie: 2500, ruch: "sinus",
+      tytul: "Od Układu Słonecznego do całej mgławicy",
+      hak: "Teraz w drugą stronę: oddalamy się od Układu Słonecznego, aż zobaczymy cały obraz Romana.",
+      liczba: ["ok. 11,7 mln j.a.", "szerokość całego obrazu w odległości mgławicy"],
+      sekcje: [
+        { p: "Co pokazuje odjazd", t: "Zaczynamy od Układu Słonecznego narysowanego w skali zdjęcia i oddalamy się do całego obrazu. Kółko pokazuje, gdzie zmieściłby się Układ Słoneczny." },
+        { p: "Licznik", t: "Duża liczba na ekranie to szerokość widoku: najpierw w jednostkach astronomicznych, potem w latach świetlnych." }
+      ],
+      pytanie: {
+        p: "Ile jednostek astronomicznych ma jeden rok świetlny?",
+        odp: ["ok. 365", "ok. 1000", "ok. 63 000"], ok: 2,
+        wyj: "Ok. 63 000. Odległość Ziemia–Słońce światło pokonuje w ok. 8 minut, a w ciągu roku – ponad 63 tysiące takich odcinków."
+      },
+      dociekliwi: "Obraz ma 45 680 pikseli szerokości, a jeden piksel to w odległości mgławicy ok. 256 j.a. Razem: ok. 11,7 mln j.a., czyli ok. 185 lat świetlnych.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
 
-    /* ---------- SKALA MAKRO: niebo, Galaktyka, czas (mapy z satelity Gaia) ---------- */
+    /* ---------- SKALA MAKRO: od nieba do granicy widzialnego Wszechświata ---------- */
     {
       id: "m-niebo", modul: "skala", scena: "makro", widok: "niebo", krotki: "Na niebie",
       zdanie: "Przenieśliśmy się na mapę całego nieba – satelita Gaia złożył ją z pomiarów ponad 1,8 mld gwiazd.",
       tytul: "Gdzie to jest na niebie?",
       hak: "Tak wygląda całe niebo rozłożone jak mapa świata. Jasny pas to nasza Galaktyka widziana od środka.",
-      liczba: ["1,8 mld", "gwiazd zmierzył satelita Gaia, żeby powstała ta mapa"],
+      liczba: ["7", "pierwszych zdjęć Romana zaznaczonych na mapie"],
       sekcje: [
         { p: "Gdzie jest mgławica", t: "W jasnym pasie Drogi Mlecznej, na niebie południowym. Pulsujące kółko pokazuje miejsce zdjęcia Romana – całe zdjęcie to na tej mapie maleńki prostokąt." },
-        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Carina widać dopiero z południa, np. z Australii, Chile albo RPA. Mgławicę Oriona zobaczysz za to zimą z każdego miejsca w Polsce." },
+        { p: "Siedem pierwszych zdjęć", t: "Małe kółka pokazują miejsca wszystkich siedmiu zdjęć, które NASA opublikowała 7 grudnia 2026 r. Z Polski dobrze widać tylko Mgławicę Oriona. Środek Drogi Mlecznej wschodzi latem bardzo nisko, a pozostałe cele leżą na niebie południowym." },
+        { p: "Z Polski jej nie zobaczysz", t: "Zaciemniona część nieba nigdy nie wschodzi nad Polską. Mgławicę Carina widać dopiero z południa, np. z Australii, Chile albo RPA." },
         { p: "Dlaczego owal?", t: "Mapa świata pokazuje całą kulę ziemską, a ta mapa – całą sferę nieba wokół nas. Dlatego ma kształt owalu." }
       ],
       pytanie: {
@@ -340,7 +359,7 @@ window.TRESC = {
         odp: ["Bo Galaktyka jest płaska jak dysk, a my jesteśmy w jej środku", "Bo gwiazdy przypadkiem ułożyły się w linię", "Bo to smuga chmur w atmosferze"], ok: 0,
         wyj: "Patrzymy na płaski dysk od środka. W kierunku dysku widać mnóstwo gwiazd, które zlewają się w jasny pas."
       },
-      uwaga: "Mapa: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho, licencja CC BY-SA 3.0 IGO. Zaciemnienie: niebo poniżej –38° deklinacji, którego nie widać z 52° szerokości północnej (środek Polski).",
+      uwaga: "Mapa: ESA/Gaia/DPAC (Gaia EDR3), podziękowania: A. Moitinho, licencja CC BY-SA 3.0 IGO. Zaciemnienie: niebo poniżej –38° deklinacji, którego nie widać z 52° szerokości północnej (środek Polski). Kółka: współrzędne obiektów z pierwszych zdjęć Romana.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {
@@ -352,6 +371,7 @@ window.TRESC = {
       sekcje: [
         { p: "Gdzie jesteśmy", t: "Słońce leży ok. 26 000 lat świetlnych od środka Galaktyki, w niewielkim ramieniu Oriona." },
         { p: "Gdzie jest mgławica", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Strzelca (ang. Carina–Sagittarius Arm). Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
+        { p: "Inne cele Romana", t: "Mgławica Oriona leży ok. 1400 lat świetlnych od nas, w naszym ramieniu. Gwiazda Beta Carinae ze zdjęcia koronografu jest tylko 113 lat świetlnych stąd – w tej skali to prawie to samo miejsce co Słońce. Środek Galaktyki Roman sfotografował jako mozaikę z ok. 300 mln gwiazd." },
         { p: "To nie jest zdjęcie", t: "Nikt nie sfotografował Galaktyki z zewnątrz – żaden statek nie wyleciał tak daleko. To rysunek artysty oparty na danych z satelity Gaia, który zbadał prawie 2 mld gwiazd naszej Galaktyki." }
       ],
       pytanie: {
@@ -359,24 +379,118 @@ window.TRESC = {
         odp: ["ok. 8 minut", "ok. 7600 lat", "ok. 100 000 lat"], ok: 1,
         wyj: "Rok świetlny to odległość, którą światło pokonuje w rok. Mgławica jest ok. 7600 lat świetlnych od nas, więc jej światło leciało ok. 7600 lat. Przez 8 minut leci do nas światło Słońca."
       },
-      uwaga: "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, licencja CC BY-SA 3.0 IGO. Położenie mgławicy wyliczone z jej współrzędnych na niebie i odległości.",
+      uwaga: "Mapa: ESA/Gaia/DPAC, Stefan Payne-Wardenaar, licencja CC BY-SA 3.0 IGO. Środek Galaktyki: NASA, STScI, Caltech/IPAC (Roman). Położenia mgławic wyliczone z ich współrzędnych na niebie i odległości.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-grupa", modul: "skala", scena: "makro", widok: "andromeda", krotki: "Grupa Lokalna",
+      zdanie: "Opuszczamy Drogę Mleczną – najbliższa duża galaktyka, Andromeda, jest 2,5 mln lat świetlnych stąd.",
+      tytul: "Poza Drogą Mleczną",
+      hak: "Światło Andromedy leciało do nas 2,5 mln lat – dłużej, niż istnieje nasz gatunek.",
+      liczba: ["2,5 mln", "lat świetlnych do najbliższej dużej galaktyki"],
+      sekcje: [
+        { p: "Andromeda", t: "Najbliższa duża galaktyka, podobna do naszej. W ciemną noc widać ją gołym okiem jako mglistą plamkę – to jeden z najdalszych obiektów, jakie można zobaczyć bez teleskopu." },
+        { p: "Zdjęcie Andromedy", t: "To największa mozaika w historii Hubble'a: ok. 600 ujęć zbieranych przez ponad 10 lat. Widać na niej ok. 200 mln gwiazd. W planach Romana są panoramy Andromedy i galaktyki Trójkąta." },
+        { p: "Wielki Obłok Magellana", t: "Galaktyka-satelita Drogi Mlecznej, ok. 163 000 lat świetlnych od nas. Roman sfotografował jej gęstą „poprzeczkę” z gwiazd – zdjęcie jest w kółku." },
+        { p: "To wizualizacja w skali", t: "Patrzymy z góry na płaszczyznę Drogi Mlecznej. Kierunki odpowiadają położeniu galaktyk na niebie, a odległości od nas są prawdziwe. Zdjęcia w kółkach i zdjęcie Andromedy są prawdziwe; Drogę Mleczną pokazuje rysunek oparty na danych z Gai." }
+      ],
+      pytanie: {
+        p: "Ile razy dalej od nas jest Andromeda niż Mgławica Carina?",
+        odp: ["ok. 3 razy", "ok. 30 razy", "ok. 330 razy"], ok: 2,
+        wyj: "2 500 000 : 7600 ≈ 330. Gdyby mgławica była 1 m od nas, Andromeda byłaby ok. 330 m od nas."
+      },
+      uwaga: "Droga Mleczna: ESA/Gaia/DPAC, Stefan Payne-Wardenaar (CC BY-SA 3.0 IGO). Andromeda: NASA, ESA, Benjamin F. Williams, Zhuo Chen (University of Washington), L. Clifton Johnson (Northwestern); opracowanie: Joseph DePasquale (STScI). Wielki Obłok Magellana: NASA, STScI, Caltech/IPAC (Roman). Galaktyka Trójkąta i Mały Obłok Magellana – rysunek w skali.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-dalej", modul: "skala", scena: "makro", widok: "dalej", krotki: "Gromady",
+      zdanie: "Dalej są gromady galaktyk. Dwie z nich sfotografował Roman: Fornax A i gromadę Abell 3128.",
+      tytul: "Sąsiednie gromady galaktyk",
+      hak: "Światło z Fornax A wyruszyło do nas mniej więcej wtedy, gdy na Ziemi wyginęły dinozaury.",
+      liczba: ["ok. 800 mln", "lat świetlnych do gromady Abell 3128"],
+      sekcje: [
+        { p: "Fornax A", t: "Galaktyka ok. 65 mln lat świetlnych od nas, na skraju gromady galaktyk w gwiazdozbiorze Pieca. Rozmyte „muszle” z gwiazd wokół niej to ślady dawnych zderzeń z mniejszymi galaktykami." },
+        { p: "Gromada w Pannie", t: "Najbliższa duża gromada galaktyk, ok. 54 mln lat świetlnych od nas. Należy do niej ponad tysiąc galaktyk." },
+        { p: "Laniakea", t: "Supergromada, do której należy nasza Grupa Lokalna. Ma ok. 520 mln lat świetlnych średnicy, a my jesteśmy na jej obrzeżu. Linia pokazuje jej przybliżony zasięg." },
+        { p: "Abell 3128", t: "Gromada kilkuset galaktyk ok. 800 mln lat świetlnych od nas. Na zdjęciu Romana widać też tysiące galaktyk położonych jeszcze dalej." },
+        { p: "To wizualizacja w skali", t: "Kierunki odpowiadają położeniu na niebie, a odległości są prawdziwe. Zdjęcia w kółkach to prawdziwe zdjęcia Romana." }
+      ],
+      pytanie: {
+        p: "Kiedy wyruszyło światło, które Roman złapał z Fornax A?",
+        odp: ["ok. 6500 lat temu", "ok. 65 mln lat temu", "ok. 6,5 mld lat temu"], ok: 1,
+        wyj: "Ok. 65 mln lat temu – mniej więcej wtedy, gdy na Ziemi wyginęły dinozaury (66 mln lat temu)."
+      },
+      uwaga: "Fornax A i NGC 1317, Abell 3128: NASA, STScI, Caltech/IPAC (Roman). Odległość Fornax A: NASA podaje 60–65 mln lat świetlnych. Zasięg Laniakei: R. B. Tully i in., Nature 513 (2014), w przybliżeniu.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-siec", modul: "skala", scena: "makro", widok: "siec", krotki: "Sieć galaktyk",
+      zdanie: "Tak rozkładają się galaktyki w największej skali. To prawdziwa mapa z przeglądu DESI, z Ziemią w środku.",
+      tytul: "Kosmiczna sieć",
+      hak: "Każdy punkt na tej mapie to galaktyka. Razem tworzą sieć nitek i pustek.",
+      liczba: ["ponad 47 mln", "galaktyk i kwazarów zmierzył przegląd DESI"],
+      sekcje: [
+        { p: "Skąd ta mapa", t: "Przegląd DESI przez pięć lat mierzył odległości do galaktyk i kwazarów teleskopem w Arizonie. Ilustracja pokazuje cienki wycinek jego trójwymiarowej mapy." },
+        { p: "Nitki i pustki", t: "Galaktyki skupiają się w gromadach i długich nitkach, a między nimi są ogromne pustki. Ten wzór zaczął się od drobnych nierówności tuż po Wielkim Wybuchu, a grawitacja przez miliardy lat go wzmacniała." },
+        { p: "Czarne kliny", t: "W tych kierunkach patrzymy przez dysk naszej Galaktyki. Jej pył i gwiazdy zasłaniają dalekie obiekty." },
+        { p: "Najdalsze punkty", t: "Światło najdalszych obiektów na tej mapie leciało do nas ok. 11 mld lat." }
+      ],
+      pytanie: {
+        p: "Dlaczego na mapie są czarne kliny bez galaktyk?",
+        odp: ["Bo tam nie ma galaktyk", "Bo zasłania je pył i gwiazdy naszej Galaktyki", "Bo tam kończy się Wszechświat"], ok: 1,
+        wyj: "W tych kierunkach patrzymy przez dysk Drogi Mlecznej. Pył i gwiazdy zasłaniają dalekie galaktyki, więc przegląd ich tam nie mierzył."
+      },
+      uwaga: "Mapa: DESI Collaboration/NOIRLab, C. Lamman (CC BY 4.0). Usunęliśmy z niej powiększenie środka, które zasłaniało prawą część wycinka. Skala przybliżona: najdalsze punkty są dziś ok. 19 mld lat świetlnych od nas, a ich światło leciało ok. 11 mld lat.",
+      view: { x: 22840, y: 14203, w: 45680 }
+    },
+    {
+      id: "m-krawedz", modul: "skala", scena: "makro", widok: "krawedz", krotki: "Granica",
+      zdanie: "Jeszcze dalej leżą najdalsze znane galaktyki, a za nimi granica tego, co w ogóle możemy zobaczyć.",
+      zdanie2: "To najstarsze światło we Wszechświecie. Wyruszyło ok. 380 000 lat po Wielkim Wybuchu, a satelita Planck zmierzył je na całym niebie.",
+      tytul: "Granica widzialnego Wszechświata",
+      hak: "Dalej już nie zajrzymy: światło spoza tej granicy nie zdążyło do nas dolecieć.",
+      liczba: ["ok. 93 mld", "lat świetlnych średnicy ma obserwowalny Wszechświat"],
+      sekcje: [
+        { p: "Najdalsze galaktyki", t: "Pierwsze głębokie pole Teleskopu Webba (2022) to skrawek nieba wielkości ziarenka piasku trzymanego na wyciągnięcie ręki. Światło wielu galaktyk na tym zdjęciu leciało do nas ponad 13 mld lat." },
+        { p: "Promieniowanie tła", t: "Najstarsze światło, jakie możemy zobaczyć, wyruszyło, gdy Wszechświat miał ok. 380 000 lat. Drobne różnice temperatury na mapie z satelity Planck to zalążki przyszłych gromad galaktyk." },
+        { p: "Dlaczego 93, a nie 27,6 mld?", t: "Najstarsze światło leciało do nas ok. 13,8 mld lat, ale Wszechświat w tym czasie się rozszerzał. Miejsca, z których wyruszyło, są dziś znacznie dalej." },
+        { p: "To wizualizacja w skali", t: "Granica i położenie zdjęcia Webba są w skali. Mapa Plancka to prawdziwe pomiary całego nieba." }
+      ],
+      pytanie: {
+        p: "Jak daleko w przeszłość widzimy, patrząc na najdalsze galaktyki?",
+        odp: ["ok. 13 mln lat", "ok. 13 mld lat", "ok. 13 bln lat"], ok: 1,
+        wyj: "Światło najdalszych galaktyk wyruszyło ponad 13 mld lat temu, niedługo po powstaniu Wszechświata (ok. 13,8 mld lat temu)."
+      },
+      uwaga: "Głębokie pole: NASA, ESA, CSA, STScI (gromada SMACS 0723). Mapa promieniowania tła: ESA/Planck Collaboration (2018).",
       view: { x: 22840, y: 14203, w: 45680 }
     },
     {
       id: "m-czas", modul: "skala", scena: "makro", widok: "czas", krotki: "W czasie",
-      tytul: "Światło sprzed 7600 lat",
-      hak: "Światło, które złapał Roman, wyruszyło w drogę, gdy w Europie powstawały pierwsze wioski rolników.",
-      liczba: ["ok. 5600 p.n.e.", "wtedy to światło opuściło mgławicę"],
+      tytul: "Patrząc dalej, patrzymy wstecz",
+      hak: "Im dalej coś jest, tym starsze światło od tego do nas dociera.",
+      liczba: ["ok. 13,8 mld lat", "leciało najstarsze światło, jakie widzimy"],
       sekcje: [
-        { p: "Patrzymy w przeszłość", t: "Widzimy mgławicę taką, jaka była ok. 7600 lat temu. Jak wygląda dziś, zobaczą ludzie za 7600 lat." },
-        { p: "Im dalej, tym starsze światło", t: "Światło Księżyca leci do nas nieco ponad sekundę, a Słońca ok. 8 minut. Najdalsze galaktyki widzimy takie, jakie były miliardy lat temu." }
+        { p: "Jak czytać oś", t: "Każda kreska oznacza 10 razy dalej w przeszłość. Przy obiektach z tej podróży widać, co działo się na Ziemi, gdy wyruszało ich światło." },
+        { p: "Mgławica Carina", t: "Widzimy ją taką, jaka była ok. 7600 lat temu, gdy w Europie powstawały pierwsze wioski rolników. Jak wygląda dziś, zobaczą ludzie za 7600 lat." }
+      ],
+      os: [
+        ["13,8 mld lat temu", "Promieniowanie tła: Wszechświat ma ok. 380 000 lat."],
+        ["ok. 4,6 mld lat temu", "Gromada z głębokiego pola Webba: powstaje Układ Słoneczny."],
+        ["ok. 800 mln lat temu", "Abell 3128: na Ziemi żyją głównie organizmy jednokomórkowe."],
+        ["ok. 65 mln lat temu", "Fornax A: tuż po wyginięciu dinozaurów."],
+        ["ok. 2,5 mln lat temu", "Andromeda: pierwsi przedstawiciele rodzaju Homo."],
+        ["ok. 163 tys. lat temu", "Wielki Obłok Magellana: Homo sapiens żyje tylko w Afryce."],
+        ["ok. 26 tys. lat temu", "Środek Galaktyki: szczyt ostatniego zlodowacenia."],
+        ["ok. 7600 lat temu", "Mgławica Carina: pierwsze wioski rolników w Europie Środkowej."],
+        ["ok. 1400 lat temu", "Mgławica Oriona: wczesne średniowiecze."],
+        ["ok. 113 lat temu", "Beta Carinae: tuż przed I wojną światową."]
       ],
       pytanie: {
-        p: "Gdyby w mgławicy dziś wybuchła gwiazda, kiedy zobaczylibyśmy to na Ziemi?",
+        p: "Gdyby w Mgławicy Carina dziś wybuchła gwiazda, kiedy zobaczylibyśmy to na Ziemi?",
         odp: ["Od razu", "Za ok. 7600 lat", "Nigdy"], ok: 1,
         wyj: "Światło z wybuchu potrzebowałoby ok. 7600 lat, żeby do nas dolecieć."
       },
-      dociekliwi: "Gwiazda Eta Carinae z tej mgławicy pojaśniała gwałtownie w latach 40. XIX wieku i przez chwilę była jedną z najjaśniejszych gwiazd nieba. Astronomowie widzieli to wtedy, ale naprawdę stało się to tysiące lat wcześniej.",
+      dociekliwi: "Gwiazda Eta Carinae z tej mgławicy pojaśniała gwałtownie w latach 40. XIX wieku i przez chwilę była jedną z najjaśniejszych gwiazd nieba. Astronomowie widzieli to wtedy, ale naprawdę stało się to tysiące lat wcześniej. Dla dalekich galaktyk oś pokazuje, jak długo leciało światło, a nie dzisiejszą odległość.",
       view: { x: 22840, y: 14203, w: 45680 }
     },
 

@@ -329,8 +329,8 @@
     const lg = Math.log, t = (performance.now() - ukladT0) / 1000;
     // na początku czarne tło kosmosu zamiast jednolitego koloru piksela
     const kw = k / W;                                                 // ile szerokości ekranu ma jeden piksel obrazu
-    const welon = clamp((lg(kw) - lg(0.12)) / (lg(0.75) - lg(0.12)), 0, 1);
-    if (welon > 0) { uctx.fillStyle = `rgba(2,1,8,${(0.97 * welon).toFixed(3)})`; uctx.fillRect(0, 0, W, H); }
+    const welon = clamp((lg(kw) - lg(0.015)) / (lg(0.6) - lg(0.015)), 0, 1);
+    if (welon > 0) { uctx.fillStyle = `rgba(2,1,8,${(0.97 * Math.pow(welon, 0.8)).toFixed(3)})`; uctx.fillRect(0, 0, W, H); }
     // piksel obrazu i jego sąsiedzi
     const aPiks = clamp((0.8 - kw) / 0.25, 0, 1) * clamp((k - 14) / 30, 0, 1);
     if (aPiks > 0) {
@@ -562,7 +562,7 @@
     if (cur !== i || !kino()) return;
     document.body.classList.remove("kino");
     dzwiekNatezenie(natezenieModulu(KROKI[i]), 8);
-    setTimeout(() => { if (cur === i && !ruchUzytkownika) lec(KROKI[i].view, 2600, false, { ruch: "sinus" }); }, 900);
+    setTimeout(() => { if (cur === i && !ruchUzytkownika) lec(widokKroku(KROKI[i]), 2600, false, { ruch: "sinus" }); }, 900);
     setTimeout(() => { if (cur === i) document.body.classList.remove("z-licznikiem"); }, 7000);
   }
   function przerwijKino() {
@@ -578,6 +578,9 @@
     if (k.modul === "teleskopy" || k.id === "mozaika") ["webb", "hubble"].forEach((n) => warstwy[n] && warstwy[n].setPreload(true));
   }
   let timerSceny = 0;
+  // widok kroku; na ekranie pionowym krok może podać własną szerokość (np. Układ Słoneczny wypełnia wąski ekran)
+  const pionowy = () => window.innerHeight > window.innerWidth * 1.2;
+  const widokKroku = (k) => (k.pion && pionowy() ? Object.assign({}, k.view, k.pion) : k.view);
   function idz(i, opcje = {}) {
     if (!gotowe) return;
     i = clamp(i, 0, KROKI.length - 1);
@@ -602,10 +605,12 @@
       document.body.classList.remove("scena-pelna");
       ustawWarstwy(k, opcje.natychmiast ? 1 : czasPrzenikania);
       if (k.odWidoku && !opcje.natychmiast && !malyRuch) {                         // ujęcie startowe (np. Układ Słoneczny), potem odjazd
-        const pion = window.innerHeight > window.innerWidth * 1.2;
-        lec(Object.assign({}, k.odWidoku, { w: k.odWidoku.w * (pion ? 0.55 : 1) }), 0, true);
+        const start = Object.assign({}, k.odWidoku, { w: k.odWidoku.w * (pionowy() ? 0.55 : 1) });
+        const c = vp().getCenter(true), szer = FW / vp().getZoom(true);             // obecna szerokość widoku w pikselach obrazu
+        const blisko = szer < start.w * 3 && Math.hypot(c.x * FW - start.x, c.y * FW - start.y) < start.w * 2;
+        if (!blisko) lec(start, 0, true);
       }
-      lec(k.view, k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
+      lec(widokKroku(k), k.czas, opcje.natychmiast, { ruch: k.ruch, opoznienie: k.opoznienie, poKoncu: kinowy ? () => koniecKina(i) : null });
     }
     ustawUklad(k);
     if (!opcje.bezAdresu) history.replaceState(null, "", "#k=" + k.id);
