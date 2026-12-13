@@ -371,7 +371,7 @@ window.TRESC = {
       sekcje: [
         { p: "Gdzie jesteśmy", t: "Słońce leży ok. 26 000 lat świetlnych od środka Galaktyki, w niewielkim ramieniu Oriona." },
         { p: "Gdzie jest mgławica", t: "Ok. 7600 lat świetlnych od nas, w ramieniu Strzelca (ang. Carina–Sagittarius Arm). Całe zdjęcie Romana (ok. 180 lat świetlnych) byłoby w tej skali mniejsze niż kropka." },
-        { p: "Inne cele Romana", t: "Mgławica Oriona leży ok. 1400 lat świetlnych od nas, w naszym ramieniu. Gwiazda Beta Carinae ze zdjęcia koronografu jest tylko 113 lat świetlnych stąd – w tej skali to prawie to samo miejsce co Słońce. Środek Galaktyki Roman sfotografował jako mozaikę z ok. 300 mln gwiazd." },
+        { p: "Inne cele Romana", t: "Mgławica Oriona leży ok. 1300 lat świetlnych od nas, w naszym ramieniu. Gwiazda Beta Carinae ze zdjęcia koronografu jest tylko 113 lat świetlnych stąd – w tej skali to prawie to samo miejsce co Słońce. Środek Galaktyki Roman sfotografował jako mozaikę z ok. 300 mln gwiazd." },
         { p: "To nie jest zdjęcie", t: "Nikt nie sfotografował Galaktyki z zewnątrz – żaden statek nie wyleciał tak daleko. To rysunek artysty oparty na danych z satelity Gaia, który zbadał prawie 2 mld gwiazd naszej Galaktyki." }
       ],
       pytanie: {
@@ -482,7 +482,7 @@ window.TRESC = {
         ["ok. 163 tys. lat temu", "Wielki Obłok Magellana: Homo sapiens żyje tylko w Afryce."],
         ["ok. 26 tys. lat temu", "Środek Galaktyki: szczyt ostatniego zlodowacenia."],
         ["ok. 7600 lat temu", "Mgławica Carina: pierwsze wioski rolników w Europie Środkowej."],
-        ["ok. 1400 lat temu", "Mgławica Oriona: wczesne średniowiecze."],
+        ["ok. 1300 lat temu", "Mgławica Oriona: wczesne średniowiecze."],
         ["ok. 113 lat temu", "Beta Carinae: tuż przed I wojną światową."]
       ],
       pytanie: {

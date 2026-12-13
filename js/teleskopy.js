@@ -505,9 +505,9 @@
       ctx.globalAlpha = aE;
       napis("Mgławica Carina", ka[0], ka[1] - 24 * dpr, { kolor: "#3DE3F0", duzy: true, pod: "7600 lat świetlnych od nas", nad: true, tlo: true });
       napis("środek Galaktyki", sr[0] + 14 * dpr, sr[1] - 30 * dpr, { align: "left", pod: "ok. 26 000 lat świetlnych od Słońca", tlo: true });
-      const or = naE(P(naMapie(209.01, -19.38, 1400)));
+      const or = naE(P(naMapie(209.01, -19.38, 1300)));
       ctx.fillStyle = "#F4F0FF"; ctx.beginPath(); ctx.arc(or[0], or[1], 2.6 * dpr, 0, TAU); ctx.fill();
-      napis("Mgławica Oriona", or[0] + 10 * dpr, or[1] + 18 * dpr, { align: "left", pod: "1400 lat świetlnych", tlo: true });
+      napis("Mgławica Oriona", or[0] + 10 * dpr, or[1] + 18 * dpr, { align: "left", pod: "1300 lat świetlnych", tlo: true });
       ctx.globalAlpha = 1;
       if (!waski) wstawka(FOTO.srodek, sr, [-1, -0.6], "zdjęcie Romana", "ok. 300 mln gwiazd", aE, 1.2, [0.45, 0.62]);
       ctx.globalAlpha = aE;
@@ -797,7 +797,7 @@
     { lat: 1.63e5, o: "Wielki Obłok Magellana", t: "Homo sapiens żyje tylko w Afryce" },
     { lat: 2.6e4, o: "środek Galaktyki", t: "szczyt ostatniego zlodowacenia", dol: 1 },
     { lat: 7600, o: "Mgławica Carina", t: "pierwsze wioski rolników w Europie Środkowej", gl: 1 },
-    { lat: 1400, o: "Mgławica Oriona", t: "wczesne średniowiecze", dol: 1 },
+    { lat: 1300, o: "Mgławica Oriona", t: "wczesne średniowiecze", dol: 1 },
     { lat: 113, o: "Beta Carinae", t: "tuż przed I wojną światową", prawo: 1 }
   ];
   const OS_MAX = Math.log10(1.4e10), OS_MIN = 2;          // od 14 mld do 100 lat temu
